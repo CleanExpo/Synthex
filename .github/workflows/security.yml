@@ -28,23 +28,10 @@ jobs:
       - name: Run npm audit (critical only)
         run: npm audit --audit-level=critical --omit=dev
 
-  dependency-review:
-    name: Dependency Review
-    runs-on: ubuntu-latest
-    # continue-on-error: Dependency Graph is not yet enabled on this repo.
-    # Enable at: https://github.com/CleanExpo/Synthex/settings/security_analysis
-    # Remove continue-on-error once the feature is enabled.
-    continue-on-error: true
-    if: github.event_name == 'pull_request'
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          persist-credentials: false
-      - name: Dependency Review
-        uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48 # v4
-        with:
-          fail-on-severity: high
-          deny-licenses: GPL-2.0, GPL-3.0, AGPL-3.0
+  # Dependency Review was removed (SYN-1459): on a private repo
+  # GitHub's dependency review action needs GitHub Advanced Security, which this
+  # repo does not have, so it could only fail ("Dependency review is not
+  # supported on this repository"). npm-audit above is the dependency gate.
 
   snyk-scan:
     name: Snyk Vulnerability Scan
@@ -70,8 +57,12 @@ jobs:
   trivy:
     name: Trivy Security Scan
     runs-on: ubuntu-latest
+    # Job-level permissions replace the workflow default, so contents: read is
+    # needed for checkout. Code scanning (SARIF upload to the Security tab) is
+    # not available on this private repo without GitHub Advanced Security, so
+    # the SARIF report is kept as a workflow artifact instead (SYN-1459).
     permissions:
-      security-events: write
+      contents: read
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -86,8 +77,9 @@ jobs:
           severity: 'CRITICAL,HIGH'
           ignore-unfixed: true
           skip-dirs: 'node_modules,.next,dist,build'
-      - name: Upload Trivy scan results to GitHub Security tab
-        uses: github/codeql-action/upload-sarif@9418214df1f2c4b8128c770156c409013b07d6b9 # v3
+      - name: Keep Trivy SARIF report as a workflow artifact
+        uses: actions/upload-artifact@v5
         if: always()
         with:
-          sarif_file: 'trivy-results.sarif'
+          name: trivy-results
+          path: trivy-results.sarif
