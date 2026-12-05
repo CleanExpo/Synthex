@@ -4,14 +4,13 @@
  * SYN-1144 — the publish queue must post a LinkedIn company-page connection
  * AS the company page.
  *
- * A company-page connection stores the NUMERIC LinkedIn organisation id as its
- * profileId (OAuth callback organisation resolution, or the connection
- * organisation override route). LinkedInService.createPost already maps a
- * numeric id to `urn:li:organization:{id}`, but the queue's dispatch built
- * `urn:li:person:{id}` for every bare id, so a company-page post went out under
- * a person URN that does not exist and LinkedIn rejected it. These tests drive
- * the queue dispatch with the shapes stored in production and assert the URN
- * handed to the (mocked) provider adapter. No provider is called.
+ * A company-page connection stores the organisation URN as its profileId
+ * (linkedInOrganizationProfileId, written by the OAuth callback and the
+ * connection organisation override route). The author type comes from that
+ * explicit value, never from whether a bare id is all digits: a member whose
+ * OpenID `sub` happens to be numeric must still post as the person. These
+ * tests drive the queue dispatch and assert the URN handed to the (mocked)
+ * provider adapter. No provider is called.
  */
 
 jest.mock('@/lib/logger', () => ({
@@ -56,7 +55,10 @@ jest.mock('@/components/marketing/PostAttributionFooter', () => ({
 
 import { dispatchToPlatform } from '@/lib/publish/publishQueue';
 import { publishToLinkedIn } from '@/lib/publish/platformAdapters/linkedin';
-import { linkedInAuthorUrn } from '@/lib/social/linkedin-organization';
+import {
+  linkedInAuthorUrn,
+  linkedInOrganizationProfileId,
+} from '@/lib/social/linkedin-organization';
 import { buildAttribution } from '@/components/marketing/PostAttributionFooter';
 
 const mockPublish = publishToLinkedIn as jest.Mock;
@@ -80,9 +82,17 @@ async function authorFor(profileId: string): Promise<string> {
 }
 
 describe('publish queue LinkedIn author URN (SYN-1144)', () => {
-  it('posts a numeric organisation profileId as the company page', async () => {
+  it('posts a stored company page as the company page', async () => {
+    await expect(
+      authorFor(linkedInOrganizationProfileId('112760720'))
+    ).resolves.toBe('urn:li:organization:112760720');
+  });
+
+  it('posts an all-digits member id as the person, never as an organisation', async () => {
+    // Control for the review finding: a digit rule would turn this member
+    // into urn:li:organization:112760720.
     await expect(authorFor('112760720')).resolves.toBe(
-      'urn:li:organization:112760720'
+      'urn:li:person:112760720'
     );
   });
 
@@ -110,7 +120,7 @@ describe('publish queue LinkedIn author URN (SYN-1144)', () => {
 
 describe('linkedInAuthorUrn (the one owner of the rule)', () => {
   it.each([
-    ['112760720', 'urn:li:organization:112760720'],
+    ['112760720', 'urn:li:person:112760720'],
     ['abc123', 'urn:li:person:abc123'],
     ['urn:li:organization:7', 'urn:li:organization:7'],
     ['  ', null],

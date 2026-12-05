@@ -63,7 +63,10 @@ import { generateToken, isOwnerEmail } from '@/lib/auth/jwt-utils';
 import { encryptField } from '@/lib/security/field-encryption';
 import { getPlatformOAuthCredentials } from '@/lib/platform-credentials';
 import { persistPlatformConnection } from '@/lib/platform-connections/persistence';
-import { resolveLinkedInOrganizationProfile } from '@/lib/social/linkedin-organization';
+import {
+  linkedInOrganizationProfileId,
+  resolveLinkedInOrganizationProfile,
+} from '@/lib/social/linkedin-organization';
 import {
   isAdhocPostNowPlatform,
   OWNED_PAGE_ACCOUNT_TYPE,
@@ -902,8 +905,8 @@ export async function GET(
           ? (encryptField(tokenData.refreshToken) ?? undefined)
           : undefined;
 
-        // LinkedIn org-scoped connections must store the NUMERIC organisation
-        // id as profileId to post AS the company page — the OpenID member id
+        // LinkedIn org-scoped connections store the organisation URN as
+        // profileId to post AS the company page — the OpenID member id
         // (userInfo.id) would silently target the personal feed instead.
         const linkedInOrg =
           platform === 'linkedin'
@@ -976,7 +979,9 @@ export async function GET(
           refreshToken: encryptedRefreshToken ?? null,
           expiresAt,
           scope: tokenData.scope,
-          profileId: linkedInOrg?.organizationId ?? (userInfo.id || 'default'),
+          profileId: linkedInOrg?.organizationId
+            ? linkedInOrganizationProfileId(linkedInOrg.organizationId)
+            : userInfo.id || 'default',
           profileName: userInfo.name || userInfo.username,
           // Mark v1 auto-publish connections (IG/FB/LinkedIn) connected by the
           // team as owned business pages so ad-hoc "post now" is enabled without

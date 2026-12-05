@@ -245,9 +245,8 @@ export async function dispatchToPlatform(
       });
 
     case 'linkedin': {
-      // SYN-1144: a numeric profileId is a company page and must post as
-      // urn:li:organization — building urn:li:person for it made LinkedIn
-      // reject every company-page post from this queue.
+      // SYN-1144: the author URN has one owner. A company page is stored as
+      // its urn:li:organization URN; a bare id posts as the member.
       const authorUrn = linkedInAuthorUrn(profileId);
       if (!authorUrn) {
         return {

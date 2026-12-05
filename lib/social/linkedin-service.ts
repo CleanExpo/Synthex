@@ -758,11 +758,9 @@ export class LinkedInService extends BasePlatformService {
         return { success: false, error: 'Service not configured' };
       }
 
-      // Determine author URN:
-      // - If platformUserId is a purely numeric string it is a LinkedIn organisation page ID
-      //   (e.g. "112760720") and we post as that company page (requires w_organization_social).
-      // - Otherwise we post as the authenticated member's personal profile.
-      // The URN rule has one owner: linkedInAuthorUrn (SYN-1144).
+      // Determine author URN. The rule has one owner: linkedInAuthorUrn
+      // (SYN-1144). A company page is stored as its urn:li:organization URN
+      // (requires w_organization_social); any bare id posts as the member.
       let authorUrn: string;
       const storedUserId = this.credentials?.platformUserId;
       const storedAuthorUrn = linkedInAuthorUrn(storedUserId);
