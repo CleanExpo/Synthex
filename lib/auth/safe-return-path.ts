@@ -6,14 +6,17 @@
  * back to that path, but only when it is a path on this site. Anything that
  * could leave the site (absolute URLs, protocol-relative `//host`, backslash
  * tricks, control characters) is dropped, as are the auth pages themselves
- * (a loop) and API routes (not a page).
+ * and their legacy aliases (a loop) and API routes (not a page).
  *
  * Client-safe: no server-only imports.
  */
 
 const PROBE_ORIGIN = 'https://synthex.invalid';
 const MAX_LENGTH = 2048;
-const BLOCKED_PREFIXES = ['/login', '/signup', '/api'];
+// Every auth surface, including legacy aliases that redirect to /login or
+// /signup (/auth/login, /auth/signup -> config/legacy-path-redirects.mjs,
+// /register): returning there after sign-in would loop.
+const BLOCKED_PREFIXES = ['/login', '/signup', '/register', '/auth', '/api'];
 
 export function safeReturnPath(raw: string | null | undefined): string | null {
   if (typeof raw !== 'string') return null;

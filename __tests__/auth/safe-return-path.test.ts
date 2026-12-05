@@ -36,6 +36,15 @@ describe('safeReturnPath', () => {
     ['/%73ignup'],
     ['/%61pi/auth/user'],
     ['/LOGIN'],
+    // Every auth surface, including legacy aliases that redirect to /login or
+    // /signup (Codex discovery, d314860da): returning there traps the user.
+    ['/auth/login'],
+    ['/auth/signup'],
+    ['/auth/register'],
+    ['/AUTH/callback?code=x'],
+    ['/%61uth/login'],
+    ['/register'],
+    ['/Register?x=1'],
     ['/%E0%A4%A'],
     ['/' + 'a'.repeat(2100)],
   ])('drops the unsafe or looping value %p', raw => {
