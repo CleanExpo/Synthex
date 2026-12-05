@@ -11,7 +11,7 @@ Follow each step in order. Do not skip ahead.
 
 ### 1. Secrets Rotation
 
-Work through the SECURITY.md pre-launch checklist:
+Work through the pre-launch checklist in [SECURITY-CHECKLIST.md](SECURITY-CHECKLIST.md):
 
 - Rotate STRIPE*SECRET_KEY to live key (`sk_live*\*`)
 - Set STRIPE_WEBHOOK_SECRET to live-mode webhook endpoint secret
