@@ -1,6 +1,10 @@
 name: CI
 
 on:
+  # Merge queue (founder approval 06/12/2026): the required checks must report on the
+  # queue's merge group commit too, or a queued PR never merges.
+  merge_group:
+    types: [checks_requested]
   pull_request:
     branches: [main, develop]
   push:

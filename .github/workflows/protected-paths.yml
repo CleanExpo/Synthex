@@ -5,12 +5,16 @@ name: Protected Paths
 #     scripts/release/verify-receipt.mjs validates it, or ledger/manifest rows; or
 #   - the PR carries the human-applied label `human-required`; or
 #   - the bootstrap exemption holds (feature/fleet-p-1-* while policy.json is absent at the base).
+# In the merge queue (merge_group) the same rule runs on the queue's commit. The queue is set to
+# one PR per group, so the group ref names exactly one PR, whose labels are read from the API.
 # Written in Phase -1 of docs/superpowers/specs/2026-10-17-vibe-to-leader-design.md.
 
 on:
   pull_request:
     branches: [main, develop]
     types: [opened, synchronize, reopened, labeled, unlabeled]
+  merge_group:
+    types: [checks_requested]
 
 permissions:
   contents: read
@@ -30,14 +34,27 @@ jobs:
           node-version: '22'
       - name: Human-required label present?
         id: label
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_LABELS: ${{ toJson(github.event.pull_request.labels.*.name) }}
+          MG_HEAD_REF: ${{ github.event.merge_group.head_ref }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
-          if echo '${{ toJson(github.event.pull_request.labels.*.name) }}' | grep -q '"human-required"'; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+          labels="$PR_LABELS"
+          if [ "$EVENT_NAME" = "merge_group" ]; then
+            # One PR per group: refs/heads/gh-readonly-queue/<base>/pr-<number>-<40 hex>
+            pr=$(printf '%s' "$MG_HEAD_REF" | sed -n -E 's#^refs/heads/gh-readonly-queue/[^/]+/pr-([0-9]+)-[0-9a-f]{40}$#\1#p')
+            if [ -z "$pr" ]; then echo "cannot read one PR number from the merge group ref"; exit 1; fi
+            labels=$(gh api "repos/$REPO/issues/$pr/labels" --jq '[.[].name]')
+          fi
+          if printf '%s' "$labels" | grep -q '"human-required"'; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
       - name: Verify protected paths against the base
         if: steps.label.outputs.present != 'true'
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          HEAD_REF: ${{ github.head_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+          HEAD_REF: ${{ github.head_ref || 'merge-queue-group' }}
         run: |
           git fetch --no-tags origin "$BASE_SHA"
           git fetch --no-tags origin "$HEAD_SHA"
