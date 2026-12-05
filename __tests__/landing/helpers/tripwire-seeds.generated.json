@@ -373,6 +373,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "/login?next=/unite-group",
+      "file": "app/unite-group/page.tsx",
+      "firstSeen": "base"
+    },
+    {
       "text": "/media?fields=like_count,comments_count&limit=50 Service not configured",
       "file": "lib/social/instagram-service.ts",
       "firstSeen": "base"
