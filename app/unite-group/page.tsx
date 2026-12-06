@@ -18,6 +18,7 @@
 import { headers } from 'next/headers';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { withReturnPath } from '@/lib/auth/safe-return-path';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 
@@ -90,7 +91,7 @@ export default async function UniteGroupPage() {
 
   if (!data) {
     // Not authenticated or not a workspace member — redirect to login
-    redirect('/login?next=/unite-group');
+    redirect(withReturnPath('/login', '/unite-group'));
   }
 
   const { parent, children } = data;
