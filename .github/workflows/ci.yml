@@ -7,8 +7,11 @@ on:
     types: [checks_requested]
   pull_request:
     branches: [main, develop]
+  # Every branch: the release gate's full-suite proof is the Unit Tests check on the exact
+  # pushed head (.github/pr-release-gate-full-suite), and agent branches are not all
+  # feature/** or fix/** (syn-1215-onboarding, ci/merge-queue-triggers).
   push:
-    branches: [main, develop, 'feature/**', 'fix/**']
+    branches: ['**']
 
 env:
   NODE_VERSION: '22'

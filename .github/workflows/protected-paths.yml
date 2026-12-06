@@ -6,7 +6,8 @@ name: Protected Paths
 #   - the PR carries the human-applied label `human-required`; or
 #   - the bootstrap exemption holds (feature/fleet-p-1-* while policy.json is absent at the base).
 # In the merge queue (merge_group) the same rule runs on the queue's commit. The queue is set to
-# one PR per group, so the group ref names exactly one PR, whose labels are read from the API.
+# one PR per group, so the group ref names exactly one PR; its labels (every page) and its own
+# head branch name are read from the API, after proving its head is in the queued commit.
 # Written in Phase -1 of docs/superpowers/specs/2026-10-17-vibe-to-leader-design.md.
 
 on:
@@ -38,23 +39,34 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           PR_LABELS: ${{ toJson(github.event.pull_request.labels.*.name) }}
           MG_HEAD_REF: ${{ github.event.merge_group.head_ref }}
+          MG_HEAD_SHA: ${{ github.event.merge_group.head_sha }}
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          labels="$PR_LABELS"
-          if [ "$EVENT_NAME" = "merge_group" ]; then
-            # One PR per group: refs/heads/gh-readonly-queue/<base>/pr-<number>-<40 hex>
-            pr=$(printf '%s' "$MG_HEAD_REF" | sed -n -E 's#^refs/heads/gh-readonly-queue/[^/]+/pr-([0-9]+)-[0-9a-f]{40}$#\1#p')
-            if [ -z "$pr" ]; then echo "cannot read one PR number from the merge group ref"; exit 1; fi
-            labels=$(gh api "repos/$REPO/issues/$pr/labels" --jq '[.[].name]')
+          set -euo pipefail
+          if [ "$EVENT_NAME" != "merge_group" ]; then
+            if printf '%s' "$PR_LABELS" | grep -q '"human-required"'; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+            exit 0
           fi
-          if printf '%s' "$labels" | grep -q '"human-required"'; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+          # One PR per group: refs/heads/gh-readonly-queue/<base>/pr-<number>-<40 hex>
+          pr=$(printf '%s' "$MG_HEAD_REF" | sed -n -E 's#^refs/heads/gh-readonly-queue/[^/]+/pr-([0-9]+)-[0-9a-f]{40}$#\1#p')
+          if [ -z "$pr" ]; then echo "cannot read one PR number from the merge group ref"; exit 1; fi
+          # That PR's own branch and head, so branch-dependent exemptions behave as on the PR.
+          pr_ref=$(gh api "repos/$REPO/pulls/$pr" --jq '.head.ref')
+          pr_sha=$(gh api "repos/$REPO/pulls/$pr" --jq '.head.sha')
+          if [ -z "$pr_ref" ] || ! printf '%s' "$pr_sha" | grep -qE '^[0-9a-f]{40}$'; then echo "cannot read PR $pr head"; exit 1; fi
+          git fetch --no-tags -q origin "$pr_sha" "$MG_HEAD_SHA"
+          if ! git merge-base --is-ancestor "$pr_sha" "$MG_HEAD_SHA"; then echo "PR $pr head $pr_sha is not in the queued commit"; exit 1; fi
+          printf 'head_ref=%s\n' "$pr_ref" >> "$GITHUB_OUTPUT"
+          # Every page of labels, matched by exact name.
+          names=$(gh api --paginate "repos/$REPO/issues/$pr/labels" --jq '.[].name')
+          if printf '%s\n' "$names" | grep -qx 'human-required'; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
       - name: Verify protected paths against the base
         if: steps.label.outputs.present != 'true'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
-          HEAD_REF: ${{ github.head_ref || 'merge-queue-group' }}
+          HEAD_REF: ${{ steps.label.outputs.head_ref || github.head_ref }}
         run: |
           git fetch --no-tags origin "$BASE_SHA"
           git fetch --no-tags origin "$HEAD_SHA"
