@@ -13,6 +13,7 @@
 
 import { prisma } from '@/lib/prisma';
 import { stripHtmlToText } from '@/lib/strip-html-text';
+import { fetchPageSpeedRaw } from '@/lib/seo/pagespeed-service';
 import type { ScheduledAuditTarget, SEOAudit } from '@prisma/client';
 
 // ============================================================================
@@ -114,75 +115,63 @@ export async function getAllTargetsDueForAudit(): Promise<
 // ============================================================================
 
 /**
+ * PageSpeed Insights could not be read for this URL. The caller must record
+ * the run as failed; it is never a score of 0 (a stored 0 also disables the
+ * next regression check, which compares against the last score).
+ */
+export class PageSpeedUnavailableError extends Error {
+  constructor(public readonly url: string) {
+    super(`PageSpeed Insights unavailable for ${url}`);
+    this.name = 'PageSpeedUnavailableError';
+  }
+}
+
+/**
  * Run SEO audit for a target using PageSpeed Insights API.
  * Simplified version focused on score extraction for scheduled audits.
+ * Throws PageSpeedUnavailableError when PageSpeed cannot be read.
  */
 export async function runScheduledAudit(url: string): Promise<AuditResult> {
   const issues: AuditResult['issues'] = [];
 
-  let performanceScore = 0;
-  let accessibilityScore = 0;
-  let seoScore = 0;
-  let bestPracticesScore = 0;
+  const psi = await fetchPageSpeedRaw(url, 'mobile');
+  if (!psi) throw new PageSpeedUnavailableError(url);
 
-  try {
-    const apiKey = process.env.GOOGLE_PAGESPEED_API_KEY;
-    const psiUrl = new URL(
-      'https://www.googleapis.com/pagespeedonline/v5/runPagespeed'
-    );
-    psiUrl.searchParams.set('url', url);
-    psiUrl.searchParams.set('strategy', 'mobile');
-    psiUrl.searchParams.set('category', 'PERFORMANCE');
-    psiUrl.searchParams.set('category', 'ACCESSIBILITY');
-    psiUrl.searchParams.set('category', 'SEO');
-    psiUrl.searchParams.set('category', 'BEST_PRACTICES');
-    if (apiKey) psiUrl.searchParams.set('key', apiKey);
+  // Extract Lighthouse scores
+  const categories = psi.lighthouseResult?.categories;
+  const performanceScore = Math.round(
+    (categories?.performance?.score || 0) * 100
+  );
+  const accessibilityScore = Math.round(
+    (categories?.accessibility?.score || 0) * 100
+  );
+  const seoScore = Math.round((categories?.seo?.score || 0) * 100);
+  const bestPracticesScore = Math.round(
+    (categories?.['best-practices']?.score || 0) * 100
+  );
 
-    const psiRes = await fetch(psiUrl.toString(), {
-      signal: AbortSignal.timeout(30000),
-    });
-
-    if (psiRes.ok) {
-      const psi = await psiRes.json();
-
-      // Extract Lighthouse scores
-      const categories = psi.lighthouseResult?.categories;
-      performanceScore = Math.round(
-        (categories?.performance?.score || 0) * 100
-      );
-      accessibilityScore = Math.round(
-        (categories?.accessibility?.score || 0) * 100
-      );
-      seoScore = Math.round((categories?.seo?.score || 0) * 100);
-      bestPracticesScore = Math.round(
-        (categories?.['best-practices']?.score || 0) * 100
-      );
-
-      // Extract failed audits as issues (for email)
-      const audits = psi.lighthouseResult?.audits || {};
-      for (const [, audit] of Object.entries(audits) as [
-        string,
-        Record<string, unknown>,
-      ][]) {
-        if (
-          (audit.score as number | null) !== null &&
-          (audit.score as number) < 0.5 &&
-          audit.title
-        ) {
-          const severity = (audit.score as number) === 0 ? 'critical' : 'major';
-          issues.push({
-            severity,
-            title: audit.title as string,
-            description: stripHtmlToText(
-              (audit.description as string) || ''
-            ).slice(0, 200),
-            recommendation: `Improve ${audit.title}`,
-          });
-        }
-      }
+  // Extract failed audits as issues (for email)
+  const audits = psi.lighthouseResult?.audits || {};
+  for (const [, audit] of Object.entries(audits) as [
+    string,
+    Record<string, unknown>,
+  ][]) {
+    if (
+      (audit.score as number | null) !== null &&
+      (audit.score as number) < 0.5 &&
+      audit.title
+    ) {
+      const severity = (audit.score as number) === 0 ? 'critical' : 'major';
+      issues.push({
+        severity,
+        title: audit.title as string,
+        description: stripHtmlToText((audit.description as string) || '').slice(
+          0,
+          200
+        ),
+        recommendation: `Improve ${audit.title}`,
+      });
     }
-  } catch (error) {
-    console.warn('PageSpeed Insights API failed:', error);
   }
 
   // Calculate composite score

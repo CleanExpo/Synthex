@@ -11,6 +11,7 @@
  */
 
 import { prisma } from '@/lib/prisma';
+import { fetchPageSpeedRaw } from '@/lib/seo/pagespeed-service';
 
 // ============================================================================
 // TYPES
@@ -113,33 +114,26 @@ interface PageSpeedMetrics {
   bestPracticesScore: number;
 }
 
-async function fetchPageSpeedData(url: string, strategy: 'mobile' | 'desktop'): Promise<PageSpeedMetrics | null> {
+async function fetchPageSpeedData(
+  url: string,
+  strategy: 'mobile' | 'desktop'
+): Promise<PageSpeedMetrics | null> {
   try {
-    const apiKey = process.env.GOOGLE_PAGESPEED_API_KEY;
-    const psiUrl = new URL('https://www.googleapis.com/pagespeedonline/v5/runPagespeed');
-    psiUrl.searchParams.set('url', url);
-    psiUrl.searchParams.set('strategy', strategy);
-    psiUrl.searchParams.set('category', 'PERFORMANCE');
-    psiUrl.searchParams.set('category', 'ACCESSIBILITY');
-    psiUrl.searchParams.set('category', 'SEO');
-    psiUrl.searchParams.set('category', 'BEST_PRACTICES');
-    if (apiKey) psiUrl.searchParams.set('key', apiKey);
-
-    const response = await fetch(psiUrl.toString(), { signal: AbortSignal.timeout(30000) });
-
-    if (!response.ok) {
-      console.warn(`PageSpeed API returned ${response.status} for ${strategy}`);
-      return null;
-    }
-
-    const psi = await response.json();
+    const psi = await fetchPageSpeedRaw(url, strategy);
+    if (!psi) return null;
 
     // Extract Lighthouse scores
     const categories = psi.lighthouseResult?.categories;
-    const performanceScore = Math.round((categories?.performance?.score || 0) * 100);
+    const performanceScore = Math.round(
+      (categories?.performance?.score || 0) * 100
+    );
     const seoScore = Math.round((categories?.seo?.score || 0) * 100);
-    const accessibilityScore = Math.round((categories?.accessibility?.score || 0) * 100);
-    const bestPracticesScore = Math.round((categories?.['best-practices']?.score || 0) * 100);
+    const accessibilityScore = Math.round(
+      (categories?.accessibility?.score || 0) * 100
+    );
+    const bestPracticesScore = Math.round(
+      (categories?.['best-practices']?.score || 0) * 100
+    );
 
     // Extract Core Web Vitals from field data or lab data
     const fieldMetrics = psi.loadingExperience?.metrics;
@@ -153,9 +147,10 @@ async function fetchPageSpeedData(url: string, strategy: 'mobile' | 'desktop'): 
 
     const clsValue = fieldMetrics?.CUMULATIVE_LAYOUT_SHIFT_SCORE?.percentile
       ? fieldMetrics.CUMULATIVE_LAYOUT_SHIFT_SCORE.percentile / 100
-      : labAudits?.['cumulative-layout-shift']?.numericValue ?? null;
+      : (labAudits?.['cumulative-layout-shift']?.numericValue ?? null);
 
-    const inpValue = fieldMetrics?.INTERACTION_TO_NEXT_PAINT?.percentile ?? null;
+    const inpValue =
+      fieldMetrics?.INTERACTION_TO_NEXT_PAINT?.percentile ?? null;
     const fidValue = fieldMetrics?.FIRST_INPUT_DELAY_MS?.percentile ?? null;
 
     return {
@@ -182,7 +177,9 @@ async function fetchPageSpeedData(url: string, strategy: 'mobile' | 'desktop'): 
  * Check mobile/desktop parity by comparing PageSpeed results for both strategies.
  * Identifies differences in performance, content structure, and accessibility.
  */
-export async function checkMobileParity(url: string): Promise<MobileParityResult> {
+export async function checkMobileParity(
+  url: string
+): Promise<MobileParityResult> {
   // Fetch both mobile and desktop data in parallel
   const [mobileData, desktopData] = await Promise.all([
     fetchPageSpeedData(url, 'mobile'),
@@ -213,11 +210,13 @@ export async function checkMobileParity(url: string): Promise<MobileParityResult
         desktopValue: desktopScore,
       });
       structureMatch -= Math.min(perfDiff, 30);
-      recommendations.push('Optimize mobile-specific resources (images, scripts) to reduce performance gap');
+      recommendations.push(
+        'Optimize mobile-specific resources (images, scripts) to reduce performance gap'
+      );
     }
 
     // Check SEO score parity
-    const seoDiff = Math.abs((mobileData.seoScore) - (desktopData.seoScore));
+    const seoDiff = Math.abs(mobileData.seoScore - desktopData.seoScore);
     if (seoDiff > 10) {
       issues.push({
         type: 'content',
@@ -228,11 +227,15 @@ export async function checkMobileParity(url: string): Promise<MobileParityResult
         desktopValue: desktopData.seoScore,
       });
       contentMatch -= Math.min(seoDiff * 2, 20);
-      recommendations.push('Ensure mobile version has same meta tags, headings, and content as desktop');
+      recommendations.push(
+        'Ensure mobile version has same meta tags, headings, and content as desktop'
+      );
     }
 
     // Check accessibility parity
-    const a11yDiff = Math.abs((mobileData.accessibilityScore) - (desktopData.accessibilityScore));
+    const a11yDiff = Math.abs(
+      mobileData.accessibilityScore - desktopData.accessibilityScore
+    );
     if (a11yDiff > 10) {
       issues.push({
         type: 'accessibility',
@@ -243,7 +246,9 @@ export async function checkMobileParity(url: string): Promise<MobileParityResult
         desktopValue: desktopData.accessibilityScore,
       });
       contentMatch -= Math.min(a11yDiff, 15);
-      recommendations.push('Review mobile accessibility features like tap targets, contrast, and focus states');
+      recommendations.push(
+        'Review mobile accessibility features like tap targets, contrast, and focus states'
+      );
     }
 
     // Check LCP parity
@@ -259,7 +264,9 @@ export async function checkMobileParity(url: string): Promise<MobileParityResult
           desktopValue: desktopData.lcp,
         });
         structureMatch -= Math.min(lcpDiff * 5, 20);
-        recommendations.push('Optimize largest contentful paint element for mobile devices');
+        recommendations.push(
+          'Optimize largest contentful paint element for mobile devices'
+        );
       }
     }
 
@@ -276,7 +283,9 @@ export async function checkMobileParity(url: string): Promise<MobileParityResult
           desktopValue: desktopData.cls,
         });
         structureMatch -= Math.min(clsDiff * 100, 15);
-        recommendations.push('Add explicit dimensions to images and embeds on mobile');
+        recommendations.push(
+          'Add explicit dimensions to images and embeds on mobile'
+        );
       }
     }
   } else {
@@ -286,11 +295,14 @@ export async function checkMobileParity(url: string): Promise<MobileParityResult
         type: 'performance',
         severity: 'critical',
         title: 'Mobile data unavailable',
-        description: 'Could not fetch mobile PageSpeed data. The page may be blocking bots or timing out.',
+        description:
+          'Could not fetch mobile PageSpeed data. The page may be blocking bots or timing out.',
       });
       contentMatch = 0;
       structureMatch = 0;
-      recommendations.push('Ensure the page is accessible to Googlebot and responds within 30 seconds');
+      recommendations.push(
+        'Ensure the page is accessible to Googlebot and responds within 30 seconds'
+      );
     }
     if (!desktopData) {
       issues.push({
@@ -304,7 +316,9 @@ export async function checkMobileParity(url: string): Promise<MobileParityResult
 
   // Add general recommendations if no issues found
   if (issues.length === 0) {
-    recommendations.push('Mobile and desktop versions are well aligned. Continue monitoring parity.');
+    recommendations.push(
+      'Mobile and desktop versions are well aligned. Continue monitoring parity.'
+    );
   }
 
   return {
@@ -361,7 +375,8 @@ export async function validateRobotsTxt(url: string): Promise<RobotsTxtResult> {
         severity: 'minor',
         title: 'No robots.txt found',
         description: 'The site does not have a robots.txt file.',
-        recommendation: 'Create a robots.txt file to control crawler access and specify sitemap location.',
+        recommendation:
+          'Create a robots.txt file to control crawler access and specify sitemap location.',
       });
       return {
         valid: false,
@@ -378,7 +393,8 @@ export async function validateRobotsTxt(url: string): Promise<RobotsTxtResult> {
         severity: 'major',
         title: 'robots.txt not accessible',
         description: `Server returned status ${response.status} when fetching robots.txt`,
-        recommendation: 'Ensure robots.txt is publicly accessible and returns a 200 status.',
+        recommendation:
+          'Ensure robots.txt is publicly accessible and returns a 200 status.',
       });
       return {
         valid: false,
@@ -396,7 +412,8 @@ export async function validateRobotsTxt(url: string): Promise<RobotsTxtResult> {
       severity: 'critical',
       title: 'Failed to fetch robots.txt',
       description: error instanceof Error ? error.message : 'Network error',
-      recommendation: 'Check server connectivity and ensure robots.txt is accessible.',
+      recommendation:
+        'Check server connectivity and ensure robots.txt is accessible.',
     });
     return {
       valid: false,
@@ -433,7 +450,9 @@ export async function validateRobotsTxt(url: string): Promise<RobotsTxtResult> {
           directives.push({
             userAgent: currentUserAgent,
             rules: [...currentRules],
-            ...(currentCrawlDelay !== undefined && { crawlDelay: currentCrawlDelay }),
+            ...(currentCrawlDelay !== undefined && {
+              crawlDelay: currentCrawlDelay,
+            }),
           });
         }
         currentUserAgent = value;
@@ -488,20 +507,24 @@ export async function validateRobotsTxt(url: string): Promise<RobotsTxtResult> {
     const botLower = bot.toLowerCase();
 
     // Find matching user-agent directive (exact match or wildcard)
-    const matchingDirective = directives.find(d =>
-      d.userAgent.toLowerCase() === botLower ||
-      d.userAgent === '*'
+    const matchingDirective = directives.find(
+      d => d.userAgent.toLowerCase() === botLower || d.userAgent === '*'
     );
 
     // Check if bot is blocked (disallow: /)
     const isBlocked = matchingDirective?.rules.some(
-      rule => rule.type === 'disallow' && (rule.path === '/' || rule.path === '/*')
+      rule =>
+        rule.type === 'disallow' && (rule.path === '/' || rule.path === '/*')
     );
 
     // Check if explicitly allowed
-    const isExplicitlyAllowed = directives.some(d =>
-      d.userAgent.toLowerCase() === botLower &&
-      d.rules.some(rule => rule.type === 'allow' && (rule.path === '/' || rule.path === '/*'))
+    const isExplicitlyAllowed = directives.some(
+      d =>
+        d.userAgent.toLowerCase() === botLower &&
+        d.rules.some(
+          rule =>
+            rule.type === 'allow' && (rule.path === '/' || rule.path === '/*')
+        )
     );
 
     if (isBlocked && !isExplicitlyAllowed) {
@@ -514,7 +537,14 @@ export async function validateRobotsTxt(url: string): Promise<RobotsTxtResult> {
   // Generate issues based on analysis
   if (aiBotsBlocked.length > 0) {
     const blockedAIBots = aiBotsBlocked.filter(b =>
-      ['GPTBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-Web', 'PerplexityBot', 'anthropic-ai'].includes(b)
+      [
+        'GPTBot',
+        'ChatGPT-User',
+        'ClaudeBot',
+        'Claude-Web',
+        'PerplexityBot',
+        'anthropic-ai',
+      ].includes(b)
     );
 
     if (blockedAIBots.length > 0) {
@@ -522,7 +552,8 @@ export async function validateRobotsTxt(url: string): Promise<RobotsTxtResult> {
         severity: 'info',
         title: 'AI crawlers blocked',
         description: `The following AI bots are blocked: ${blockedAIBots.join(', ')}`,
-        recommendation: 'Consider if blocking AI crawlers aligns with your AI visibility strategy.',
+        recommendation:
+          'Consider if blocking AI crawlers aligns with your AI visibility strategy.',
       });
     }
   }
@@ -532,7 +563,8 @@ export async function validateRobotsTxt(url: string): Promise<RobotsTxtResult> {
       severity: 'minor',
       title: 'No sitemap specified',
       description: 'robots.txt does not include a Sitemap directive.',
-      recommendation: 'Add a Sitemap directive to help crawlers discover your content.',
+      recommendation:
+        'Add a Sitemap directive to help crawlers discover your content.',
     });
   }
 
@@ -541,22 +573,31 @@ export async function validateRobotsTxt(url: string): Promise<RobotsTxtResult> {
       severity: 'major',
       title: 'High crawl delay',
       description: `Crawl-delay is set to ${crawlDelay} seconds, which may slow indexing.`,
-      recommendation: 'Consider reducing crawl-delay to improve crawl efficiency.',
+      recommendation:
+        'Consider reducing crawl-delay to improve crawl efficiency.',
     });
   }
 
   // Check for overly permissive rules
   const wildcardDirective = directives.find(d => d.userAgent === '*');
   if (wildcardDirective) {
-    const hasDisallowAll = wildcardDirective.rules.some(r => r.type === 'disallow' && r.path === '/');
-    const hasEmptyDisallow = wildcardDirective.rules.some(r => r.type === 'disallow' && r.path === '');
+    const hasDisallowAll = wildcardDirective.rules.some(
+      r => r.type === 'disallow' && r.path === '/'
+    );
+    const hasEmptyDisallow = wildcardDirective.rules.some(
+      r => r.type === 'disallow' && r.path === ''
+    );
 
-    if (hasDisallowAll && !wildcardDirective.rules.some(r => r.type === 'allow')) {
+    if (
+      hasDisallowAll &&
+      !wildcardDirective.rules.some(r => r.type === 'allow')
+    ) {
       issues.push({
         severity: 'critical',
         title: 'All crawling blocked',
         description: 'Disallow: / for all user-agents blocks all crawlers.',
-        recommendation: 'Remove or modify this rule if you want search engines to index your site.',
+        recommendation:
+          'Remove or modify this rule if you want search engines to index your site.',
       });
     }
 
@@ -565,7 +606,8 @@ export async function validateRobotsTxt(url: string): Promise<RobotsTxtResult> {
         severity: 'info',
         title: 'Empty disallow rule',
         description: 'An empty Disallow directive allows full crawling.',
-        recommendation: 'This is intentional if you want full access; otherwise, specify paths to block.',
+        recommendation:
+          'This is intentional if you want full access; otherwise, specify paths to block.',
       });
     }
   }
@@ -590,7 +632,9 @@ export async function validateRobotsTxt(url: string): Promise<RobotsTxtResult> {
  * Get Core Web Vitals history from stored SEOAudit records.
  * Queries the last 30 days of audits with CWV data.
  */
-export async function getCwvHistory(userId: string): Promise<CwvHistoryEntry[]> {
+export async function getCwvHistory(
+  userId: string
+): Promise<CwvHistoryEntry[]> {
   const thirtyDaysAgo = new Date();
   thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
@@ -618,8 +662,12 @@ export async function getCwvHistory(userId: string): Promise<CwvHistoryEntry[]> 
   for (const audit of audits) {
     // Extract CWV data from rawData
     const rawData = audit.rawData as Record<string, unknown> | null;
-    const categories = rawData?.categories as Record<string, unknown> | undefined;
-    const cwv = categories?.coreWebVitals as Record<string, { value: number | null }> | undefined;
+    const categories = rawData?.categories as
+      | Record<string, unknown>
+      | undefined;
+    const cwv = categories?.coreWebVitals as
+      | Record<string, { value: number | null }>
+      | undefined;
 
     if (cwv || rawData) {
       history.push({

@@ -93,6 +93,74 @@ export interface PerformanceTrendPoint {
 }
 
 // ============================================================================
+// THE REQUEST (one owner: every PageSpeed call in Synthex goes through here)
+// ============================================================================
+
+const PAGESPEED_ENDPOINT =
+  'https://www.googleapis.com/pagespeedonline/v5/runPagespeed';
+
+export const PAGESPEED_CATEGORIES = [
+  'PERFORMANCE',
+  'ACCESSIBILITY',
+  'SEO',
+  'BEST_PRACTICES',
+] as const;
+
+/**
+ * The PageSpeed Insights request URL with all four Lighthouse categories.
+ * `category` repeats, so it must be appended: `set` keeps only the last value,
+ * which is how three call sites asked for BEST_PRACTICES alone (07/12/2026).
+ */
+export function buildPageSpeedUrl(
+  url: string,
+  strategy: 'mobile' | 'desktop',
+  apiKey: string | undefined = process.env.GOOGLE_PAGESPEED_API_KEY
+): string {
+  const psiUrl = new URL(PAGESPEED_ENDPOINT);
+  psiUrl.searchParams.set('url', url);
+  psiUrl.searchParams.set('strategy', strategy);
+  for (const category of PAGESPEED_CATEGORIES) {
+    psiUrl.searchParams.append('category', category);
+  }
+  if (apiKey) psiUrl.searchParams.set('key', apiKey);
+  return psiUrl.toString();
+}
+
+/**
+ * The raw PageSpeed Insights v5 response, or null when it is unavailable
+ * (network error, timeout, non-OK status, or no Lighthouse categories).
+ * Callers must treat null as "unknown", never as a score of 0.
+ */
+
+export async function fetchPageSpeedRaw(
+  url: string,
+  strategy: 'mobile' | 'desktop'
+): Promise<any | null> {
+  try {
+    const response = await fetch(buildPageSpeedUrl(url, strategy), {
+      signal: AbortSignal.timeout(30000),
+    });
+    if (!response.ok) {
+      console.warn(
+        `PageSpeed API returned ${response.status} for ${url} (${strategy})`
+      );
+      return null;
+    }
+    const psi = await response.json();
+    if (!psi?.lighthouseResult?.categories) {
+      console.warn(
+        `PageSpeed API returned no Lighthouse categories for ${url} (${strategy})`
+      );
+      return null;
+    }
+    return psi;
+  } catch (error) {
+    console.warn('PageSpeed request failed:', error);
+    return null;
+  }
+}
+
+// ============================================================================
 // UNAVAILABLE RESULT (honesty — never fabricate scores)
 // ============================================================================
 
@@ -136,27 +204,8 @@ export async function runPageSpeedAnalysis(
   strategy: 'mobile' | 'desktop' = 'mobile'
 ): Promise<PageSpeedAnalysisResult> {
   try {
-    const apiKey = process.env.GOOGLE_PAGESPEED_API_KEY;
-    const psiUrl = new URL('https://www.googleapis.com/pagespeedonline/v5/runPagespeed');
-    psiUrl.searchParams.set('url', url);
-    psiUrl.searchParams.set('strategy', strategy);
-    // append multiple categories
-    psiUrl.searchParams.append('category', 'PERFORMANCE');
-    psiUrl.searchParams.append('category', 'ACCESSIBILITY');
-    psiUrl.searchParams.append('category', 'SEO');
-    psiUrl.searchParams.append('category', 'BEST_PRACTICES');
-    if (apiKey) psiUrl.searchParams.set('key', apiKey);
-
-    const response = await fetch(psiUrl.toString(), {
-      signal: AbortSignal.timeout(30000),
-    });
-
-    if (!response.ok) {
-      console.warn(`PageSpeed API returned ${response.status} for ${url} (${strategy})`);
-      return buildUnavailableResult(url, strategy);
-    }
-
-    const psi = await response.json();
+    const psi = await fetchPageSpeedRaw(url, strategy);
+    if (!psi) return buildUnavailableResult(url, strategy);
 
     // Extract Lighthouse category scores
     const categories = psi.lighthouseResult?.categories;
@@ -164,7 +213,9 @@ export async function runPageSpeedAnalysis(
       performance: Math.round((categories?.performance?.score || 0) * 100),
       seo: Math.round((categories?.seo?.score || 0) * 100),
       accessibility: Math.round((categories?.accessibility?.score || 0) * 100),
-      bestPractices: Math.round((categories?.['best-practices']?.score || 0) * 100),
+      bestPractices: Math.round(
+        (categories?.['best-practices']?.score || 0) * 100
+      ),
     };
 
     // Extract field data (CrUX) if available
@@ -213,7 +264,7 @@ export async function runPageSpeedAnalysis(
     if (audits) {
       const allAudits = Object.values(audits) as Record<string, unknown>[];
       const opportunityAudits = allAudits.filter(
-        (audit) =>
+        audit =>
           audit?.details &&
           (audit.details as Record<string, unknown>)?.type === 'opportunity' &&
           typeof audit.score === 'number' &&
@@ -221,14 +272,18 @@ export async function runPageSpeedAnalysis(
       );
 
       // Sort by score (lower = more impactful)
-      opportunityAudits.sort((a, b) =>
-        (a.score as number) - (b.score as number)
+      opportunityAudits.sort(
+        (a, b) => (a.score as number) - (b.score as number)
       );
 
       for (const audit of opportunityAudits.slice(0, 5)) {
         const details = audit.details as Record<string, unknown> | undefined;
-        const overallSavingsMs = details?.overallSavingsMs as number | undefined;
-        const overallSavingsBytes = details?.overallSavingsBytes as number | undefined;
+        const overallSavingsMs = details?.overallSavingsMs as
+          | number
+          | undefined;
+        const overallSavingsBytes = details?.overallSavingsBytes as
+          | number
+          | undefined;
 
         let savings: string | null = null;
         if (overallSavingsMs && overallSavingsMs > 0) {
@@ -250,7 +305,7 @@ export async function runPageSpeedAnalysis(
     if (audits) {
       const allAuditsDiag = Object.values(audits) as Record<string, unknown>[];
       const diagnosticAudits = allAuditsDiag.filter(
-        (audit) =>
+        audit =>
           audit?.details &&
           (audit.details as Record<string, unknown>)?.type !== 'opportunity' &&
           typeof audit.score === 'number' &&
@@ -258,8 +313,8 @@ export async function runPageSpeedAnalysis(
           (audit.score as number) !== null
       );
 
-      diagnosticAudits.sort((a, b) =>
-        (a.score as number) - (b.score as number)
+      diagnosticAudits.sort(
+        (a, b) => (a.score as number) - (b.score as number)
       );
 
       for (const audit of diagnosticAudits.slice(0, 5)) {
@@ -319,8 +374,11 @@ export async function getPageSpeedHistory(
     take: limit,
   });
 
-  return audits.map((audit) => {
-    const technicalScore = audit.technicalScore as Record<string, number> | null;
+  return audits.map(audit => {
+    const technicalScore = audit.technicalScore as Record<
+      string,
+      number
+    > | null;
     const rawData = audit.rawData as Record<string, unknown> | null;
     const cwv = rawData?.cwv as Record<string, number | null> | undefined;
 
@@ -392,11 +450,16 @@ export async function getPerformanceTrends(
       grouped[dateKey] = { performances: [], lcps: [], clss: [], inps: [] };
     }
 
-    const technicalScore = audit.technicalScore as Record<string, number> | null;
+    const technicalScore = audit.technicalScore as Record<
+      string,
+      number
+    > | null;
     const rawData = audit.rawData as Record<string, unknown> | null;
     const cwv = rawData?.cwv as Record<string, number | null> | undefined;
 
-    grouped[dateKey].performances.push(technicalScore?.performance ?? audit.overallScore);
+    grouped[dateKey].performances.push(
+      technicalScore?.performance ?? audit.overallScore
+    );
 
     if (cwv?.lcp != null) grouped[dateKey].lcps.push(cwv.lcp);
     if (cwv?.cls != null) grouped[dateKey].clss.push(cwv.cls);
@@ -407,14 +470,22 @@ export async function getPerformanceTrends(
   const trends: PerformanceTrendPoint[] = [];
 
   for (const [date, data] of Object.entries(grouped)) {
-    const avg = (arr: number[]) => (arr.length > 0 ? arr.reduce((a, b) => a + b, 0) / arr.length : null);
+    const avg = (arr: number[]) =>
+      arr.length > 0 ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
 
     trends.push({
       date,
       avgPerformance: Math.round(avg(data.performances) ?? 0),
-      avgLcp: avg(data.lcps) !== null ? Number((avg(data.lcps) as number).toFixed(2)) : null,
-      avgCls: avg(data.clss) !== null ? Number((avg(data.clss) as number).toFixed(3)) : null,
-      avgInp: avg(data.inps) !== null ? Math.round(avg(data.inps) as number) : null,
+      avgLcp:
+        avg(data.lcps) !== null
+          ? Number((avg(data.lcps) as number).toFixed(2))
+          : null,
+      avgCls:
+        avg(data.clss) !== null
+          ? Number((avg(data.clss) as number).toFixed(3))
+          : null,
+      avgInp:
+        avg(data.inps) !== null ? Math.round(avg(data.inps) as number) : null,
     });
   }
 

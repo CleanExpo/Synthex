@@ -44,6 +44,7 @@ export async function GET(request: NextRequest) {
     const targets = await getAllTargetsDueForAudit();
 
     if (targets.length === 0) {
+      logger.info('cron:seo-audits:end', { targets: 0, auditsRun: 0 });
       return NextResponse.json({
         success: true,
         auditsRun: 0,
