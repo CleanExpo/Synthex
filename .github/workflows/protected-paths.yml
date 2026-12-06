@@ -7,7 +7,8 @@ name: Protected Paths
 #   - the bootstrap exemption holds (feature/fleet-p-1-* while policy.json is absent at the base).
 # In the merge queue (merge_group) the same rule runs on the queue's commit. The queue is set to
 # one PR per group, so the group ref names exactly one PR; its labels (every page) and its own
-# head branch name are read from the API, after proving its head is in the queued commit.
+# head branch name are read from the API, after proving the queued commit is exactly the queue
+# base plus that PR (same tree as git merge-tree), so its label covers nothing else.
 # Written in Phase -1 of docs/superpowers/specs/2026-10-17-vibe-to-leader-design.md.
 
 on:
@@ -40,6 +41,7 @@ jobs:
           PR_LABELS: ${{ toJson(github.event.pull_request.labels.*.name) }}
           MG_HEAD_REF: ${{ github.event.merge_group.head_ref }}
           MG_HEAD_SHA: ${{ github.event.merge_group.head_sha }}
+          MG_BASE_SHA: ${{ github.event.merge_group.base_sha }}
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
@@ -55,8 +57,11 @@ jobs:
           pr_ref=$(gh api "repos/$REPO/pulls/$pr" --jq '.head.ref')
           pr_sha=$(gh api "repos/$REPO/pulls/$pr" --jq '.head.sha')
           if [ -z "$pr_ref" ] || ! printf '%s' "$pr_sha" | grep -qE '^[0-9a-f]{40}$'; then echo "cannot read PR $pr head"; exit 1; fi
-          git fetch --no-tags -q origin "$pr_sha" "$MG_HEAD_SHA"
-          if ! git merge-base --is-ancestor "$pr_sha" "$MG_HEAD_SHA"; then echo "PR $pr head $pr_sha is not in the queued commit"; exit 1; fi
+          git fetch --no-tags -q origin "$pr_sha" "$MG_HEAD_SHA" "$MG_BASE_SHA"
+          # Exactly this PR: the queued tree must equal base + this PR's changes and nothing else
+          # (true for merge, squash and rebase), so its label can never cover another PR's change.
+          expected=$(git merge-tree --write-tree "$MG_BASE_SHA" "$pr_sha") || { echo "PR $pr does not merge cleanly onto the queue base"; exit 1; }
+          if [ "$expected" != "$(git rev-parse "$MG_HEAD_SHA^{tree}")" ]; then echo "the queued commit is not exactly the queue base plus PR $pr"; exit 1; fi
           printf 'head_ref=%s\n' "$pr_ref" >> "$GITHUB_OUTPUT"
           # Every page of labels, matched by exact name.
           names=$(gh api --paginate "repos/$REPO/issues/$pr/labels" --jq '.[].name')
