@@ -106,6 +106,36 @@ describe('runScheduledAudit', () => {
     ).rejects.toBeInstanceOf(PageSpeedUnavailableError);
   });
 
+  test('a 200 answer missing a category score is refused, never scored as 0', async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        lighthouseResult: {
+          categories: { 'best-practices': { score: 0.7 } },
+          audits: {},
+        },
+      }),
+    }) as unknown as typeof fetch;
+
+    await expect(
+      runScheduledAudit('https://example.com')
+    ).rejects.toBeInstanceOf(PageSpeedUnavailableError);
+  });
+
+  test('a category score of null (Lighthouse error) is refused, never scored as 0', async () => {
+    const body = psiBody();
+    (body.lighthouseResult.categories.seo as { score: number | null }).score =
+      null;
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => body,
+    }) as unknown as typeof fetch;
+
+    await expect(
+      runScheduledAudit('https://example.com')
+    ).rejects.toBeInstanceOf(PageSpeedUnavailableError);
+  });
+
   test('a network failure is refused, never stored as a score of 0', async () => {
     global.fetch = jest
       .fn()
@@ -121,12 +151,15 @@ describe('only lib/seo/pagespeed-service.ts builds the PageSpeed request', () =>
   const ROOT = join(__dirname, '..', '..', '..');
   const OWNER = 'lib/seo/pagespeed-service.ts';
   // Named limit: these request ONE category through a fixed string, which is
-  // correct as written. They are listed so that any NEW builder fails here.
-  const SINGLE_CATEGORY_STRINGS = new Set([
-    'lib/ai/onboarding-pipeline.ts',
-    'lib/authority/design-audit/performance-checker.ts',
-    'lib/vetting/business-vetting.ts',
+  // correct as written. Each may name the endpoint exactly as many times as it
+  // does today, so a NEW builder fails here even inside one of these files.
+  const SINGLE_CATEGORY_STRINGS = new Map<string, number>([
+    ['lib/ai/onboarding-pipeline.ts', 1],
+    ['lib/authority/design-audit/performance-checker.ts', 1],
+    ['lib/vetting/business-vetting.ts', 2], // mobile + desktop
   ]);
+  const ENDPOINT = 'pagespeedonline/v5/runPagespeed';
+  const countEndpoint = (text: string) => text.split(ENDPOINT).length - 1;
 
   function walk(dir: string, out: string[]): string[] {
     for (const name of readdirSync(dir)) {
@@ -147,15 +180,18 @@ describe('only lib/seo/pagespeed-service.ts builds the PageSpeed request', () =>
     const rel = files.map(f => relative(ROOT, f).split(sep).join('/'));
     expect(rel).toContain(OWNER);
 
-    const offenders = rel.filter(
-      (r, i) =>
-        r !== OWNER &&
-        !SINGLE_CATEGORY_STRINGS.has(r) &&
-        readFileSync(files[i], 'utf8').includes(
-          'pagespeedonline/v5/runPagespeed'
-        )
-    );
+    const offenders = rel.filter((r, i) => {
+      if (r === OWNER) return false;
+      const allowed = SINGLE_CATEGORY_STRINGS.get(r) ?? 0;
+      return countEndpoint(readFileSync(files[i], 'utf8')) > allowed;
+    });
     expect(offenders).toEqual([]);
+
+    // Positive control: each allowed file still holds its one known string,
+    // so the counts above are not stale.
+    for (const [file, n] of SINGLE_CATEGORY_STRINGS) {
+      expect(countEndpoint(readFileSync(join(ROOT, file), 'utf8'))).toBe(n);
+    }
   });
 
   test("no file sets the 'category' parameter with set(), which keeps only the last", () => {

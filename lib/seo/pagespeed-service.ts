@@ -126,12 +126,37 @@ export function buildPageSpeedUrl(
   return psiUrl.toString();
 }
 
+// Lighthouse's keys for the four requested categories.
+const LIGHTHOUSE_CATEGORY_KEYS = [
+  'performance',
+  'accessibility',
+  'seo',
+  'best-practices',
+] as const;
+
+/** True only when every requested category carries a finite score from 0 to 1. */
+function hasAllCategoryScores(psi: any): boolean {
+  const categories = psi?.lighthouseResult?.categories;
+  if (!categories) return false;
+  return LIGHTHOUSE_CATEGORY_KEYS.every(key => {
+    const score = categories[key]?.score;
+    return (
+      typeof score === 'number' &&
+      Number.isFinite(score) &&
+      score >= 0 &&
+      score <= 1
+    );
+  });
+}
+
 /**
  * The raw PageSpeed Insights v5 response, or null when it is unavailable
- * (network error, timeout, non-OK status, or no Lighthouse categories).
+ * (network error, timeout, non-OK status, or any of the four requested
+ * Lighthouse category scores missing or not a number). A partial answer is
+ * unavailable, not a score: every caller reads a missing score as 0, so
+ * passing one through would store a false 0 (review finding, 07/12/2026).
  * Callers must treat null as "unknown", never as a score of 0.
  */
-
 export async function fetchPageSpeedRaw(
   url: string,
   strategy: 'mobile' | 'desktop'
@@ -147,9 +172,9 @@ export async function fetchPageSpeedRaw(
       return null;
     }
     const psi = await response.json();
-    if (!psi?.lighthouseResult?.categories) {
+    if (!hasAllCategoryScores(psi)) {
       console.warn(
-        `PageSpeed API returned no Lighthouse categories for ${url} (${strategy})`
+        `PageSpeed API returned incomplete Lighthouse category scores for ${url} (${strategy})`
       );
       return null;
     }
