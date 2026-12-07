@@ -21,6 +21,7 @@ import { logger } from '@/lib/logger';
 import { stripHtmlToText } from '@/lib/strip-html-text';
 import { assertExternalUrlSafe } from '@/lib/security/validate-url';
 import { requireEntitlement } from '@/lib/billing/require-entitlement';
+import { fetchPageSpeedRaw } from '@/lib/seo/pagespeed-service';
 
 // Request validation schema
 const AuditRequestSchema = z.object({
@@ -60,25 +61,9 @@ async function performSEOAudit(
 
   if (options.includeCoreWebVitals) {
     try {
-      const apiKey = process.env.GOOGLE_PAGESPEED_API_KEY;
-      const psiUrl = new URL(
-        'https://www.googleapis.com/pagespeedonline/v5/runPagespeed'
-      );
-      psiUrl.searchParams.set('url', url);
-      psiUrl.searchParams.set('strategy', 'mobile');
-      psiUrl.searchParams.set('category', 'PERFORMANCE');
-      psiUrl.searchParams.set('category', 'ACCESSIBILITY');
-      psiUrl.searchParams.set('category', 'SEO');
-      psiUrl.searchParams.set('category', 'BEST_PRACTICES');
-      if (apiKey) psiUrl.searchParams.set('key', apiKey);
+      const psi = await fetchPageSpeedRaw(url, 'mobile');
 
-      const psiRes = await fetch(psiUrl.toString(), {
-        signal: AbortSignal.timeout(30000),
-      });
-
-      if (psiRes.ok) {
-        const psi = await psiRes.json();
-
+      if (psi) {
         // Extract Lighthouse scores
         const categories = psi.lighthouseResult?.categories;
         performanceScore = Math.round(
