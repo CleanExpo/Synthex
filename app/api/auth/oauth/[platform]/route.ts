@@ -400,7 +400,8 @@ export async function GET(
       state,
       codeVerifierForState,
       platform as Parameters<typeof storePKCEState>[2],
-      redirectUri
+      redirectUri,
+      userId
     );
 
     const authorizationUrl = `${config.authUrl}?${authParams.toString()}`;

@@ -53,6 +53,24 @@ jest.mock('@/lib/logger', () => ({
   logger: { error: jest.fn(), warn: jest.fn(), info: jest.fn() },
 }));
 
+// The callback now requires a live session matching the signed state's user
+// (OAuth connection-linking CSRF guard). These tests exercise the persistence
+// path, so simulate a session belonging to the user named in the signed state.
+jest.mock('@/lib/auth/jwt-utils', () => ({
+  ...jest.requireActual('@/lib/auth/jwt-utils'),
+  getUserIdFromRequestOrCookies: async (req: { url: string }) => {
+    const state = new URL(req.url).searchParams.get('state') ?? '';
+    try {
+      return (
+        JSON.parse(Buffer.from(state.split('.')[0], 'base64url').toString())
+          .userId ?? null
+      );
+    } catch {
+      return null;
+    }
+  },
+}));
+
 import { GET } from '@/app/api/auth/callback/[platform]/route';
 
 const READONLY = 'https://www.googleapis.com/auth/analytics.readonly';
