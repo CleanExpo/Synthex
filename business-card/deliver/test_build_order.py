@@ -756,11 +756,11 @@ def test_every_colour_type_decodes_to_the_same_pixels_as_pillow(tmp_path, depth,
 
 # ---- PC-CARD-BUYER-SOURCE-CLEAN: a buyer's card carries none of Phill's own content, not even in its source ----
 # HARD RULE: no restoration, RestoreAssist, CARSI, Disaster Recovery or NRPG content on buyer output. Phill's
-# example enquiry (Sam Example, Example Restorations in Ipswich, a RestoreAssist trial) and the "Rana's build"
+# example enquiry (Sam Example, Example Plumbing in Ipswich, met at a Brisbane trade night) and the "Rana's build"
 # note were only cleared by the page's script at load, so view-source still showed them in every buyer card.
 ORDERS = os.path.join(HERE, "sample", "orders")
 BANNED = ("restoration", "restoreassist", "ipswich", "rana", "sam@example", "sam example",
-          "carsi", "disaster recovery", "nrpg")
+          "example plumbing", "trade night", "carsi", "disaster recovery", "nrpg")
 
 
 def builder():
