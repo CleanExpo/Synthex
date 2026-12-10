@@ -290,7 +290,10 @@ fetch("card-template.html").then(r => { if (!r.ok) throw new Error(r.status); re
 
 // Opener editions: the same catalogue the card ships (editions.json), preselected from ?edition=
 const WANT = (params.get("edition") || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 30);
-fetch("editions.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(list => {
+// The restoration edition is Phill's own film and is never offered to a buyer (same rule as deliver/build_order.py)
+const OWNER_ONLY = ["restoration"];
+fetch("editions.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(all => {
+  const list = all.filter(e => !OWNER_ONLY.includes(e.name));
   editions = list;
   const box = $("eds");
   list.forEach((e, i) => {
