@@ -1,12 +1,12 @@
 /**
  * LinkedIn organisation resolution for OAuth connections.
  *
- * Company-page publishing requires the connection's profileId to be the
- * NUMERIC LinkedIn organisation id — LinkedInService.createPost only builds an
- * `urn:li:organization:` author URN when `/^\d+$/.test(profileId)` passes
- * (lib/social/linkedin-service.ts). The OAuth callback's userinfo `sub` is a
- * non-numeric OpenID member id, so without this resolution every org-scoped
- * connection silently posts to the member's PERSONAL feed.
+ * A company-page connection stores its profileId as the full organisation URN
+ * (`urn:li:organization:{id}`, built by linkedInOrganizationProfileId). The
+ * OAuth callback and the organisation override route are the only writers.
+ * A bare id is always the member's OpenID `sub` and posts as a person: the
+ * author type is never guessed from the id's characters, because LinkedIn
+ * gives no format guarantee for `sub` (SYN-1144 review).
  *
  * Spec: docs/specs/2026-07-09-carsi-linkedin-golive-spec.md (E1).
  *
@@ -37,6 +37,33 @@ const EMPTY_RESOLUTION: LinkedInOrganizationResolution = {
   organizationId: null,
   adminOrganizationIds: [],
 };
+
+/**
+ * The profileId a company-page connection stores: the explicit organisation
+ * URN. Writers call this; nothing else builds an organisation profileId.
+ */
+export function linkedInOrganizationProfileId(organizationId: string): string {
+  return `urn:li:organization:${organizationId.trim()}`;
+}
+
+/**
+ * The one rule for turning a stored LinkedIn connection profileId into the
+ * post author URN (SYN-1144). Every publish path calls this; none copies it.
+ *
+ * - a full `urn:li:` URN is used as stored (company pages are stored this way);
+ * - any other id is the OpenID member id: `urn:li:person:{id}`, whatever
+ *   characters it contains;
+ * - an empty id returns null so the caller fails closed instead of posting
+ *   under a malformed author.
+ */
+export function linkedInAuthorUrn(
+  profileId: string | null | undefined
+): string | null {
+  const id = profileId?.trim();
+  if (!id) return null;
+  if (id.startsWith('urn:li:')) return id;
+  return `urn:li:person:${id}`;
+}
 
 /** True when the granted OAuth scope allows organisation publishing. */
 export function scopeGrantsOrganizationSocial(

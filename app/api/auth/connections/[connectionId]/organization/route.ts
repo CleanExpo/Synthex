@@ -25,6 +25,7 @@ import {
 } from '@/lib/auth/jwt-utils';
 import { getEffectiveOrganizationId } from '@/lib/multi-business';
 import { OWNED_PAGE_ACCOUNT_TYPE } from '@/lib/social/owned-page-policy';
+import { linkedInOrganizationProfileId } from '@/lib/social/linkedin-organization';
 import { logger } from '@/lib/logger';
 import { writeDefault } from '@/lib/rate-limit';
 
@@ -115,7 +116,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       const updated = await prisma.platformConnection.update({
         where: { id: connection.id },
         data: {
-          profileId: organizationProfileId,
+          profileId: linkedInOrganizationProfileId(organizationProfileId),
           accountType: OWNED_PAGE_ACCOUNT_TYPE,
           metadata: {
             ...existingMetadata,
