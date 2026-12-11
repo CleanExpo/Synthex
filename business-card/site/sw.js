@@ -1,5 +1,5 @@
-// Built by build.py; do not edit by hand. Version 8b59c2d21555
-const CACHE = 'card-8b59c2d21555';
+// Built by build.py; do not edit by hand. Version ea908f0b6362
+const CACHE = 'card-ea908f0b6362';
 const SHELL = [
   './',
   'phill-mcgurk.vcf',

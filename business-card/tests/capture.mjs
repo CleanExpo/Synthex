@@ -207,9 +207,11 @@ try {
         row.card_slug === 'phill-mcgurk' &&
         row.first_name === 'Sam' &&
         row.reply_email === 'sam@example.com.au' &&
-        row.business === 'Example Restorations, Ipswich' &&
+        row.business === 'Example Plumbing, Ipswich' &&
         row.source === 'card' &&
-        row.ask.startsWith('A proposal or partnership: We heard your talk') &&
+        row.ask.startsWith(
+          'A proposal or partnership: We met at the Brisbane trade night'
+        ) &&
         row.ask.length <= 2000,
       'enquiry row carries only the briefed fields: ' +
         JSON.stringify(row).slice(0, 160)

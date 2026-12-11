@@ -54,21 +54,24 @@ LOGO_TYPES = {".png": b"\x89PNG\r\n\x1a\n"}       # PNG only: it is rebuilt from
 LOGO_MAX = 120_000                                     # build.py's limit for the contact picture
 
 
-# card.html is Phill's own card: its enquiry form is filled with his example (Sam Example from Example Restorations,
-# Ipswich, asking about a RestoreAssist trial) and it notes the game is Rana's build. A buyer's card is built from a
-# copy with those taken out, so they are not in its source either (its script still clears them at load, as before).
+# card.html is Phill's own card: its enquiry form is filled with a made-up example (Sam Example from Example
+# Plumbing, Ipswich, met at a Brisbane trade night; Phill 11/12/2026: no real business as the example) and it notes
+# the game is Rana's build. A buyer's card is built from a copy with those taken out, so they are not in its source
+# either (its script still clears them at load, as before).
 # Each must be found exactly once: if card.html changes, the build refuses rather than ship the example.
 BUYER_TEMPLATE_CUTS = (
     (" The game is Rana's build. Its permanent address", " The game's permanent address"),
     (' value="Sam Example"', ""),
     (' value="sam@example.com.au"', ""),
-    (' value="Example Restorations, Ipswich"', ""),
-    (">We heard your talk in Brisbane and would like to discuss a trial of RestoreAssist for our crew of six.</textarea>",
+    (' value="Example Plumbing, Ipswich"', ""),
+    (">We met at the Brisbane trade night and would like living cards for our crew of six plumbers.</textarea>",
      "></textarea>"),
     ("Example entry shown. Replace it with your own.", "Nothing is sent from here: you see your message first."),
 )
-# What the cuts take out, checked again in every page the build wrote
-PHILLS_EXAMPLE = ("Rana's build", "Sam Example", "sam@example.com.au", "Example Restorations", "RestoreAssist")
+# What the cuts take out, checked again in every page the build wrote. RestoreAssist stays on the list from the
+# earlier example: no buyer card may carry it.
+PHILLS_EXAMPLE = ("Rana's build", "Sam Example", "sam@example.com.au", "Example Plumbing", "Brisbane trade night",
+                  "RestoreAssist")
 
 
 class Refused(Exception):

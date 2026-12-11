@@ -77,7 +77,7 @@ pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.45
     <div style="display:grid;gap:16px;min-width:0">
       <section class="step" id="step-website">
         <h2><span class="n">01</span>Your website</h2>
-        <label for="site">Website address<input id="site" type="url" inputmode="url" placeholder="https://yourbusiness.com.au" value="https://www.example-restorations.com.au"></label>
+        <label for="site">Website address<input id="site" type="url" inputmode="url" placeholder="https://yourbusiness.com.au" value="https://example.com"></label>
         <p class="fine">We use your own site to confirm your fonts and services when we build your card. We never copy anything you haven't approved.</p>
       </section>
 
@@ -103,18 +103,18 @@ pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.45
         <h2><span class="n">04</span>Your details</h2>
         <div class="grid2">
           <label for="d-name">Your name<input id="d-name" autocomplete="name" value="Sam Example"></label>
-          <label for="d-title">Role<input id="d-title" value="Owner, Example Restorations"></label>
-          <label for="d-biz">Business name<input id="d-biz" autocomplete="organization" value="Example Restorations"></label>
+          <label for="d-title">Role<input id="d-title" value="Owner, Example Plumbing"></label>
+          <label for="d-biz">Business name<input id="d-biz" autocomplete="organization" value="Example Plumbing"></label>
           <label for="d-mobile">Mobile<input id="d-mobile" type="tel" autocomplete="tel" value="0400 000 000"></label>
           <label for="d-email">Email<input id="d-email" type="email" autocomplete="email" value="sam@example.com.au"></label>
-          <label for="d-intro">One line about you<input id="d-intro" value="Water, fire and mould restoration across Ipswich."></label>
+          <label for="d-intro">One line about you<input id="d-intro" value="Blocked drains, hot water and leak repairs across Ipswich."></label>
         </div>
         <p class="fine">Example entries shown. Replace them with yours.</p>
       </section>
 
       <section class="step" id="step-links">
         <h2><span class="n">05</span>Businesses to link</h2>
-        <label for="links">One per line: name, then the web address<textarea id="links">Example Restorations | https://www.example-restorations.com.au
+        <label for="links">One per line: name, then the web address<textarea id="links">Example Plumbing | https://example.com
 Our Google reviews | https://www.google.com/maps</textarea></label>
       </section>
 
@@ -290,7 +290,10 @@ fetch("card-template.html").then(r => { if (!r.ok) throw new Error(r.status); re
 
 // Opener editions: the same catalogue the card ships (editions.json), preselected from ?edition=
 const WANT = (params.get("edition") || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 30);
-fetch("editions.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(list => {
+// The restoration edition is Phill's own film and is never offered to a buyer (same rule as deliver/build_order.py)
+const OWNER_ONLY = ["restoration"];
+fetch("editions.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(all => {
+  const list = all.filter(e => !OWNER_ONLY.includes(e.name));
   editions = list;
   const box = $("eds");
   list.forEach((e, i) => {
