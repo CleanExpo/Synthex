@@ -26,6 +26,7 @@ import {
 import { discoverWebsite } from '@/lib/ai/discover-website';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
+import { RateLimiter } from '@/lib/rate-limit';
 import type { Prisma } from '@prisma/client';
 import { ensureOnboardingOrganization } from '@/lib/onboarding/ensure-org';
 import { organizationProfileFromAudit } from '@/lib/onboarding/org-profile-from-audit';
@@ -44,26 +45,27 @@ const pipelineSchema = z.object({
 });
 
 // ============================================================================
-// RATE LIMITING (simple in-memory)
+// RATE LIMITING (shared limiter: Redis-backed, in-memory fallback)
 // ============================================================================
 
-const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
 const RATE_LIMIT = 5;
 const RATE_WINDOW_MS = 60 * 60 * 1000; // 1 hour
 
-function checkRateLimit(userId: string): boolean {
-  const now = Date.now();
-  const entry = rateLimitMap.get(userId);
+const pipelineLimiter = new RateLimiter({
+  windowMs: RATE_WINDOW_MS,
+  maxRequests: RATE_LIMIT,
+  identifier: req =>
+    `onboarding-pipeline:${userIdByRequest.get(req) ?? 'unknown'}`,
+});
+const userIdByRequest = new WeakMap<NextRequest, string>();
 
-  if (!entry || now > entry.resetAt) {
-    rateLimitMap.set(userId, { count: 1, resetAt: now + RATE_WINDOW_MS });
-    return true;
-  }
-
-  if (entry.count >= RATE_LIMIT) return false;
-
-  entry.count++;
-  return true;
+async function checkRateLimit(
+  request: NextRequest,
+  userId: string
+): Promise<boolean> {
+  userIdByRequest.set(request, userId);
+  const result = await pipelineLimiter.check(request);
+  return result.allowed;
 }
 
 // ============================================================================
@@ -75,7 +77,7 @@ export async function POST(request: NextRequest) {
     const userId = await getUserIdFromRequestOrCookies(request);
     if (!userId) return unauthorizedResponse();
 
-    if (!checkRateLimit(userId)) {
+    if (!(await checkRateLimit(request, userId))) {
       return NextResponse.json(
         { error: 'Rate limit exceeded. Please try again later.' },
         { status: 429 }

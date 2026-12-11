@@ -46,16 +46,39 @@ jest.mock('@/lib/logger', () => ({
   logger: { error: jest.fn(), warn: jest.fn(), info: jest.fn() },
 }));
 
+// The callback now requires a live session matching the signed state's user
+// (OAuth connection-linking CSRF guard). These tests exercise the persistence
+// path, so simulate a session belonging to the user named in the signed state.
+jest.mock('@/lib/auth/jwt-utils', () => ({
+  ...jest.requireActual('@/lib/auth/jwt-utils'),
+  getUserIdFromRequestOrCookies: async (req: { url: string }) => {
+    const state = new URL(req.url).searchParams.get('state') ?? '';
+    try {
+      return (
+        JSON.parse(Buffer.from(state.split('.')[0], 'base64url').toString())
+          .userId ?? null
+      );
+    } catch {
+      return null;
+    }
+  },
+}));
+
 import { GET } from '@/app/api/auth/callback/[platform]/route';
 
 function signState(obj: Record<string, unknown>): string {
   const payload = Buffer.from(JSON.stringify(obj)).toString('base64url');
-  const sig = crypto.createHmac('sha256', STATE_SECRET).update(payload).digest('base64url');
+  const sig = crypto
+    .createHmac('sha256', STATE_SECRET)
+    .update(payload)
+    .digest('base64url');
   return `${payload}.${sig}`;
 }
 
 function callbackRequest(qs: string) {
-  return createMockNextRequest({ url: `http://localhost/api/auth/callback/facebook?${qs}` });
+  return createMockNextRequest({
+    url: `http://localhost/api/auth/callback/facebook?${qs}`,
+  });
 }
 const fbParams = () => ({ params: Promise.resolve({ platform: 'facebook' }) });
 
@@ -90,40 +113,90 @@ function installFetch(opts: { exchangeOk: boolean }) {
     const u = String(url);
     if (u.includes('fb_exchange_token')) {
       return opts.exchangeOk
-        ? { ok: true, status: 200, json: async () => ({ access_token: 'long-lived-token', expires_in: 5184000 }), text: async () => '' }
-        : { ok: false, status: 400, json: async () => ({ error: 'bad' }), text: async () => 'bad' };
+        ? {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              access_token: 'long-lived-token',
+              expires_in: 5184000,
+            }),
+            text: async () => '',
+          }
+        : {
+            ok: false,
+            status: 400,
+            json: async () => ({ error: 'bad' }),
+            text: async () => 'bad',
+          };
     }
     if (u.includes('oauth/access_token')) {
-      return { ok: true, status: 200, json: async () => ({ access_token: 'short-token', expires_in: 3600, token_type: 'bearer' }), text: async () => '' };
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          access_token: 'short-token',
+          expires_in: 3600,
+          token_type: 'bearer',
+        }),
+        text: async () => '',
+      };
     }
     if (u.includes('graph.facebook.com/me')) {
-      return { ok: true, status: 200, json: async () => ({ id: 'fb-user-1', name: 'Test User' }), text: async () => '' };
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ id: 'fb-user-1', name: 'Test User' }),
+        text: async () => '',
+      };
     }
-    return { ok: false, status: 404, json: async () => ({}), text: async () => 'not found' };
+    return {
+      ok: false,
+      status: 404,
+      json: async () => ({}),
+      text: async () => 'not found',
+    };
   }) as unknown as typeof global.fetch;
 }
 
 describe('Facebook callback — long-lived token exchange (SYN-1013)', () => {
   it('stores the long-lived token with a ~60-day expiry', async () => {
     installFetch({ exchangeOk: true });
-    const state = signState({ flow: 'integration', userId: 'u1', organizationId: 'org-1', timestamp: Date.now() });
+    const state = signState({
+      flow: 'integration',
+      userId: 'u1',
+      organizationId: 'org-1',
+      timestamp: Date.now(),
+    });
 
-    await GET(callbackRequest(`code=auth-code&state=${encodeURIComponent(state)}`), fbParams());
+    await GET(
+      callbackRequest(`code=auth-code&state=${encodeURIComponent(state)}`),
+      fbParams()
+    );
 
     expect(mockPrisma.platformConnection.create).toHaveBeenCalledTimes(1);
     const arg = mockPrisma.platformConnection.create.mock.calls[0][0];
     // The persisted token is the LONG-LIVED one, not the short-lived token.
     expect(arg.data.accessToken).toBe('enc:long-lived-token');
     // Expiry is ~60 days out (long-lived), not ~1 hour.
-    const daysOut = (new Date(arg.data.expiresAt).getTime() - Date.now()) / (24 * 60 * 60 * 1000);
+    const daysOut =
+      (new Date(arg.data.expiresAt).getTime() - Date.now()) /
+      (24 * 60 * 60 * 1000);
     expect(daysOut).toBeGreaterThan(50);
   });
 
   it('falls back to the short-lived token if the exchange fails (no regression)', async () => {
     installFetch({ exchangeOk: false });
-    const state = signState({ flow: 'integration', userId: 'u1', organizationId: 'org-1', timestamp: Date.now() });
+    const state = signState({
+      flow: 'integration',
+      userId: 'u1',
+      organizationId: 'org-1',
+      timestamp: Date.now(),
+    });
 
-    await GET(callbackRequest(`code=auth-code&state=${encodeURIComponent(state)}`), fbParams());
+    await GET(
+      callbackRequest(`code=auth-code&state=${encodeURIComponent(state)}`),
+      fbParams()
+    );
 
     expect(mockPrisma.platformConnection.create).toHaveBeenCalledTimes(1);
     const arg = mockPrisma.platformConnection.create.mock.calls[0][0];

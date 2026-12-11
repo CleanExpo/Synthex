@@ -59,7 +59,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import prisma from '@/lib/prisma';
-import { generateToken, isOwnerEmail } from '@/lib/auth/jwt-utils';
+import {
+  generateToken,
+  isOwnerEmail,
+  getUserIdFromRequestOrCookies,
+} from '@/lib/auth/jwt-utils';
 import { encryptField } from '@/lib/security/field-encryption';
 import { getPlatformOAuthCredentials } from '@/lib/platform-credentials';
 import { persistPlatformConnection } from '@/lib/platform-connections/persistence';
@@ -781,6 +785,36 @@ export async function GET(
       );
     }
 
+    // Connection-linking CSRF guard. The HMAC-signed state proves the state was
+    // minted by us, NOT that the browser completing the callback is the user it
+    // was minted for (an attacker can start a flow and trick a victim into
+    // finishing it, or vice versa). Require a live session that matches the
+    // user bound into the state (and the PKCE record when it carries one) BEFORE
+    // exchanging the code or storing anything. Login flows (flow !== 'integration')
+    // legitimately arrive without a session and are unaffected.
+    if (stateData.flow === 'integration') {
+      const sessionUserId = await getUserIdFromRequestOrCookies(request);
+      const boundUserId = stateData.userId as string | undefined;
+      const pkceUserId = pkceState?.linkToUserId;
+      if (
+        !sessionUserId ||
+        !boundUserId ||
+        sessionUserId !== boundUserId ||
+        (pkceUserId && pkceUserId !== sessionUserId)
+      ) {
+        logger.warn('OAuth integration callback session mismatch', {
+          platform,
+          hasSession: Boolean(sessionUserId),
+        });
+        return integrationErrorResponse(
+          platform,
+          'oauth_session_mismatch',
+          earlyReturnTo,
+          callbackBaseUrl ?? undefined
+        );
+      }
+    }
+
     // Login-style callbacks that do not use the integration state store keep the
     // tighter HMAC timestamp replay window.
     const LOGIN_STATE_EXPIRY_MS = 2 * 60 * 1000;
@@ -1172,7 +1206,7 @@ export async function GET(
       path: '/',
     });
 
-    // Also set a non-httpOnly cookie for client-side access
+    // PII (email, name, avatar): httpOnly — nothing client-side reads this cookie.
     response.cookies.set(
       'user-session',
       JSON.stringify({
@@ -1182,6 +1216,7 @@ export async function GET(
         avatar: user.avatar,
       }),
       {
+        httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'lax',
         maxAge: 7 * 24 * 60 * 60,
