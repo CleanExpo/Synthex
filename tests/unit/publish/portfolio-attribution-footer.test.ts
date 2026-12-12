@@ -12,6 +12,19 @@
  *
  * Drives dispatchToPlatform with the platform adapters mocked and records the
  * exact text each adapter would post.
+ *
+ * SEAM: dispatchToPlatform (lib/publish/publishQueue.ts), called directly with
+ * an organizationId, using the real portfolioBrandForOrg and buildAttribution
+ * over a mocked prisma.organization.findUnique.
+ * Catches: the footer reaching a portfolio business's Facebook / LinkedIn text
+ * or Instagram first comment; the footer missing for an org outside the
+ * workspace or one that only shares a brand's slug; a failed membership read
+ * adding the footer; buildAttribution changing the body when ownBusinessPost
+ * is set.
+ * Misses: whether the queue worker passes the queue item's organizationId
+ * into dispatchToPlatform; real database queries (Prisma is mocked); how the
+ * real adapters serialise the text into platform API requests (adapters are
+ * mocked).
  */
 
 type Org = {
