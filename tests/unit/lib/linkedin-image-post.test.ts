@@ -59,7 +59,8 @@ describe('LinkedInService.createPost media handling', () => {
     service = new LinkedInService();
     service.initialize({
       accessToken: 'access-token',
-      platformUserId: ORG_ID,
+      // Company pages are stored as their organisation URN (SYN-1144).
+      platformUserId: `urn:li:organization:${ORG_ID}`,
       // Far-future expiry so ensureValidToken never tries to refresh.
       expiresAt: new Date('2099-01-01T00:00:00.000Z'),
     });
