@@ -84,11 +84,28 @@ describe.each(PAGES)('%s page after a connection attempt', (_n, path, Page) => {
       path,
       '?error=Failed%20to%20store%20platform%20connection.%20Please%20try%20again.'
     );
-    render(<Page />);
+    const { rerender } = render(<Page />);
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('could not save it');
     expect(alert).toHaveTextContent('try again');
     await waitFor(() => expect(window.location.search).not.toContain('error'));
+    // The page renders again once the address is clean. The message must stay.
+    rerender(<Page />);
+    expect(screen.getByRole('alert')).toHaveTextContent('could not save it');
+  });
+
+  it('shows the new message when a second attempt fails on the open page', async () => {
+    visit(path, '?error=oauth_session_mismatch');
+    const { rerender } = render(<Page />);
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'sign-in changed'
+    );
+    visit(path, '?error=Authentication%20failed');
+    rerender(<Page />);
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent('did not approve')
+    );
+    expect(window.location.search).not.toContain('error');
   });
 
   it('shows the generic message for an unknown code and never echoes address text', async () => {
