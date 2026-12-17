@@ -1,10 +1,17 @@
 name: CI
 
 on:
+  # Merge queue (founder approval 06/12/2026): the required checks must report on the
+  # queue's merge group commit too, or a queued PR never merges.
+  merge_group:
+    types: [checks_requested]
   pull_request:
     branches: [main, develop]
+  # Every branch: the release gate's full-suite proof is the Unit Tests check on the exact
+  # pushed head (.github/pr-release-gate-full-suite), and agent branches are not all
+  # feature/** or fix/** (syn-1215-onboarding, ci/merge-queue-triggers).
   push:
-    branches: [main, develop, 'feature/**', 'fix/**']
+    branches: ['**']
 
 env:
   NODE_VERSION: '22'
