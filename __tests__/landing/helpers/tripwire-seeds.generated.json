@@ -2603,6 +2603,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "Credential details",
+      "file": "app/credential-intake/page.tsx",
+      "firstSeen": "base"
+    },
+    {
       "text": "credits over",
       "file": "app/(landing)/restoreassist/pricing/page.tsx",
       "firstSeen": "74908118"
@@ -2680,6 +2685,11 @@
     {
       "text": "demo-branch-7 The original request points to creative production, but the decision could sit at three different layers: buyer evidence, offer relevance, or the learning system around creative work.",
       "file": "components/intentscape/demo-data.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "Details",
+      "file": "app/credential-intake/page.tsx",
       "firstSeen": "base"
     },
     {
@@ -2955,6 +2965,11 @@
     {
       "text": "Figure 2 · The three-layer commercial chain",
       "file": "app/dashboard/admin/vision-board/ra-launch-2026-05/panels/EvidencePanel.tsx",
+      "firstSeen": "base"
+    },
+    {
+      "text": "follow",
+      "file": "lib/ai/onboarding-pipeline.ts",
       "firstSeen": "base"
     },
     {
@@ -3370,6 +3385,11 @@
     {
       "text": "Have Pi-CEO research lead pull pricing + installed-base data for the three competitors.",
       "file": "app/api/internal/vision-board/ai-commentary/route.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "HEAD follow",
+      "file": "lib/ai/onboarding-pipeline.ts",
       "firstSeen": "base"
     },
     {
