@@ -217,7 +217,7 @@ Watch for:
 - Mismatched types
 - Drift between UI/API/data layers
 
-If uncertain: ask before proceeding.
+If uncertain: pick the sensible default, state it, and proceed. Ask only for HIGH-risk actions.
 
 ### Synthex Schema (201 Prisma Models · updated 2026-04-27)
 
@@ -363,7 +363,7 @@ READY: [yes/no — all prerequisites met?]
 Based on: clarity, readiness, dependency stability, validation success.
 
 Only proceed at CONFIDENCE >= 80 for HIGH risk actions.
-Only proceed at CONFIDENCE >= 60 for MEDIUM risk actions.
+MEDIUM risk actions (UI, feature logic, code and tests) proceed without asking.
 LOW risk actions can proceed at any confidence level.
 
 ## Trust Calibration
