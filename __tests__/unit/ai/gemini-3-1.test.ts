@@ -41,23 +41,28 @@ describe('SYN-786 — Gemini 3.1 registry', () => {
     expect(latest.id).toMatch(/^gemini-3-1-/);
   });
 
-  it('mirrors 3.1 entries on the openrouter block', () => {
+  // 19/12/2026: OpenRouter lists no google/gemini-3.1-flash and serves 3.1 Pro
+  // only as google/gemini-3.1-pro-preview (https://openrouter.ai/api/v1/models).
+  it('mirrors current Gemini entries on the openrouter block', () => {
     const openrouter = getModels('openrouter');
-    expect(openrouter.some(m => m.id === 'google/gemini-3.1-flash')).toBe(true);
-    expect(openrouter.some(m => m.id === 'google/gemini-3.1-pro')).toBe(true);
+    expect(openrouter.some(m => m.id === 'google/gemini-3.8-flash')).toBe(true);
+    expect(openrouter.some(m => m.id === 'google/gemini-3.1-pro-preview')).toBe(true);
+    expect(openrouter.some(m => m.id === 'google/gemini-3.1-flash')).toBe(false);
   });
 });
 
 describe('SYN-786 — GoogleProvider presets', () => {
-  it('points fast at Gemini 3.1 Flash', () => {
+  // The Gemini API has no gemini-3.1-flash and serves 3.1 Pro only as
+  // gemini-3.1-pro-preview (https://ai.google.dev/gemini-api/docs/models, 19/12/2026).
+  it('points fast at Gemini 3.8 Flash', () => {
     const provider = new GoogleProvider('dummy-key');
-    expect(provider.models.fast).toBe('gemini-3.1-flash');
+    expect(provider.models.fast).toBe('gemini-3.8-flash');
   });
 
-  it('points balanced/premium at Gemini 3.1 Pro', () => {
+  it('points balanced/premium at Gemini 3.1 Pro preview', () => {
     const provider = new GoogleProvider('dummy-key');
-    expect(provider.models.balanced).toBe('gemini-3.1-pro');
-    expect(provider.models.premium).toBe('gemini-3.1-pro');
+    expect(provider.models.balanced).toBe('gemini-3.1-pro-preview');
+    expect(provider.models.premium).toBe('gemini-3.1-pro-preview');
   });
 });
 

@@ -46,17 +46,17 @@ const ROUTING = {
   'classify-text': {
     primary: { provider: 'openrouter', model: 'deepseek/deepseek-v4-flash' },
     fallback: [
-      { provider: 'openrouter', model: 'google/gemini-3.1-flash' },
+      { provider: 'openrouter', model: 'google/gemini-3.8-flash' },
       { provider: 'openrouter', model: 'anthropic/claude-sonnet-4-6' },
     ],
   },
   'extract-entities': {
     primary: { provider: 'openrouter', model: 'deepseek/deepseek-v4-flash' },
-    fallback: [{ provider: 'openrouter', model: 'google/gemini-3.1-flash' }],
+    fallback: [{ provider: 'openrouter', model: 'google/gemini-3.8-flash' }],
   },
   'summarise-batch': {
     primary: { provider: 'openrouter', model: 'deepseek/deepseek-v4-flash' },
-    fallback: [{ provider: 'openrouter', model: 'google/gemini-3.1-flash' }],
+    fallback: [{ provider: 'openrouter', model: 'google/gemini-3.8-flash' }],
   },
   'format-conversion': {
     primary: { provider: 'openrouter', model: 'deepseek/deepseek-v4-flash' },
@@ -64,7 +64,7 @@ const ROUTING = {
   },
   'linting-suggest': {
     primary: { provider: 'openrouter', model: 'deepseek/deepseek-v4-flash' },
-    fallback: [{ provider: 'openrouter', model: 'google/gemini-3.1-flash' }],
+    fallback: [{ provider: 'openrouter', model: 'google/gemini-3.8-flash' }],
   },
   // Group B — mid-quality cloud
   'boilerplate-generate': {
