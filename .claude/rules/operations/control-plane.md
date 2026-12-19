@@ -1,5 +1,14 @@
 ---
 effort: high
+paths:
+  - "prisma/**"
+  - "supabase/**"
+  - "vercel.json"
+  - ".github/**"
+  - "scripts/fleet/**"
+  - "scripts/release/**"
+  - "middleware.ts"
+  - "lib/auth/**"
 ---
 
 # CLI Control Plane
