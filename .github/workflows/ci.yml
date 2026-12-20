@@ -14,6 +14,8 @@ on:
     branches: ['**']
 
 env:
+  # No CI job launches Puppeteer's Chrome (PDF route is runtime only; e2e uses Playwright). Skip the ~170 MB download on every npm ci (SYN-1491).
+  PUPPETEER_SKIP_DOWNLOAD: 'true'
   NODE_VERSION: '22'
 
 jobs:
@@ -40,6 +42,9 @@ jobs:
           grep -q "INTERNAL AI-driven marketing agency" CLAUDE.md || { echo "::error::root CLAUDE.md lost the internal-agency rule (FD-8)"; exit 1; }
       - run: npm ci --legacy-peer-deps
       - run: npm run lint
+      # Moved from deploy.yml's Test job (SYN-1491) so the media gate still runs on every push.
+      - name: Media asset gate
+        run: npm run media:check
 
   type-check:
     name: Type Check
