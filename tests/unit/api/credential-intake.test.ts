@@ -58,7 +58,13 @@ import {
 } from '@/lib/credential-intake/validate-key';
 import { createCredentialIntakeToken } from '@/lib/credential-intake/tokens';
 
-const GOOD_KEY = 'EAAGm0PX4ZCpsBAKq8Zb7Yx3LrTn2VwQe9UoHdJc5Ik';
+// Obviously synthetic, assembled at run time: token-shaped enough for the
+// validator, never a realistic provider token in source (secret scanners and
+// the no-realistic-secret-in-fixtures rule).
+const FAKE_ALPHABET = Array.from({ length: 26 }, (_, i) =>
+  String.fromCharCode(97 + i)
+).join('');
+const GOOD_KEY = `FAKE-TEST-${FAKE_ALPHABET}-${1234567890}`;
 
 function req(body: unknown): any {
   return {
@@ -221,6 +227,25 @@ describe('POST /api/admin/credential-intake-links', () => {
     const res = await CREATE_LINK(req({ organizationId: 'org-1' }));
     expect(res.status).toBe(403);
     expect(mockIsOrgAdmin).toHaveBeenCalledWith('user-2', 'org-1');
+  });
+
+  it('403s a signed-in caller with no target org before validating the body', async () => {
+    mockGetUserId.mockResolvedValue('user-2');
+    mockIsOrgAdmin.mockResolvedValue(false);
+    const res = await CREATE_LINK(req({}));
+    expect(res.status).toBe(403);
+    // No schema details for a caller who is not an admin (JEV J11 SCOPE).
+    expect(JSON.stringify(await res.json())).not.toContain('fieldErrors');
+  });
+
+  it('400s an org admin whose body fails validation', async () => {
+    mockGetUserId.mockResolvedValue('user-1');
+    mockIsOrgAdmin.mockResolvedValue(true);
+    const res = await CREATE_LINK(
+      req({ organizationId: 'org-1', expiresInHours: 999 })
+    );
+    expect(res.status).toBe(400);
+    expect(mockIsOrgAdmin).toHaveBeenCalledWith('user-1', 'org-1');
   });
 
   it('creates a link for an org admin', async () => {

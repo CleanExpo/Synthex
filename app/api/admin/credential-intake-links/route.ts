@@ -34,22 +34,33 @@ export async function POST(request: NextRequest) {
   } catch {
     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
   }
-  const parsed = createLinkSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json(
-      { error: 'Validation failed', details: parsed.error.flatten() },
-      { status: 400 }
-    );
-  }
 
-  // Org-scoped RBAC: must be an owner/admin of the TARGET organisation.
-  if (!(await isOrganizationAdmin(userId, parsed.data.organizationId))) {
+  // Org-scoped RBAC before validation: must be an owner/admin of the TARGET
+  // organisation. A caller with no target org, or not an admin of it, is
+  // refused without seeing schema details.
+  const claimedOrgId =
+    body && typeof body === 'object' && !Array.isArray(body)
+      ? (body as { organizationId?: unknown }).organizationId
+      : undefined;
+  if (
+    typeof claimedOrgId !== 'string' ||
+    claimedOrgId.length === 0 ||
+    !(await isOrganizationAdmin(userId, claimedOrgId))
+  ) {
     return NextResponse.json(
       {
         error: 'Forbidden',
         message: 'Organisation owner or admin access required',
       },
       { status: 403 }
+    );
+  }
+
+  const parsed = createLinkSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: 'Validation failed', details: parsed.error.flatten() },
+      { status: 400 }
     );
   }
 
