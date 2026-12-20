@@ -1,0 +1,3213 @@
+{
+ "app": "Synthex",
+ "health_url": "TODO: the production URL that reports the deployed commit",
+ "roles": [],
+ "journeys": [
+  {
+   "id": "area-ab-testing",
+   "title": "Draft: everything a customer does in ab-testing",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/ab-testing/tests",
+     "/api/ab-testing/tests/[testId]",
+     "/api/ab-testing/tests/[testId]/results"
+    ]
+   }
+  },
+  {
+   "id": "area-about",
+   "title": "Draft: everything a customer does in about",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/about"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-activity",
+   "title": "Draft: everything a customer does in activity",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/activity",
+     "/api/activity/autonomous"
+    ]
+   }
+  },
+  {
+   "id": "area-add-ons",
+   "title": "Draft: everything a customer does in add-ons",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/add-ons",
+     "/add-ons/mcp-app-development"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-admin",
+   "title": "Draft: everything a customer does in admin",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/admin/audit-log",
+     "/api/admin/bayesian-health",
+     "/api/admin/blog/generate",
+     "/api/admin/credential-intake-links",
+     "/api/admin/geo-citations",
+     "/api/admin/health",
+     "/api/admin/intervention-logs",
+     "/api/admin/intervention-review",
+     "/api/admin/invites",
+     "/api/admin/jobs",
+     "/api/admin/mcp-keys",
+     "/api/admin/model-metrics",
+     "/api/admin/oauth-preflight",
+     "/api/admin/org-brand-profile",
+     "/api/admin/org-spend",
+     "/api/admin/platform-credentials",
+     "/api/admin/platform-stats",
+     "/api/admin/portfolio-calendar",
+     "/api/admin/private-refs",
+     "/api/admin/remotion",
+     "/api/admin/roi-attribution",
+     "/api/admin/test-nrpg-event",
+     "/api/admin/upgrade-subscription",
+     "/api/admin/users",
+     "/api/admin/vault",
+     "/api/admin/vault/access-log",
+     "/api/admin/vault/decrypt",
+     "/api/admin/vault/import-doc",
+     "/api/admin/vault/import-doc/confirm",
+     "/api/admin/vault/seed-all"
+    ]
+   }
+  },
+  {
+   "id": "area-advisor",
+   "title": "Draft: everything a customer does in advisor",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/advisor/brief",
+     "/api/advisor/feedback"
+    ]
+   }
+  },
+  {
+   "id": "area-affiliates",
+   "title": "Draft: everything a customer does in affiliates",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/affiliates/links",
+     "/api/affiliates/links/[linkId]",
+     "/api/affiliates/links/[linkId]/clicks",
+     "/api/affiliates/networks",
+     "/api/affiliates/networks/[networkId]",
+     "/api/affiliates/stats",
+     "/api/affiliates/track/[shortCode]",
+     "/api/affiliates/webhook"
+    ]
+   }
+  },
+  {
+   "id": "area-agencies",
+   "title": "Draft: everything a customer does in agencies",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/agencies"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-agency",
+   "title": "Draft: everything a customer does in agency",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/agency/ceo-review-queue",
+     "/api/agency/hypercare-report",
+     "/api/agency/tier1-report",
+     "/api/agency/tier2-report"
+    ]
+   }
+  },
+  {
+   "id": "area-agents",
+   "title": "Draft: everything a customer does in agents",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/agents/dispatch-campaign",
+     "/api/agents/enhance-post"
+    ]
+   }
+  },
+  {
+   "id": "area-ai",
+   "title": "Draft: everything a customer does in ai",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/ai/calendar-jobs",
+     "/api/ai/chat/conversations",
+     "/api/ai/chat/conversations/[conversationId]",
+     "/api/ai/chat/conversations/[conversationId]/auto-title",
+     "/api/ai/chat/conversations/[conversationId]/messages",
+     "/api/ai/generate-content",
+     "/api/ai/pm/conversations",
+     "/api/ai/pm/conversations/[conversationId]/messages",
+     "/api/ai/pm/digest",
+     "/api/ai/pm/feedback",
+     "/api/ai/pm/suggestions"
+    ]
+   }
+  },
+  {
+   "id": "area-ai-content",
+   "title": "Draft: everything a customer does in ai-content",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/ai-content/hashtags",
+     "/api/ai-content/optimize",
+     "/api/ai-content/sentiment",
+     "/api/ai-content/sentiment/batch",
+     "/api/ai-content/translate"
+    ]
+   }
+  },
+  {
+   "id": "area-ai-websites",
+   "title": "Draft: everything a customer does in ai-websites",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/ai-websites/generate"
+    ]
+   }
+  },
+  {
+   "id": "area-analytics",
+   "title": "Draft: everything a customer does in analytics",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/analytics"
+    ],
+    "api_routes": [
+     "/api/analytics",
+     "/api/analytics/anomalies",
+     "/api/analytics/benchmarks",
+     "/api/analytics/dashboard",
+     "/api/analytics/dashboard-stats",
+     "/api/analytics/engagement",
+     "/api/analytics/engagement-event",
+     "/api/analytics/export",
+     "/api/analytics/follower-growth",
+     "/api/analytics/insights",
+     "/api/analytics/performance",
+     "/api/analytics/post-performance-sync",
+     "/api/analytics/predict-engagement",
+     "/api/analytics/realtime",
+     "/api/analytics/reports",
+     "/api/analytics/reports/scheduled",
+     "/api/analytics/sentiment"
+    ]
+   }
+  },
+  {
+   "id": "area-api-keys",
+   "title": "Draft: everything a customer does in api-keys",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/api-keys/status"
+    ]
+   }
+  },
+  {
+   "id": "area-api-reference",
+   "title": "Draft: everything a customer does in api-reference",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/api-reference"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-approvals",
+   "title": "Draft: everything a customer does in approvals",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/approvals",
+     "/api/approvals/[id]",
+     "/api/approvals/[id]/comments"
+    ]
+   }
+  },
+  {
+   "id": "area-ask-synthex",
+   "title": "Draft: everything a customer does in ask-synthex",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/ask-synthex"
+    ]
+   }
+  },
+  {
+   "id": "area-audience",
+   "title": "Draft: everything a customer does in audience",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/audience/insights"
+    ]
+   }
+  },
+  {
+   "id": "area-auth",
+   "title": "Draft: everything a customer does in auth",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/auth/callback",
+     "/auth/forgot-password",
+     "/auth/login",
+     "/auth/register",
+     "/auth/reset-password",
+     "/auth/verify-email"
+    ],
+    "api_routes": [
+     "/api/auth/accounts",
+     "/api/auth/api-keys",
+     "/api/auth/callback/[platform]",
+     "/api/auth/connections",
+     "/api/auth/connections/[connectionId]/organization",
+     "/api/auth/connections/status",
+     "/api/auth/link/github",
+     "/api/auth/link/google",
+     "/api/auth/login",
+     "/api/auth/logout",
+     "/api/auth/oauth/[platform]",
+     "/api/auth/oauth/available",
+     "/api/auth/oauth/github",
+     "/api/auth/oauth/github/callback",
+     "/api/auth/oauth/google",
+     "/api/auth/oauth/google/callback",
+     "/api/auth/profile",
+     "/api/auth/refresh",
+     "/api/auth/request-reset",
+     "/api/auth/resend-verification",
+     "/api/auth/reset",
+     "/api/auth/reset-password",
+     "/api/auth/signup",
+     "/api/auth/unified",
+     "/api/auth/unified-login",
+     "/api/auth/unlink/github",
+     "/api/auth/unlink/google",
+     "/api/auth/user",
+     "/api/auth/validate-invite",
+     "/api/auth/verify-email",
+     "/api/auth/verify-token"
+    ]
+   }
+  },
+  {
+   "id": "area-authority",
+   "title": "Draft: everything a customer does in authority",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/authority/analyze",
+     "/api/authority/citations",
+     "/api/authority/design-audit",
+     "/api/authority/sources",
+     "/api/authority/validate-claim"
+    ]
+   }
+  },
+  {
+   "id": "area-authors",
+   "title": "Draft: everything a customer does in authors",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/authors",
+     "/api/authors/[id]",
+     "/api/authors/[id]/schema"
+    ]
+   }
+  },
+  {
+   "id": "area-auto-research",
+   "title": "Draft: everything a customer does in auto-research",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/auto-research",
+     "/api/auto-research/[id]",
+     "/api/auto-research/health",
+     "/api/auto-research/insights"
+    ]
+   }
+  },
+  {
+   "id": "area-autonomous",
+   "title": "Draft: everything a customer does in autonomous",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/autonomous/execute",
+     "/api/autonomous/parse"
+    ]
+   }
+  },
+  {
+   "id": "area-autopilot",
+   "title": "Draft: everything a customer does in autopilot",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/autopilot/config",
+     "/api/autopilot/preview",
+     "/api/autopilot/runs",
+     "/api/autopilot/runs/[runId]",
+     "/api/autopilot/stats"
+    ]
+   }
+  },
+  {
+   "id": "area-awards",
+   "title": "Draft: everything a customer does in awards",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/awards",
+     "/api/awards/[id]",
+     "/api/awards/[id]/generate-nomination"
+    ]
+   }
+  },
+  {
+   "id": "area-backlinks",
+   "title": "Draft: everything a customer does in backlinks",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/backlinks/analysis",
+     "/api/backlinks/analyze",
+     "/api/backlinks/outreach",
+     "/api/backlinks/prospects"
+    ]
+   }
+  },
+  {
+   "id": "area-backup",
+   "title": "Draft: everything a customer does in backup",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/backup"
+    ]
+   }
+  },
+  {
+   "id": "area-bayesian",
+   "title": "Draft: everything a customer does in bayesian",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/bayesian/observe",
+     "/api/bayesian/run",
+     "/api/bayesian/spaces",
+     "/api/bayesian/status/[jobId]",
+     "/api/bayesian/suggest"
+    ]
+   }
+  },
+  {
+   "id": "area-benchmark",
+   "title": "Draft: everything a customer does in benchmark",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/benchmark"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-billing",
+   "title": "Draft: everything a customer does in billing",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/billing/dunning-state",
+     "/api/billing/subscription",
+     "/api/billing/usage"
+    ]
+   }
+  },
+  {
+   "id": "area-bio",
+   "title": "Draft: everything a customer does in bio",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/bio/[slug]"
+    ],
+    "api_routes": [
+     "/api/bio",
+     "/api/bio/[pageId]",
+     "/api/bio/[pageId]/links",
+     "/api/bio/[pageId]/track"
+    ]
+   }
+  },
+  {
+   "id": "area-blog",
+   "title": "Draft: everything a customer does in blog",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/blog",
+     "/blog/[slug]"
+    ],
+    "api_routes": [
+     "/api/blog",
+     "/api/blog/[slug]"
+    ]
+   }
+  },
+  {
+   "id": "area-brand",
+   "title": "Draft: everything a customer does in brand",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/brand/calendar",
+     "/api/brand/consistency",
+     "/api/brand/dna",
+     "/api/brand/generate",
+     "/api/brand/identity",
+     "/api/brand/kg-check",
+     "/api/brand/mentions",
+     "/api/brand/mentions/poll",
+     "/api/brand/profile",
+     "/api/brand/wikidata"
+    ]
+   }
+  },
+  {
+   "id": "area-brand-dna",
+   "title": "Draft: everything a customer does in brand-dna",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/brand-dna/[organizationId]",
+     "/api/brand-dna/extract",
+     "/api/brand-dna/persona/feedback",
+     "/api/brand-dna/refresh"
+    ]
+   }
+  },
+  {
+   "id": "area-brand-generator",
+   "title": "Draft: everything a customer does in brand-generator",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/brand-generator"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-brand-iq",
+   "title": "Draft: everything a customer does in brand-iq",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/brand-iq/next-steps"
+    ]
+   }
+  },
+  {
+   "id": "area-brand-presets",
+   "title": "Draft: everything a customer does in brand-presets",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/brand-presets",
+     "/api/brand-presets/[id]"
+    ]
+   }
+  },
+  {
+   "id": "area-brand-profile",
+   "title": "Draft: everything a customer does in brand-profile",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/brand-profile"
+    ]
+   }
+  },
+  {
+   "id": "area-brand-video",
+   "title": "Draft: everything a customer does in brand-video",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/brand-video/generate",
+     "/api/brand-video/jobs",
+     "/api/brand-video/motion-plan"
+    ]
+   }
+  },
+  {
+   "id": "area-brand-voice",
+   "title": "Draft: everything a customer does in brand-voice",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/brand-voice/review-queue",
+     "/api/brand-voice/review-queue/[stepId]/approve",
+     "/api/brand-voice/review-queue/[stepId]/reject",
+     "/api/brand-voice/score"
+    ]
+   }
+  },
+  {
+   "id": "area-businesses",
+   "title": "Draft: everything a customer does in businesses",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/businesses",
+     "/api/businesses/[id]",
+     "/api/businesses/overview",
+     "/api/businesses/switch"
+    ]
+   }
+  },
+  {
+   "id": "area-calendar",
+   "title": "Draft: everything a customer does in calendar",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/calendar/current-week",
+     "/api/calendar/live-mode-activate",
+     "/api/calendar/live-mode-readiness",
+     "/api/calendar/mode",
+     "/api/calendar/nudge-dismiss",
+     "/api/calendar/pause",
+     "/api/calendar/seasonal-dismiss",
+     "/api/calendar/slots/[slotId]"
+    ]
+   }
+  },
+  {
+   "id": "area-campaign-concept-studio",
+   "title": "Draft: everything a customer does in campaign-concept-studio",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/campaign-concept-studio/generate"
+    ]
+   }
+  },
+  {
+   "id": "area-campaigns",
+   "title": "Draft: everything a customer does in campaigns",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/campaigns"
+    ]
+   }
+  },
+  {
+   "id": "area-card",
+   "title": "Draft: everything a customer does in card",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/card/[slug]"
+    ],
+    "api_routes": [
+     "/api/card/[slug]/events",
+     "/api/card/[slug]/vcard"
+    ]
+   }
+  },
+  {
+   "id": "area-careers",
+   "title": "Draft: everything a customer does in careers",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/careers"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-case-studies",
+   "title": "Draft: everything a customer does in case-studies",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/case-studies"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-changelog",
+   "title": "Draft: everything a customer does in changelog",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/changelog"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-citation",
+   "title": "Draft: everything a customer does in citation",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/citation/opportunities",
+     "/api/citation/overview",
+     "/api/citation/timeline"
+    ]
+   }
+  },
+  {
+   "id": "area-client",
+   "title": "Draft: everything a customer does in client",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/client/nudges"
+    ]
+   }
+  },
+  {
+   "id": "area-clients",
+   "title": "Draft: everything a customer does in clients",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/clients/[slug]"
+    ],
+    "api_routes": [
+     "/api/clients",
+     "/api/clients/[clientId]/crm",
+     "/api/clients/featured-opt-in"
+    ]
+   }
+  },
+  {
+   "id": "area-collaborator",
+   "title": "Draft: everything a customer does in collaborator",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/collaborator/context",
+     "/api/collaborator/pageview"
+    ]
+   }
+  },
+  {
+   "id": "area-command-centre",
+   "title": "Draft: everything a customer does in command-centre",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/command-centre/activity",
+     "/api/command-centre/autopilot",
+     "/api/command-centre/clients",
+     "/api/command-centre/clients/[id]/offboard",
+     "/api/command-centre/connection-spine",
+     "/api/command-centre/hermes-handoff",
+     "/api/command-centre/intake",
+     "/api/command-centre/packets",
+     "/api/command-centre/packets/[id]",
+     "/api/command-centre/pending",
+     "/api/command-centre/performance",
+     "/api/command-centre/provider-readiness",
+     "/api/command-centre/stats",
+     "/api/command-centre/status"
+    ]
+   }
+  },
+  {
+   "id": "area-comments",
+   "title": "Draft: everything a customer does in comments",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/comments",
+     "/api/comments/[id]"
+    ]
+   }
+  },
+  {
+   "id": "area-compare",
+   "title": "Draft: everything a customer does in compare",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/compare",
+     "/compare/hootsuite"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-competitors",
+   "title": "Draft: everything a customer does in competitors",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/competitors",
+     "/api/competitors/[competitorId]/analyze",
+     "/api/competitors/alerts",
+     "/api/competitors/track",
+     "/api/competitors/track/[id]",
+     "/api/competitors/track/[id]/snapshot",
+     "/api/competitors/track/execute"
+    ]
+   }
+  },
+  {
+   "id": "area-contact",
+   "title": "Draft: everything a customer does in contact",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/contact"
+    ],
+    "api_routes": [
+     "/api/contact"
+    ]
+   }
+  },
+  {
+   "id": "area-contacts",
+   "title": "Draft: everything a customer does in contacts",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/contacts",
+     "/api/contacts/[id]"
+    ]
+   }
+  },
+  {
+   "id": "area-content",
+   "title": "Draft: everything a customer does in content",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/content",
+     "/api/content/[id]",
+     "/api/content/branded",
+     "/api/content/bulk",
+     "/api/content/calendar",
+     "/api/content/calendar/optimal-times",
+     "/api/content/comments",
+     "/api/content/cross-post",
+     "/api/content/generate",
+     "/api/content/import-obsidian",
+     "/api/content/import-obsidian/confirm",
+     "/api/content/industry",
+     "/api/content/industry/templates",
+     "/api/content/multi-format",
+     "/api/content/performance",
+     "/api/content/repurpose",
+     "/api/content/score",
+     "/api/content/share",
+     "/api/content/variations"
+    ]
+   }
+  },
+  {
+   "id": "area-content-drafts",
+   "title": "Draft: everything a customer does in content-drafts",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/content-drafts",
+     "/api/content-drafts/[id]"
+    ]
+   }
+  },
+  {
+   "id": "area-content-library",
+   "title": "Draft: everything a customer does in content-library",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/content-library",
+     "/api/content-library/[id]"
+    ]
+   }
+  },
+  {
+   "id": "area-creators",
+   "title": "Draft: everything a customer does in creators",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/creators"
+    ]
+   }
+  },
+  {
+   "id": "area-credential-coverage",
+   "title": "Draft: everything a customer does in credential-coverage",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/credential-coverage"
+    ]
+   }
+  },
+  {
+   "id": "area-credential-intake",
+   "title": "Draft: everything a customer does in credential-intake",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/credential-intake"
+    ],
+    "api_routes": [
+     "/api/credential-intake"
+    ]
+   }
+  },
+  {
+   "id": "area-cron",
+   "title": "Draft: everything a customer does in cron",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/cron/ab-rollout",
+     "/api/cron/agency-hypercare-daily",
+     "/api/cron/agency-tier1-weekly",
+     "/api/cron/agency-tier2-monthly",
+     "/api/cron/analytics-sync",
+     "/api/cron/analyze-patterns",
+     "/api/cron/approval-sla-reminder",
+     "/api/cron/autopilot",
+     "/api/cron/autopilot-learn",
+     "/api/cron/churn-scorer",
+     "/api/cron/close-loop-health",
+     "/api/cron/daily-post",
+     "/api/cron/dr-gbp-oauth-refresh",
+     "/api/cron/drip-day14",
+     "/api/cron/drip-day3",
+     "/api/cron/drip-day7",
+     "/api/cron/fetch-mentions",
+     "/api/cron/follower-snapshot",
+     "/api/cron/forecast-training",
+     "/api/cron/gbp-monitor",
+     "/api/cron/generate-calendars",
+     "/api/cron/geo-citation-monitor",
+     "/api/cron/google-token-refresh",
+     "/api/cron/gsc-auto-index",
+     "/api/cron/gsc-monitor",
+     "/api/cron/gsc-topic-sync",
+     "/api/cron/health-check",
+     "/api/cron/health-score",
+     "/api/cron/hermes-digest",
+     "/api/cron/hermes-discover",
+     "/api/cron/hermes-draft",
+     "/api/cron/insights",
+     "/api/cron/marketing-agents",
+     "/api/cron/model-scout",
+     "/api/cron/outcomes-digest",
+     "/api/cron/proactive-insights",
+     "/api/cron/publish-scheduled",
+     "/api/cron/rank-snapshot",
+     "/api/cron/refresh-tokens",
+     "/api/cron/revalidate-api-keys",
+     "/api/cron/review-follow-up",
+     "/api/cron/sentinel",
+     "/api/cron/seo-audits",
+     "/api/cron/social-cut-render",
+     "/api/cron/task-lifecycle",
+     "/api/cron/token-health",
+     "/api/cron/unite-group-revenue",
+     "/api/cron/video-canary",
+     "/api/cron/video-production",
+     "/api/cron/video-social-derivation",
+     "/api/cron/video-sweep",
+     "/api/cron/visibility-push",
+     "/api/cron/weekly-digest",
+     "/api/cron/welcome-sequence"
+    ]
+   }
+  },
+  {
+   "id": "area-cvml",
+   "title": "Draft: everything a customer does in cvml",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/cvml/emit"
+    ]
+   }
+  },
+  {
+   "id": "area-dashboard",
+   "title": "Draft: everything a customer does in dashboard",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/dashboard",
+     "/dashboard/activity",
+     "/dashboard/ad-studio",
+     "/dashboard/admin",
+     "/dashboard/admin/bayesian-health",
+     "/dashboard/admin/geo-citations",
+     "/dashboard/admin/health",
+     "/dashboard/admin/intervention-logs",
+     "/dashboard/admin/intervention-review",
+     "/dashboard/admin/marketing-orchestrator",
+     "/dashboard/admin/quick-access",
+     "/dashboard/admin/remotion-studio",
+     "/dashboard/admin/roi-attribution",
+     "/dashboard/admin/vision-board/ra-launch-2026-05",
+     "/dashboard/advanced",
+     "/dashboard/advisor",
+     "/dashboard/aeo",
+     "/dashboard/affiliates",
+     "/dashboard/ai-chat",
+     "/dashboard/ai-chat/[conversationId]",
+     "/dashboard/ai-images",
+     "/dashboard/analytics",
+     "/dashboard/analytics/benchmarks",
+     "/dashboard/approvals",
+     "/dashboard/audience",
+     "/dashboard/authority",
+     "/dashboard/authors",
+     "/dashboard/autonomous",
+     "/dashboard/autopilot",
+     "/dashboard/awards",
+     "/dashboard/backlinks",
+     "/dashboard/billing",
+     "/dashboard/bio",
+     "/dashboard/bio/[pageId]",
+     "/dashboard/brand",
+     "/dashboard/brand-video",
+     "/dashboard/brand-voice",
+     "/dashboard/businesses",
+     "/dashboard/calendar",
+     "/dashboard/campaign-concept-studio",
+     "/dashboard/campaigns",
+     "/dashboard/citation",
+     "/dashboard/clients",
+     "/dashboard/collaboration",
+     "/dashboard/competitors",
+     "/dashboard/content",
+     "/dashboard/content/cross-post",
+     "/dashboard/content/drafts",
+     "/dashboard/content/library",
+     "/dashboard/content/multi-format",
+     "/dashboard/content/optimize",
+     "/dashboard/content/performance",
+     "/dashboard/content/repurpose",
+     "/dashboard/creative-suite",
+     "/dashboard/eeat",
+     "/dashboard/effect-report",
+     "/dashboard/effect-report/[period]",
+     "/dashboard/experiments",
+     "/dashboard/forecasting",
+     "/dashboard/geo",
+     "/dashboard/geo-score",
+     "/dashboard/geo/optimiser",
+     "/dashboard/google-business",
+     "/dashboard/google-business/insights",
+     "/dashboard/google-business/posts",
+     "/dashboard/google-business/reviews",
+     "/dashboard/google-business/testimonials",
+     "/dashboard/help",
+     "/dashboard/insights",
+     "/dashboard/integrations",
+     "/dashboard/intelligence/competitors",
+     "/dashboard/intentscape",
+     "/dashboard/invoices",
+     "/dashboard/learning-loop",
+     "/dashboard/listening",
+     "/dashboard/local",
+     "/dashboard/marketing-agency",
+     "/dashboard/marketing-agency/[client]/authority",
+     "/dashboard/marketing-agency/[client]/studio",
+     "/dashboard/marketing-agency/agents/[id]/runs",
+     "/dashboard/marketing-agency/carsi-authority",
+     "/dashboard/marketing-agency/ccw-eofy",
+     "/dashboard/marketing-agency/restoreassist-launch",
+     "/dashboard/marketing-agency/runs/[id]",
+     "/dashboard/marketing-lab",
+     "/dashboard/media",
+     "/dashboard/mission-control",
+     "/dashboard/opportunities",
+     "/dashboard/optimisation",
+     "/dashboard/organisations",
+     "/dashboard/patterns",
+     "/dashboard/personas",
+     "/dashboard/platforms",
+     "/dashboard/portfolio-calendar",
+     "/dashboard/pr",
+     "/dashboard/predictions",
+     "/dashboard/profile-analyser",
+     "/dashboard/prompts",
+     "/dashboard/psychology",
+     "/dashboard/quality",
+     "/dashboard/reference-library",
+     "/dashboard/referrals",
+     "/dashboard/reports",
+     "/dashboard/reports/builder",
+     "/dashboard/research",
+     "/dashboard/revenue",
+     "/dashboard/reviews",
+     "/dashboard/roi",
+     "/dashboard/roles",
+     "/dashboard/sandbox",
+     "/dashboard/schedule",
+     "/dashboard/schedule/queue",
+     "/dashboard/sentinel",
+     "/dashboard/seo",
+     "/dashboard/seo/audit",
+     "/dashboard/seo/competitor",
+     "/dashboard/seo/displacement",
+     "/dashboard/seo/geo-readiness",
+     "/dashboard/seo/page",
+     "/dashboard/seo/pagespeed",
+     "/dashboard/seo/rankings",
+     "/dashboard/seo/scheduled-audits",
+     "/dashboard/seo/schema",
+     "/dashboard/seo/search-console",
+     "/dashboard/seo/search-console/properties",
+     "/dashboard/seo/sitemap",
+     "/dashboard/seo/technical",
+     "/dashboard/settings",
+     "/dashboard/settings/accounts",
+     "/dashboard/settings/billing",
+     "/dashboard/settings/brand-profile",
+     "/dashboard/settings/brand-setup",
+     "/dashboard/settings/integrations",
+     "/dashboard/sponsors",
+     "/dashboard/tasks",
+     "/dashboard/team",
+     "/dashboard/ugc",
+     "/dashboard/unified",
+     "/dashboard/usage",
+     "/dashboard/video",
+     "/dashboard/visuals",
+     "/dashboard/voice",
+     "/dashboard/web-projects",
+     "/dashboard/web-projects/[id]",
+     "/dashboard/webhooks",
+     "/dashboard/workflows"
+    ],
+    "api_routes": [
+     "/api/dashboard/authority-score",
+     "/api/dashboard/awards",
+     "/api/dashboard/bio",
+     "/api/dashboard/brand-iq",
+     "/api/dashboard/citation",
+     "/api/dashboard/content-intelligence",
+     "/api/dashboard/content-score-history",
+     "/api/dashboard/eeat",
+     "/api/dashboard/experiments",
+     "/api/dashboard/geo",
+     "/api/dashboard/geo-score",
+     "/api/dashboard/onboarding-summary",
+     "/api/dashboard/personalisation-status",
+     "/api/dashboard/referrals",
+     "/api/dashboard/roi",
+     "/api/dashboard/sponsors",
+     "/api/dashboard/stats",
+     "/api/dashboard/visuals",
+     "/api/dashboard/voice"
+    ]
+   }
+  },
+  {
+   "id": "area-data-deletion",
+   "title": "Draft: everything a customer does in data-deletion",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/data-deletion"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-demo",
+   "title": "Draft: everything a customer does in demo",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/demo",
+     "/demo/integrations",
+     "/demo/settings"
+    ],
+    "api_routes": [
+     "/api/demo/analyze",
+     "/api/demo/caption",
+     "/api/demo/image"
+    ]
+   }
+  },
+  {
+   "id": "area-design-system",
+   "title": "Draft: everything a customer does in design-system",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/design-system"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-directories",
+   "title": "Draft: everything a customer does in directories",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/directories",
+     "/api/directories/[id]"
+    ]
+   }
+  },
+  {
+   "id": "area-docs",
+   "title": "Draft: everything a customer does in docs",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/docs"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-eeat",
+   "title": "Draft: everything a customer does in eeat",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/eeat/v2/assets",
+     "/api/eeat/v2/audit"
+    ]
+   }
+  },
+  {
+   "id": "area-effect-report",
+   "title": "Draft: everything a customer does in effect-report",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/effect-report/[id]/pdf",
+     "/api/effect-report/by-period",
+     "/api/effect-report/generate",
+     "/api/effect-report/list"
+    ]
+   }
+  },
+  {
+   "id": "area-email",
+   "title": "Draft: everything a customer does in email",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/email/send"
+    ]
+   }
+  },
+  {
+   "id": "area-experiments",
+   "title": "Draft: everything a customer does in experiments",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/experiments/dogfood",
+     "/api/experiments/experiments",
+     "/api/experiments/experiments/[id]/complete",
+     "/api/experiments/experiments/[id]/record",
+     "/api/experiments/experiments/[id]/start",
+     "/api/experiments/healing",
+     "/api/experiments/healing/analyze",
+     "/api/experiments/suggest"
+    ]
+   }
+  },
+  {
+   "id": "area-features",
+   "title": "Draft: everything a customer does in features",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/features",
+     "/features/ai-content",
+     "/features/platforms"
+    ],
+    "api_routes": [
+     "/api/features"
+    ]
+   }
+  },
+  {
+   "id": "area-forecast",
+   "title": "Draft: everything a customer does in forecast",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/forecast/[modelId]",
+     "/api/forecast/models",
+     "/api/forecast/predict"
+    ]
+   }
+  },
+  {
+   "id": "area-forgot-password",
+   "title": "Draft: everything a customer does in forgot-password",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/forgot-password"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-founder",
+   "title": "Draft: everything a customer does in founder",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/founder/delete-account"
+    ]
+   }
+  },
+  {
+   "id": "area-gamification",
+   "title": "Draft: everything a customer does in gamification",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/gamification/achievements",
+     "/api/gamification/streak"
+    ]
+   }
+  },
+  {
+   "id": "area-generate",
+   "title": "Draft: everything a customer does in generate",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/generate/diagram",
+     "/api/generate/plot"
+    ]
+   }
+  },
+  {
+   "id": "area-geo",
+   "title": "Draft: everything a customer does in geo",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/geo/analyze",
+     "/api/geo/passages",
+     "/api/geo/rewrite",
+     "/api/geo/score",
+     "/api/geo/tactic-score"
+    ]
+   }
+  },
+  {
+   "id": "area-google-business",
+   "title": "Draft: everything a customer does in google-business",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/google-business/insights",
+     "/api/google-business/locations",
+     "/api/google-business/locations/[locationId]",
+     "/api/google-business/nap-audit",
+     "/api/google-business/photos",
+     "/api/google-business/posts",
+     "/api/google-business/reviews",
+     "/api/google-business/reviews/[reviewId]/auto-reply",
+     "/api/google-business/reviews/[reviewId]/dismiss",
+     "/api/google-business/reviews/[reviewId]/reply"
+    ]
+   }
+  },
+  {
+   "id": "area-health",
+   "title": "Draft: everything a customer does in health",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/health",
+     "/api/health/ai",
+     "/api/health/auth",
+     "/api/health/composite",
+     "/api/health/db",
+     "/api/health/email",
+     "/api/health/live",
+     "/api/health/pipelines",
+     "/api/health/ready",
+     "/api/health/redis",
+     "/api/health/redis-simple",
+     "/api/health/scaling",
+     "/api/health/stripe"
+    ]
+   }
+  },
+  {
+   "id": "area-hermes",
+   "title": "Draft: everything a customer does in hermes",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/hermes/proposals/answers"
+    ]
+   }
+  },
+  {
+   "id": "area-heygen",
+   "title": "Draft: everything a customer does in heygen",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/heygen/video"
+    ]
+   }
+  },
+  {
+   "id": "area-home",
+   "title": "Draft: everything a customer does in home",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-indexing",
+   "title": "Draft: everything a customer does in indexing",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/indexing"
+    ]
+   }
+  },
+  {
+   "id": "area-insights",
+   "title": "Draft: everything a customer does in insights",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/insights"
+    ]
+   }
+  },
+  {
+   "id": "area-integrations",
+   "title": "Draft: everything a customer does in integrations",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/integrations"
+    ],
+    "api_routes": [
+     "/api/integrations",
+     "/api/integrations/[integrationId]/connect",
+     "/api/integrations/[integrationId]/status",
+     "/api/integrations/[integrationId]/sync",
+     "/api/integrations/ga4/connect",
+     "/api/integrations/ga4/properties",
+     "/api/integrations/ga4/provision",
+     "/api/integrations/ga4/select-property",
+     "/api/integrations/third-party",
+     "/api/integrations/third-party/[provider]",
+     "/api/integrations/third-party/[provider]/config"
+    ]
+   }
+  },
+  {
+   "id": "area-intelligence",
+   "title": "Draft: everything a customer does in intelligence",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/intelligence/competitors"
+    ]
+   }
+  },
+  {
+   "id": "area-intentscape",
+   "title": "Draft: everything a customer does in intentscape",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/intentscape"
+    ],
+    "api_routes": [
+     "/api/intentscape/public/expand",
+     "/api/intentscape/workspaces",
+     "/api/intentscape/workspaces/[id]",
+     "/api/intentscape/workspaces/[id]/approve-goal",
+     "/api/intentscape/workspaces/[id]/expand",
+     "/api/intentscape/workspaces/[id]/export",
+     "/api/intentscape/workspaces/[id]/signals",
+     "/api/intentscape/workspaces/[id]/work-packet"
+    ]
+   }
+  },
+  {
+   "id": "area-internal",
+   "title": "Draft: everything a customer does in internal",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/internal/advisor-weekly-metrics",
+     "/api/internal/algorithm-freshness-monitor",
+     "/api/internal/bo-callback",
+     "/api/internal/build-knowledge-graph",
+     "/api/internal/churn-scorer",
+     "/api/internal/compute-content-profiles",
+     "/api/internal/compute-content-scores",
+     "/api/internal/compute-health-scores",
+     "/api/internal/deliver-advisor-brief",
+     "/api/internal/deliver-milestone-notifications",
+     "/api/internal/deliver-monthly-geo-score-email",
+     "/api/internal/deliver-monthly-story",
+     "/api/internal/deliver-quarterly-milestone",
+     "/api/internal/deliver-thirty-day-checkin",
+     "/api/internal/deliver-win-notifications",
+     "/api/internal/generate-advisor-brief",
+     "/api/internal/generate-effect-reports",
+     "/api/internal/generate-monthly-story",
+     "/api/internal/generate-review-responses",
+     "/api/internal/process-publish-queue",
+     "/api/internal/refresh-journey-analytics",
+     "/api/internal/run-interventions",
+     "/api/internal/score-accuracy-matcher",
+     "/api/internal/semantic-search",
+     "/api/internal/sign-lead",
+     "/api/internal/update-seasonal-signals",
+     "/api/internal/validate-attribution",
+     "/api/internal/vision-board/ai-commentary"
+    ]
+   }
+  },
+  {
+   "id": "area-invite",
+   "title": "Draft: everything a customer does in invite",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/invite/accept"
+    ],
+    "api_routes": [
+     "/api/invite/accept"
+    ]
+   }
+  },
+  {
+   "id": "area-invoices",
+   "title": "Draft: everything a customer does in invoices",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/invoices",
+     "/api/invoices/[id]",
+     "/api/invoices/[id]/payment-link",
+     "/api/invoices/[id]/pdf",
+     "/api/invoices/[id]/send",
+     "/api/invoices/list"
+    ]
+   }
+  },
+  {
+   "id": "area-journey",
+   "title": "Draft: everything a customer does in journey",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/journey/click",
+     "/api/journey/pulse",
+     "/api/journey/pulse-confirm"
+    ]
+   }
+  },
+  {
+   "id": "area-leads",
+   "title": "Draft: everything a customer does in leads",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/leads",
+     "/api/leads/[id]/verify"
+    ]
+   }
+  },
+  {
+   "id": "area-learning-loop",
+   "title": "Draft: everything a customer does in learning-loop",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/learning-loop",
+     "/api/learning-loop/decision",
+     "/api/learning-loop/observe"
+    ]
+   }
+  },
+  {
+   "id": "area-library",
+   "title": "Draft: everything a customer does in library",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/library/content",
+     "/api/library/content/[contentId]"
+    ]
+   }
+  },
+  {
+   "id": "area-listening",
+   "title": "Draft: everything a customer does in listening",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/listening",
+     "/api/listening/keywords",
+     "/api/listening/mentions"
+    ]
+   }
+  },
+  {
+   "id": "area-local",
+   "title": "Draft: everything a customer does in local",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/local/case-studies"
+    ]
+   }
+  },
+  {
+   "id": "area-login",
+   "title": "Draft: everything a customer does in login",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/login"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-loyalty",
+   "title": "Draft: everything a customer does in loyalty",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/loyalty"
+    ]
+   }
+  },
+  {
+   "id": "area-marketing",
+   "title": "Draft: everything a customer does in marketing",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/marketing/ccw-boundary",
+     "/api/marketing/cro-proposal",
+     "/api/marketing/email-sequence",
+     "/api/marketing/incident",
+     "/api/marketing/orchestrate",
+     "/api/marketing/paid-pilot",
+     "/api/marketing/platform-score",
+     "/api/marketing/tier3-portfolio-review"
+    ]
+   }
+  },
+  {
+   "id": "area-marketing-agency",
+   "title": "Draft: everything a customer does in marketing-agency",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/marketing-agency/agents",
+     "/api/marketing-agency/agents/[id]",
+     "/api/marketing-agency/agents/[id]/run",
+     "/api/marketing-agency/agents/[id]/runs",
+     "/api/marketing-agency/campaigns",
+     "/api/marketing-agency/claims/[id]/action",
+     "/api/marketing-agency/claims/[id]/verify",
+     "/api/marketing-agency/opportunities",
+     "/api/marketing-agency/runs/[id]",
+     "/api/marketing-agency/runs/[id]/cancel",
+     "/api/marketing-agency/studio/[client]"
+    ]
+   }
+  },
+  {
+   "id": "area-marketplace",
+   "title": "Draft: everything a customer does in marketplace",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/marketplace/products"
+    ]
+   }
+  },
+  {
+   "id": "area-mcp",
+   "title": "Draft: everything a customer does in mcp",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/mcp/[transport]"
+    ]
+   }
+  },
+  {
+   "id": "area-media",
+   "title": "Draft: everything a customer does in media",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/media/assets/[id]/image",
+     "/api/media/generate/image",
+     "/api/media/generate/image/feedback",
+     "/api/media/generate/video",
+     "/api/media/generate/voice",
+     "/api/media/library",
+     "/api/media/quote",
+     "/api/media/upload"
+    ]
+   }
+  },
+  {
+   "id": "area-mission-control",
+   "title": "Draft: everything a customer does in mission-control",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/mission-control/analyze-repo",
+     "/api/mission-control/approve-tickets",
+     "/api/mission-control/draft-tickets",
+     "/api/mission-control/missions",
+     "/api/mission-control/projects",
+     "/api/mission-control/repos",
+     "/api/mission-control/select-project"
+    ]
+   }
+  },
+  {
+   "id": "area-mobile",
+   "title": "Draft: everything a customer does in mobile",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/mobile/config",
+     "/api/mobile/sync"
+    ]
+   }
+  },
+  {
+   "id": "area-moderation",
+   "title": "Draft: everything a customer does in moderation",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/moderation/check"
+    ]
+   }
+  },
+  {
+   "id": "area-monitoring",
+   "title": "Draft: everything a customer does in monitoring",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/monitoring/alerts",
+     "/api/monitoring/business-metrics",
+     "/api/monitoring/errors",
+     "/api/monitoring/events",
+     "/api/monitoring/health-dashboard",
+     "/api/monitoring/metrics",
+     "/api/monitoring/performance"
+    ]
+   }
+  },
+  {
+   "id": "area-monthly-story",
+   "title": "Draft: everything a customer does in monthly-story",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/monthly-story/[id]/dismiss",
+     "/api/monthly-story/latest"
+    ]
+   }
+  },
+  {
+   "id": "area-newsletter",
+   "title": "Draft: everything a customer does in newsletter",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/newsletter/subscribe",
+     "/api/newsletter/unsubscribe"
+    ]
+   }
+  },
+  {
+   "id": "area-notifications",
+   "title": "Draft: everything a customer does in notifications",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/notifications",
+     "/api/notifications/[notificationId]/read",
+     "/api/notifications/read-all",
+     "/api/notifications/settings",
+     "/api/notifications/stream"
+    ]
+   }
+  },
+  {
+   "id": "area-offline",
+   "title": "Draft: everything a customer does in offline",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/offline"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-og",
+   "title": "Draft: everything a customer does in og",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/og",
+     "/api/og/effect-report"
+    ]
+   }
+  },
+  {
+   "id": "area-onboarding",
+   "title": "Draft: everything a customer does in onboarding",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/onboarding",
+     "/onboarding/connect",
+     "/onboarding/goals",
+     "/onboarding/review",
+     "/onboarding/season-brief",
+     "/onboarding/voice"
+    ],
+    "api_routes": [
+     "/api/onboarding/api-credentials",
+     "/api/onboarding/checklist",
+     "/api/onboarding/complete",
+     "/api/onboarding/generate-plan",
+     "/api/onboarding/kickstart",
+     "/api/onboarding/pipeline",
+     "/api/onboarding/progress",
+     "/api/onboarding/review",
+     "/api/onboarding/validate-key",
+     "/api/onboarding/voice"
+    ]
+   }
+  },
+  {
+   "id": "area-opportunity-map",
+   "title": "Draft: everything a customer does in opportunity-map",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/opportunity-map"
+    ],
+    "api_routes": [
+     "/api/opportunity-map",
+     "/api/opportunity-map/feedback",
+     "/api/opportunity-map/handoff"
+    ]
+   }
+  },
+  {
+   "id": "area-opportunity-proposals",
+   "title": "Draft: everything a customer does in opportunity-proposals",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/opportunity-proposals",
+     "/api/opportunity-proposals/[id]/export"
+    ]
+   }
+  },
+  {
+   "id": "area-optimize",
+   "title": "Draft: everything a customer does in optimize",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/optimize/auto-schedule"
+    ]
+   }
+  },
+  {
+   "id": "area-organisations",
+   "title": "Draft: everything a customer does in organisations",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/organisations/children"
+    ]
+   }
+  },
+  {
+   "id": "area-organizations",
+   "title": "Draft: everything a customer does in organizations",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/organizations",
+     "/api/organizations/[orgId]",
+     "/api/organizations/[orgId]/brand-os",
+     "/api/organizations/[orgId]/client-profile"
+    ]
+   }
+  },
+  {
+   "id": "area-patterns",
+   "title": "Draft: everything a customer does in patterns",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/patterns/analyze",
+     "/api/patterns/cached"
+    ]
+   }
+  },
+  {
+   "id": "area-performance",
+   "title": "Draft: everything a customer does in performance",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/performance/metrics"
+    ]
+   }
+  },
+  {
+   "id": "area-personas",
+   "title": "Draft: everything a customer does in personas",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/personas",
+     "/api/personas/[id]/optimize",
+     "/api/personas/[id]/train"
+    ]
+   }
+  },
+  {
+   "id": "area-ping",
+   "title": "Draft: everything a customer does in ping",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/ping"
+    ]
+   }
+  },
+  {
+   "id": "area-platforms",
+   "title": "Draft: everything a customer does in platforms",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/platforms/[platform]/metrics",
+     "/api/platforms/metrics"
+    ]
+   }
+  },
+  {
+   "id": "area-portfolio-calendar",
+   "title": "Draft: everything a customer does in portfolio-calendar",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/portfolio-calendar/video-delivery"
+    ]
+   }
+  },
+  {
+   "id": "area-posts",
+   "title": "Draft: everything a customer does in posts",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/posts/quick-create"
+    ]
+   }
+  },
+  {
+   "id": "area-pr",
+   "title": "Draft: everything a customer does in pr",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/pr/channels",
+     "/api/pr/journalists",
+     "/api/pr/journalists/[id]",
+     "/api/pr/journalists/[id]/enrich",
+     "/api/pr/pitches",
+     "/api/pr/pitches/[id]",
+     "/api/pr/press-releases",
+     "/api/pr/press-releases/[id]",
+     "/api/pr/press-releases/[id]/distribute",
+     "/api/pr/press-releases/[id]/distributions",
+     "/api/pr/press-releases/generate",
+     "/api/pr/press-releases/newsroom/[orgSlug]/[slug]"
+    ]
+   }
+  },
+  {
+   "id": "area-predict",
+   "title": "Draft: everything a customer does in predict",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/predict/models",
+     "/api/predict/predict",
+     "/api/predict/train",
+     "/api/predict/trends"
+    ]
+   }
+  },
+  {
+   "id": "area-pricing",
+   "title": "Draft: everything a customer does in pricing",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/pricing"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-privacy",
+   "title": "Draft: everything a customer does in privacy",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/privacy"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-profile-analyser",
+   "title": "Draft: everything a customer does in profile-analyser",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/profile-analyser",
+     "/api/profile-analyser/generate-content"
+    ]
+   }
+  },
+  {
+   "id": "area-prompts",
+   "title": "Draft: everything a customer does in prompts",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/prompts/gaps",
+     "/api/prompts/generate",
+     "/api/prompts/test",
+     "/api/prompts/trackers"
+    ]
+   }
+  },
+  {
+   "id": "area-psychology",
+   "title": "Draft: everything a customer does in psychology",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/psychology/analyze",
+     "/api/psychology/principles"
+    ]
+   }
+  },
+  {
+   "id": "area-public",
+   "title": "Draft: everything a customer does in public",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/public/reviews/[orgSlug]",
+     "/api/public/testimonials/[token]"
+    ]
+   }
+  },
+  {
+   "id": "area-publish-queue",
+   "title": "Draft: everything a customer does in publish-queue",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/publish-queue/gated",
+     "/api/publish-queue/release"
+    ]
+   }
+  },
+  {
+   "id": "area-push",
+   "title": "Draft: everything a customer does in push",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/push/send",
+     "/api/push/subscribe"
+    ]
+   }
+  },
+  {
+   "id": "area-quality",
+   "title": "Draft: everything a customer does in quality",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/quality/audit",
+     "/api/quality/gate"
+    ]
+   }
+  },
+  {
+   "id": "area-quick-access-preview",
+   "title": "Draft: everything a customer does in quick-access-preview",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/quick-access-preview"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-quotes",
+   "title": "Draft: everything a customer does in quotes",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/quotes",
+     "/api/quotes/[id]"
+    ]
+   }
+  },
+  {
+   "id": "area-rate-limit",
+   "title": "Draft: everything a customer does in rate-limit",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/rate-limit"
+    ]
+   }
+  },
+  {
+   "id": "area-recommendations",
+   "title": "Draft: everything a customer does in recommendations",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/recommendations"
+    ]
+   }
+  },
+  {
+   "id": "area-referrals",
+   "title": "Draft: everything a customer does in referrals",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/referrals",
+     "/api/referrals/redeem"
+    ]
+   }
+  },
+  {
+   "id": "area-reporting",
+   "title": "Draft: everything a customer does in reporting",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/reporting/generate",
+     "/api/reporting/reports",
+     "/api/reporting/reports/[reportId]",
+     "/api/reporting/reports/[reportId]/download"
+    ]
+   }
+  },
+  {
+   "id": "area-reports",
+   "title": "Draft: everything a customer does in reports",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/reports/scheduled",
+     "/api/reports/scheduled/execute",
+     "/api/reports/templates"
+    ]
+   }
+  },
+  {
+   "id": "area-research",
+   "title": "Draft: everything a customer does in research",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/research",
+     "/api/research/[id]",
+     "/api/research/capabilities",
+     "/api/research/implementation-plan",
+     "/api/research/trends"
+    ]
+   }
+  },
+  {
+   "id": "area-restoreassist",
+   "title": "Draft: everything a customer does in restoreassist",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/restoreassist/insurers",
+     "/restoreassist/pricing"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-results",
+   "title": "Draft: everything a customer does in results",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/results/testimonial-card"
+    ]
+   }
+  },
+  {
+   "id": "area-revenue",
+   "title": "Draft: everything a customer does in revenue",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/revenue",
+     "/api/revenue/[id]",
+     "/api/revenue/projection"
+    ]
+   }
+  },
+  {
+   "id": "area-reviews",
+   "title": "Draft: everything a customer does in reviews",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/reviews/google",
+     "/api/reviews/moderation",
+     "/api/reviews/moderation/[reviewId]",
+     "/api/reviews/request"
+    ]
+   }
+  },
+  {
+   "id": "area-roadmap",
+   "title": "Draft: everything a customer does in roadmap",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/roadmap"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-roi",
+   "title": "Draft: everything a customer does in roi",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/roi",
+     "/api/roi/investments",
+     "/api/roi/investments/[id]"
+    ]
+   }
+  },
+  {
+   "id": "area-roles",
+   "title": "Draft: everything a customer does in roles",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/roles",
+     "/api/roles/[id]",
+     "/api/roles/[id]/users"
+    ]
+   }
+  },
+  {
+   "id": "area-scheduler",
+   "title": "Draft: everything a customer does in scheduler",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/scheduler/posts",
+     "/api/scheduler/posts/[postId]",
+     "/api/scheduler/posts/bulk",
+     "/api/scheduler/stats"
+    ]
+   }
+  },
+  {
+   "id": "area-scoring",
+   "title": "Draft: everything a customer does in scoring",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/scoring/visibility"
+    ]
+   }
+  },
+  {
+   "id": "area-search",
+   "title": "Draft: everything a customer does in search",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/search"
+    ]
+   }
+  },
+  {
+   "id": "area-seasonal-signals",
+   "title": "Draft: everything a customer does in seasonal-signals",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/seasonal-signals"
+    ]
+   }
+  },
+  {
+   "id": "area-security",
+   "title": "Draft: everything a customer does in security",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/security"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-sentinel",
+   "title": "Draft: everything a customer does in sentinel",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/sentinel/alerts",
+     "/api/sentinel/alerts/[id]/acknowledge",
+     "/api/sentinel/check",
+     "/api/sentinel/status",
+     "/api/sentinel/updates"
+    ]
+   }
+  },
+  {
+   "id": "area-seo",
+   "title": "Draft: everything a customer does in seo",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/seo",
+     "/api/seo/audit",
+     "/api/seo/competitor",
+     "/api/seo/dashboard-stats",
+     "/api/seo/displacement",
+     "/api/seo/displacement/competitors",
+     "/api/seo/enhancements",
+     "/api/seo/enhancements/execute",
+     "/api/seo/geo-readiness/analyze",
+     "/api/seo/geo-readiness/history",
+     "/api/seo/geo-readiness/trends",
+     "/api/seo/page-analysis",
+     "/api/seo/pagespeed/analyze",
+     "/api/seo/pagespeed/history",
+     "/api/seo/pagespeed/trends",
+     "/api/seo/rankings",
+     "/api/seo/rankings/seed",
+     "/api/seo/rankings/targets",
+     "/api/seo/rankings/targets/[id]",
+     "/api/seo/recommendations",
+     "/api/seo/scheduled-audits",
+     "/api/seo/scheduled-audits/[id]",
+     "/api/seo/schema",
+     "/api/seo/schema-markup/extract",
+     "/api/seo/schema-markup/templates",
+     "/api/seo/schema-markup/validate",
+     "/api/seo/search-console/analytics",
+     "/api/seo/search-console/indexing",
+     "/api/seo/search-console/indexing-status",
+     "/api/seo/search-console/properties",
+     "/api/seo/search-console/sitemaps",
+     "/api/seo/search-console/sitemaps/submit",
+     "/api/seo/sitemap",
+     "/api/seo/technical/cwv-history",
+     "/api/seo/technical/mobile-parity",
+     "/api/seo/technical/robots-txt"
+    ]
+   }
+  },
+  {
+   "id": "area-settings",
+   "title": "Draft: everything a customer does in settings",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/settings/api-credentials"
+    ]
+   }
+  },
+  {
+   "id": "area-shares",
+   "title": "Draft: everything a customer does in shares",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/shares",
+     "/api/shares/[id]"
+    ]
+   }
+  },
+  {
+   "id": "area-signup",
+   "title": "Draft: everything a customer does in signup",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/signup"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-social",
+   "title": "Draft: everything a customer does in social",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/social/facebook/post",
+     "/api/social/instagram/post",
+     "/api/social/linkedin/post",
+     "/api/social/pinterest/post",
+     "/api/social/post",
+     "/api/social/reddit/post",
+     "/api/social/threads/post",
+     "/api/social/tiktok/post",
+     "/api/social/twitter/post",
+     "/api/social/youtube/post"
+    ]
+   }
+  },
+  {
+   "id": "area-sponsors",
+   "title": "Draft: everything a customer does in sponsors",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/sponsors",
+     "/api/sponsors/[id]",
+     "/api/sponsors/[id]/deals",
+     "/api/sponsors/[id]/deals/[dealId]",
+     "/api/sponsors/[id]/deals/[dealId]/deliverables",
+     "/api/sponsors/[id]/deals/[dealId]/deliverables/[deliverableId]",
+     "/api/sponsors/pipeline"
+    ]
+   }
+  },
+  {
+   "id": "area-stats",
+   "title": "Draft: everything a customer does in stats",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/stats"
+    ]
+   }
+  },
+  {
+   "id": "area-stripe",
+   "title": "Draft: everything a customer does in stripe",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/stripe/billing-portal",
+     "/api/stripe/change-plan",
+     "/api/stripe/checkout"
+    ]
+   }
+  },
+  {
+   "id": "area-submissions",
+   "title": "Draft: everything a customer does in submissions",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/submissions"
+    ]
+   }
+  },
+  {
+   "id": "area-support",
+   "title": "Draft: everything a customer does in support",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/support"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-system",
+   "title": "Draft: everything a customer does in system",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/system/models"
+    ]
+   }
+  },
+  {
+   "id": "area-tasks",
+   "title": "Draft: everything a customer does in tasks",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/tasks",
+     "/api/tasks/bulk"
+    ]
+   }
+  },
+  {
+   "id": "area-team",
+   "title": "Draft: everything a customer does in team",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/team"
+    ]
+   }
+  },
+  {
+   "id": "area-teams",
+   "title": "Draft: everything a customer does in teams",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/teams/[id]/settings",
+     "/api/teams/activity",
+     "/api/teams/invitations",
+     "/api/teams/invitations/[id]",
+     "/api/teams/invite",
+     "/api/teams/invite-prompt",
+     "/api/teams/members",
+     "/api/teams/members/[memberId]",
+     "/api/teams/members/[memberId]/role",
+     "/api/teams/members/search",
+     "/api/teams/notifications",
+     "/api/teams/stats",
+     "/api/teams/team-card"
+    ]
+   }
+  },
+  {
+   "id": "area-templates",
+   "title": "Draft: everything a customer does in templates",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/templates",
+     "/api/templates/[id]",
+     "/api/templates/[id]/use"
+    ]
+   }
+  },
+  {
+   "id": "area-terms",
+   "title": "Draft: everything a customer does in terms",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/terms"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-testimonial",
+   "title": "Draft: everything a customer does in testimonial",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/testimonial/[token]"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-testimonials",
+   "title": "Draft: everything a customer does in testimonials",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/testimonials",
+     "/api/testimonials/[id]",
+     "/api/testimonials/[id]/post-to-gmb",
+     "/api/testimonials/requests"
+    ]
+   }
+  },
+  {
+   "id": "area-trending",
+   "title": "Draft: everything a customer does in trending",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/trending"
+    ]
+   }
+  },
+  {
+   "id": "area-ugc",
+   "title": "Draft: everything a customer does in ugc",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/ugc",
+     "/api/ugc/promote"
+    ]
+   }
+  },
+  {
+   "id": "area-unified",
+   "title": "Draft: everything a customer does in unified",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/unified/metrics"
+    ]
+   }
+  },
+  {
+   "id": "area-unite-group",
+   "title": "Draft: everything a customer does in unite-group",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/unite-group"
+    ],
+    "api_routes": [
+     "/api/unite-group",
+     "/api/unite-group/status"
+    ]
+   }
+  },
+  {
+   "id": "area-unsubscribed",
+   "title": "Draft: everything a customer does in unsubscribed",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/unsubscribed"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-user",
+   "title": "Draft: everything a customer does in user",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/user/account",
+     "/api/user/api-keys",
+     "/api/user/avatar",
+     "/api/user/change-password",
+     "/api/user/export",
+     "/api/user/health-score",
+     "/api/user/loyalty",
+     "/api/user/profile",
+     "/api/user/settings",
+     "/api/user/subscription",
+     "/api/user/usage"
+    ]
+   }
+  },
+  {
+   "id": "area-v1",
+   "title": "Draft: everything a customer does in v1",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/v1/connections/status"
+    ]
+   }
+  },
+  {
+   "id": "area-video",
+   "title": "Draft: everything a customer does in video",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/video",
+     "/api/video/[id]",
+     "/api/video/[id]/publish",
+     "/api/video/cards",
+     "/api/video/episodes",
+     "/api/video/generate",
+     "/api/video/webhook/fal"
+    ]
+   }
+  },
+  {
+   "id": "area-vision-board-preview",
+   "title": "Draft: everything a customer does in vision-board-preview",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/vision-board-preview/ra-launch-2026-05"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-visuals",
+   "title": "Draft: everything a customer does in visuals",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/visuals",
+     "/api/visuals/generate"
+    ]
+   }
+  },
+  {
+   "id": "area-voice",
+   "title": "Draft: everything a customer does in voice",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/voice/analyze",
+     "/api/voice/capsule",
+     "/api/voice/context",
+     "/api/voice/slop-scan"
+    ]
+   }
+  },
+  {
+   "id": "area-waitlist",
+   "title": "Draft: everything a customer does in waitlist",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/waitlist"
+    ],
+    "api_routes": [
+     "/api/waitlist"
+    ]
+   }
+  },
+  {
+   "id": "area-web-projects",
+   "title": "Draft: everything a customer does in web-projects",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/web-projects",
+     "/api/web-projects/[id]"
+    ]
+   }
+  },
+  {
+   "id": "area-webhooks",
+   "title": "Draft: everything a customer does in webhooks",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/webhooks/[platform]",
+     "/api/webhooks/email/sendgrid",
+     "/api/webhooks/internal",
+     "/api/webhooks/linear",
+     "/api/webhooks/resend",
+     "/api/webhooks/social",
+     "/api/webhooks/stats",
+     "/api/webhooks/stripe",
+     "/api/webhooks/user",
+     "/api/webhooks/video-published",
+     "/api/webhooks/zapier"
+    ]
+   }
+  },
+  {
+   "id": "area-welcome",
+   "title": "Draft: everything a customer does in welcome",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/welcome"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-white-label",
+   "title": "Draft: everything a customer does in white-label",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/white-label/config"
+    ]
+   }
+  },
+  {
+   "id": "area-workflows",
+   "title": "Draft: everything a customer does in workflows",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/workflows/batch",
+     "/api/workflows/batch/[batchId]",
+     "/api/workflows/executions",
+     "/api/workflows/executions/[id]",
+     "/api/workflows/executions/[id]/approve",
+     "/api/workflows/executions/[id]/audit",
+     "/api/workflows/executions/[id]/cancel",
+     "/api/workflows/executions/[id]/reject",
+     "/api/workflows/intelligence",
+     "/api/workflows/templates"
+    ]
+   }
+  },
+  {
+   "id": "area-workspaces",
+   "title": "Draft: everything a customer does in workspaces",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/workspaces/[parentSlug]"
+    ]
+   }
+  }
+ ]
+}
