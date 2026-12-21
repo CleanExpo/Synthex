@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Loader2, CheckCircle, Mail } from '@/components/icons';
+import { sendForm } from '@/lib/forms/form-reply';
+import { reveal } from '@/lib/forms/reveal';
 import { SynthexLogo } from '@/components/landing/synthex-logo';
 
 export default function WaitlistPage() {
@@ -17,28 +19,22 @@ export default function WaitlistPage() {
     setStatus('loading');
     setErrorMessage('');
 
-    try {
-      const res = await fetch('/api/waitlist', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      });
-
-      const data: { success?: boolean; error?: string } = await res.json();
-
-      if (!res.ok) {
-        setErrorMessage(
-          data.error ?? 'Something went wrong. Please try again.'
-        );
-        setStatus('error');
-        return;
+    const reply = await sendForm(
+      () =>
+        fetch('/api/waitlist', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email }),
+        }),
+      {
+        receipt: body => body.success === true,
+        refusals: { 400: 'Please enter a valid email address.' },
       }
-
+    );
+    if (reply.received) {
       setStatus('success');
-    } catch {
-      setErrorMessage(
-        'Unable to connect. Please check your connection and try again.'
-      );
+    } else {
+      setErrorMessage(reply.message);
       setStatus('error');
     }
   }
@@ -68,7 +64,11 @@ export default function WaitlistPage() {
         <div className="bg-[#0a0a12] border-[0.5px] border-white/[0.06] rounded-sm p-8">
           {status === 'success' ? (
             /* ── Success state ─────────────────────────────────────────────── */
-            <div className="flex flex-col items-center gap-4 py-4 text-center">
+            <div
+              ref={reveal}
+              role="status"
+              className="flex flex-col items-center gap-4 py-4 text-center"
+            >
               <CheckCircle className="w-10 h-10 text-amber-500/80" />
               <div className="space-y-1.5">
                 <h1 className="text-lg font-light text-white">
@@ -122,7 +122,9 @@ export default function WaitlistPage() {
                 </div>
 
                 {status === 'error' && (
-                  <p className="text-[11px] text-red-400/70">{errorMessage}</p>
+                  <p ref={reveal} role="alert" className="text-xs text-red-300">
+                    {errorMessage}
+                  </p>
                 )}
 
                 <button

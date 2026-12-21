@@ -44,6 +44,14 @@ for (const { id, path, name } of MESSAGE_PAGES) {
     const posts = countPosts(page, '/api/contact');
     await fill(page, unique);
     await noSidewaysScroll(page);
+    // The form sits inside its column: a card that is too narrow lets it poke out.
+    expect(
+      await form(page).evaluate(
+        f =>
+          f.getBoundingClientRect().right -
+          f.parentElement!.parentElement!.getBoundingClientRect().right
+      )
+    ).toBeLessThanOrEqual(1);
     await send(page).dblclick();
     const thanks = form(page)
       .getByRole('status')
@@ -238,6 +246,7 @@ test('J6 visitor happy: the caption demo labels a sample as a sample', async ({
   const label = page.getByText(/Sample caption/);
   await expect(label).toBeInViewport({ ratio: 1 });
   await noSidewaysScroll(page);
+  await label.evaluate(e => e.scrollIntoView({ block: 'center' }));
   await evidence(page, `J6-visitor-${info.project.name}-happy`);
 });
 

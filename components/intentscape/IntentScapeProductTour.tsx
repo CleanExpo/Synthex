@@ -17,6 +17,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { SynthexLogo } from '@/components/landing/synthex-logo';
+import { sendForm } from '@/lib/forms/form-reply';
+import { reveal } from '@/lib/forms/reveal';
 import type {
   GoalContract,
   VisionMap,
@@ -34,6 +36,11 @@ const LOOP = [
   ['Choose', 'You select one direction and its limits.', Target],
   ['Prepare', 'Turn the approved direction into a bounded plan.', FileText],
 ] as const;
+
+interface ExpandReply {
+  workspaceId: string;
+  acceptedVision: { visionMap: VisionMap };
+}
 
 export function IntentScapeProductTour() {
   const [originSignalInput, setOriginSignalInput] = useState('');
@@ -61,40 +68,40 @@ export function IntentScapeProductTour() {
     event.preventDefault();
     setExpansionError(null);
     setExpanding(true);
-    try {
-      const response = await fetch('/api/intentscape/public/expand', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ originSignal: originSignalInput }),
-      });
-      const payload = (await response.json()) as {
-        error?: string;
-        workspaceId?: string;
-        acceptedVision?: { visionMap?: VisionMap };
-      };
-      if (
-        !response.ok ||
-        !payload.workspaceId ||
-        !payload.acceptedVision?.visionMap
-      ) {
-        throw new Error(payload.error ?? 'The vision could not be expanded.');
+    const reply = await sendForm(
+      () =>
+        fetch('/api/intentscape/public/expand', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ originSignal: originSignalInput }),
+        }),
+      {
+        receipt: body =>
+          typeof body.workspaceId === 'string' &&
+          Array.isArray(
+            (body as unknown as Partial<ExpandReply>).acceptedVision?.visionMap
+              ?.hypotheses
+          ),
+        refusals: {
+          400: 'Please describe your idea in a sentence or two.',
+          422: 'We could not find directions good enough to show you. Add more detail and try again.',
+        },
       }
-      const nextMap = payload.acceptedVision.visionMap;
-      setActiveOriginSignal(originSignalInput.trim());
-      setVisionMap(nextMap);
-      setWorkspaceId(payload.workspaceId);
-      setSelectedHypothesisId(nextMap.hypotheses[0]?.id ?? null);
-      setGoalContract(null);
-      setWorkPacket(null);
-    } catch (caught) {
-      setExpansionError(
-        caught instanceof Error
-          ? caught.message
-          : 'The vision could not be expanded.'
-      );
-    } finally {
-      setExpanding(false);
+    );
+    setExpanding(false);
+    if (!reply.received) {
+      setExpansionError(reply.message);
+      return;
     }
+    const { workspaceId: nextId, acceptedVision } =
+      reply.body as unknown as ExpandReply;
+    const nextMap = acceptedVision.visionMap;
+    setActiveOriginSignal(originSignalInput.trim());
+    setVisionMap(nextMap);
+    setWorkspaceId(nextId);
+    setSelectedHypothesisId(nextMap.hypotheses[0]?.id ?? null);
+    setGoalContract(null);
+    setWorkPacket(null);
   }
 
   return (
@@ -209,7 +216,11 @@ export function IntentScapeProductTour() {
               className="mt-4 min-h-32 resize-y border-white/[0.1] bg-sx-bg-primary/70 text-base leading-7"
             />
             {expansionError && (
-              <p role="alert" className="mt-3 text-sm text-rose-300">
+              <p
+                ref={reveal}
+                role="alert"
+                className="mt-3 text-sm text-rose-300"
+              >
                 {expansionError}
               </p>
             )}

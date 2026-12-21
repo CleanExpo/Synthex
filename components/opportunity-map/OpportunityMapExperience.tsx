@@ -15,6 +15,8 @@ import {
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { SectionAtmosphere } from '@/components/landing/premium/section-atmosphere';
+import { sendForm } from '@/lib/forms/form-reply';
+import { reveal } from '@/lib/forms/reveal';
 import type { OpportunityMap } from '@/lib/opportunity-map';
 import { opportunityMapToMarkdown } from '@/lib/opportunity-map';
 
@@ -71,34 +73,34 @@ function IntakePanel({
     }
 
     setLoading(true);
-    try {
-      const attribution = currentAttribution();
-      const response = await fetch('/api/opportunity-map', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({
-          ...(businessName.trim() ? { businessName: businessName.trim() } : {}),
-          context: context.trim(),
-          ...attribution,
+    const reply = await sendForm(
+      () =>
+        fetch('/api/opportunity-map', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            ...(businessName.trim()
+              ? { businessName: businessName.trim() }
+              : {}),
+            context: context.trim(),
+            ...currentAttribution(),
+          }),
         }),
-      });
-      const body = (await response.json()) as ScanResponse | { error?: string };
-      if (!response.ok || !('map' in body)) {
-        setError(
-          ('error' in body ? body.error : undefined) ??
-            'The map could not be completed. Check the website and try again.'
-        );
-        return;
+      {
+        receipt: body =>
+          typeof body.scanId === 'string' &&
+          typeof body.map === 'object' &&
+          body.map !== null,
+        refusals: {
+          400: 'Add your full public website link, for example https://example.com.au, and try again.',
+          502: 'We could not complete the map. Check that the website link opens, then try again.',
+        },
       }
-      onComplete(body);
-    } catch {
-      setError(
-        'The map service could not be reached. Check your connection and try again.'
-      );
-    } finally {
-      setLoading(false);
-    }
+    );
+    setLoading(false);
+    if (reply.received) onComplete(reply.body as unknown as ScanResponse);
+    else setError(reply.message);
   }
 
   return (
@@ -162,6 +164,7 @@ function IntakePanel({
 
       {error ? (
         <p
+          ref={reveal}
           id="map-intake-error"
           role="alert"
           className="mt-5 border-l-2 border-orange-400 pl-3 text-sm text-orange-200"
@@ -482,37 +485,40 @@ function HandoffPanel({
     event.preventDefault();
     setError(null);
     setSubmitting(true);
-    try {
-      const response = await fetch('/api/opportunity-map/handoff', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({
-          scanId,
-          name,
-          email,
-          ...(phone ? { phone } : {}),
-          consent,
+    const reply = await sendForm(
+      () =>
+        fetch('/api/opportunity-map/handoff', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            scanId,
+            name,
+            email,
+            ...(phone ? { phone } : {}),
+            consent,
+          }),
         }),
-      });
-      const body = (await response.json()) as { error?: string };
-      if (!response.ok) {
-        setError(body.error ?? 'The handoff could not be recorded. Try again.');
-        return;
+      {
+        receipt: body => body.ok === true,
+        refusals: {
+          400: 'Please check your contact details and confirm that we may contact you.',
+          404: 'This map is no longer available. Please build a new one.',
+        },
       }
-      setComplete(true);
-    } catch {
-      setError(
-        'The handoff service could not be reached. Check your connection and try again.'
-      );
-    } finally {
-      setSubmitting(false);
-    }
+    );
+    setSubmitting(false);
+    if (reply.received) setComplete(true);
+    else setError(reply.message);
   }
 
   if (complete) {
     return (
-      <section className="border border-[color:var(--sx-evidence)] bg-[var(--sx-evidence-surface)] p-6 md:p-8">
+      <section
+        ref={reveal}
+        role="status"
+        className="border border-[color:var(--sx-evidence)] bg-[var(--sx-evidence-surface)] p-6 md:p-8"
+      >
         <CheckCircle2 className="h-8 w-8 text-[var(--sx-evidence-bright)]" />
         <h2 className="mt-4 text-2xl font-semibold text-white">
           Your context is preserved.
@@ -621,7 +627,7 @@ function HandoffPanel({
           </span>
         </label>
         {error ? (
-          <p role="alert" className="mt-4 text-sm text-orange-200">
+          <p ref={reveal} role="alert" className="mt-4 text-sm text-orange-200">
             {error}
           </p>
         ) : null}
@@ -652,28 +658,29 @@ function FeedbackPanel({ scanId }: { scanId: string }) {
   async function submit(useful: boolean) {
     setError(null);
     setSubmitting(true);
-    try {
-      const response = await fetch('/api/opportunity-map/feedback', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({
-          scanId,
-          useful,
-          ...(missing.trim() ? { missing: missing.trim() } : {}),
+    const reply = await sendForm(
+      () =>
+        fetch('/api/opportunity-map/feedback', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            scanId,
+            useful,
+            ...(missing.trim() ? { missing: missing.trim() } : {}),
+          }),
         }),
-      });
-      const body = (await response.json()) as { error?: string };
-      if (!response.ok) {
-        setError(body.error ?? 'The feedback could not be saved. Try again.');
-        return;
+      {
+        receipt: body => body.ok === true,
+        refusals: {
+          400: 'Please choose an answer and say what was missing.',
+          404: 'This map is no longer available, so your answer was not saved.',
+        },
       }
-      setComplete(true);
-    } catch {
-      setError('The feedback service could not be reached. Try again.');
-    } finally {
-      setSubmitting(false);
-    }
+    );
+    setSubmitting(false);
+    if (reply.received) setComplete(true);
+    else setError(reply.message);
   }
 
   if (complete) {
@@ -751,7 +758,11 @@ function FeedbackPanel({ scanId }: { scanId: string }) {
             />
           </label>
           {error ? (
-            <p role="alert" className="mt-3 text-sm text-orange-200">
+            <p
+              ref={reveal}
+              role="alert"
+              className="mt-3 text-sm text-orange-200"
+            >
               {error}
             </p>
           ) : null}
@@ -765,7 +776,7 @@ function FeedbackPanel({ scanId }: { scanId: string }) {
           </button>
         </form>
       ) : error ? (
-        <p role="alert" className="mt-3 text-sm text-orange-200">
+        <p ref={reveal} role="alert" className="mt-3 text-sm text-orange-200">
           {error}
         </p>
       ) : null}

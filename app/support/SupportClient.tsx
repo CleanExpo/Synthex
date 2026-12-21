@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
   MessageCircle,
@@ -15,6 +14,7 @@ import {
   CreditCard,
 } from '@/components/icons';
 import { useState } from 'react';
+import { ContactForm } from '@/app/contact/ContactForm';
 import MarketingLayout from '@/components/marketing/MarketingLayout';
 
 interface FAQItem {
@@ -334,7 +334,7 @@ export default function SupportPage() {
       {/* Contact Section */}
       <section className="px-6 pb-20">
         <div className="container mx-auto">
-          <Card className="bg-surface-base/80 border-orange-500/10 p-12">
+          <Card className="bg-surface-base/80 border-orange-500/10 p-5 md:p-12">
             <div className="grid md:grid-cols-2 gap-8">
               <div>
                 <h2 className="text-3xl font-bold text-white mb-4">
@@ -352,27 +352,8 @@ export default function SupportPage() {
                   </div>
                 </div>
               </div>
-              <div>
-                <form className="space-y-4">
-                  <input
-                    type="text"
-                    placeholder="Your name"
-                    className="w-full px-4 py-3 bg-surface-base/80 border border-[#FF6B35]/10 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-[#FF9A6C]"
-                  />
-                  <input
-                    type="email"
-                    placeholder="Your email"
-                    className="w-full px-4 py-3 bg-surface-base/80 border border-[#FF6B35]/10 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-[#FF9A6C]"
-                  />
-                  <textarea
-                    placeholder="How can we help?"
-                    rows={4}
-                    className="w-full px-4 py-3 bg-surface-base/80 border border-orange-500/10 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-orange-400 resize-none"
-                  />
-                  <Button className="w-full bg-gradient-to-r from-orange-500 to-orange-600 text-white">
-                    Send Message
-                  </Button>
-                </form>
+              <div className="min-w-0">
+                <ContactForm initialSubject="support" />
               </div>
             </div>
           </Card>

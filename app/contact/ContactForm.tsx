@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { CheckCircle2, Loader2, Send } from '@/components/icons';
 import { Button } from '@/components/ui/button';
+import { sendForm } from '@/lib/forms/form-reply';
+import { reveal } from '@/lib/forms/reveal';
 import { cn } from '@/lib/utils';
 
 const fieldClassName = cn(
@@ -12,41 +14,44 @@ const fieldClassName = cn(
   'border-white/[0.08]'
 );
 
-export function ContactForm() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: 'pilot',
-    message: '',
-  });
+type Subject = 'pilot' | 'campaign' | 'production' | 'support';
+
+export function ContactForm({
+  initialSubject = 'pilot',
+}: {
+  initialSubject?: Subject;
+}) {
+  const empty = { name: '', email: '', subject: initialSubject, message: '' };
+  const [formData, setFormData] = useState<Record<string, string>>(empty);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<
-    'idle' | 'success' | 'error'
-  >('idle');
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    setSubmitStatus('idle');
+    setSent(false);
+    setError(null);
 
-    try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
-      });
-      if (!res.ok) {
-        setSubmitStatus('error');
-        return;
+    const reply = await sendForm(
+      () =>
+        fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData),
+        }),
+      {
+        receipt: body => body.success === true,
+        refusals: { 400: 'Please check your name, email and message.' },
       }
-      setSubmitStatus('success');
-      setFormData({ name: '', email: '', subject: 'pilot', message: '' });
-      setTimeout(() => setSubmitStatus('idle'), 5000);
-    } catch {
-      setSubmitStatus('error');
-    } finally {
-      setIsSubmitting(false);
+    );
+    if (reply.received) {
+      setSent(true);
+      setFormData(empty);
+    } else {
+      setError(reply.message);
     }
+    setIsSubmitting(false);
   };
 
   const handleChange = (
@@ -80,6 +85,7 @@ export function ContactForm() {
             id="name"
             name="name"
             required
+            maxLength={100}
             value={formData.name}
             onChange={handleChange}
             className={fieldClassName}
@@ -145,15 +151,23 @@ export function ContactForm() {
             placeholder="Tell us the business, the offer, the idea, the audience or the decision you need help with."
           />
         </div>
-        {submitStatus === 'success' && (
-          <div className="flex gap-3 rounded-card border border-sx-success/25 bg-sx-success/[0.08] p-4 text-sm text-sx-success">
+        {sent && (
+          <div
+            ref={reveal}
+            role="status"
+            className="flex gap-3 rounded-card border border-sx-success/25 bg-sx-success/[0.08] p-4 text-sm text-sx-success"
+          >
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
             <p>Message received. We will respond with the next step.</p>
           </div>
         )}
-        {submitStatus === 'error' && (
-          <div className="rounded-card border border-red-500/25 bg-red-500/[0.08] p-4 text-sm text-red-300">
-            Something went wrong. Email support@synthex.social directly.
+        {error && (
+          <div
+            ref={reveal}
+            role="alert"
+            className="rounded-card border border-red-500/25 bg-red-500/[0.08] p-4 text-sm text-red-300"
+          >
+            {error} You can also email support@synthex.social.
           </div>
         )}
         <Button

@@ -10,6 +10,8 @@ import {
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { sendForm } from '@/lib/forms/form-reply';
+import { reveal } from '@/lib/forms/reveal';
 import type {
   GoalContract,
   VisionMap,
@@ -67,41 +69,43 @@ export function MarketingExtenderHandoff({
       return;
     }
     setBusy(true);
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const response = await fetch('/api/internal/sign-lead', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          contactMethod: 'form_submission',
-          source: params.get('utm_source') ?? 'intentscape',
-          medium: params.get('utm_medium') ?? 'free-tool',
-          campaign: params.get('utm_campaign') ?? 'marketing-extender',
-          occurredAt: new Date().toISOString(),
-          capturedFrom: 'intentscape-marketing-extender',
-          rawPayload: {
-            email,
-            businessName,
-            intentscape: {
-              briefVersion: 'marketing-extender-v1',
-              workspaceId: workPacket.workspaceId,
-              originSignal,
-              goal: workPacket.goal,
-              selectedHypothesisId: goalContract.hypothesisId,
-              contextVersion: visionMap.contextVersion,
-              briefMarkdown: brief,
-              consentToNexusReview: true,
+    const params = new URLSearchParams(window.location.search);
+    const reply = await sendForm(
+      () =>
+        fetch('/api/internal/sign-lead', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            contactMethod: 'form_submission',
+            source: params.get('utm_source') ?? 'intentscape',
+            medium: params.get('utm_medium') ?? 'free-tool',
+            campaign: params.get('utm_campaign') ?? 'marketing-extender',
+            occurredAt: new Date().toISOString(),
+            capturedFrom: 'intentscape-marketing-extender',
+            rawPayload: {
+              email,
+              businessName,
+              intentscape: {
+                briefVersion: 'marketing-extender-v1',
+                workspaceId: workPacket.workspaceId,
+                originSignal,
+                goal: workPacket.goal,
+                selectedHypothesisId: goalContract.hypothesisId,
+                contextVersion: visionMap.contextVersion,
+                briefMarkdown: brief,
+                consentToNexusReview: true,
+              },
             },
-          },
+          }),
         }),
-      });
-      if (!response.ok) throw new Error('The handoff could not be completed.');
-      setSent(true);
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Handoff failed.');
-    } finally {
-      setBusy(false);
-    }
+      {
+        receipt: body => body.ok === true,
+        refusals: { 400: 'Please check your email address and business name.' },
+      }
+    );
+    setBusy(false);
+    if (reply.received) setSent(true);
+    else setError(reply.message);
   }
 
   return (
@@ -150,7 +154,11 @@ export function MarketingExtenderHandoff({
           </p>
 
           {sent ? (
-            <div className="rounded-btn border border-sx-success/25 bg-sx-success/[0.06] p-5 text-sm text-sx-text-secondary">
+            <div
+              ref={reveal}
+              role="status"
+              className="rounded-btn border border-sx-success/25 bg-sx-success/[0.06] p-5 text-sm text-sx-text-secondary"
+            >
               <BadgeCheck className="mb-3 h-5 w-5 text-sx-success" />
               Your brief has been sent to the Synthex strategy team for review.
             </div>
@@ -188,7 +196,7 @@ export function MarketingExtenderHandoff({
                 strategy team, operated by Unite-Group, for review.
               </label>
               {error && (
-                <p role="alert" className="text-sm text-rose-300">
+                <p ref={reveal} role="alert" className="text-sm text-rose-300">
                   {error}
                 </p>
               )}
