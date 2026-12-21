@@ -1,0 +1,2620 @@
+{
+  "config": {
+    "argv": [
+      "node",
+      "pw/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "playwright.config.ts",
+      "production.spec.ts"
+    ],
+    "configFile": "pw/playwright.config.ts",
+    "rootDir": "pw",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 4
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/syn-fja-pw",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "id": "desktop",
+        "name": "desktop",
+        "testDir": "pw",
+        "testIgnore": [],
+        "testMatch": ["**/*.@(spec|test).?(c|m)[jt]s?(x)"],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/tmp/syn-fja-pw",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "id": "tablet",
+        "name": "tablet",
+        "testDir": "pw",
+        "testIgnore": [],
+        "testMatch": ["**/*.@(spec|test).?(c|m)[jt]s?(x)"],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/tmp/syn-fja-pw",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "id": "mobile",
+        "name": "mobile",
+        "testDir": "pw",
+        "testIgnore": [],
+        "testMatch": ["**/*.@(spec|test).?(c|m)[jt]s?(x)"],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/tmp/syn-fja-pw",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "name": "desktop",
+        "testDir": "pw",
+        "snapshotDir": "pw",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 60000,
+        "use": {
+          "baseURL": "https://synthex.social",
+          "actionTimeout": 8000,
+          "trace": "retain-on-failure",
+          "serviceWorkers": "block",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "desktop"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/tmp/syn-fja-pw",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "name": "tablet",
+        "testDir": "pw",
+        "snapshotDir": "pw",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 60000,
+        "use": {
+          "baseURL": "https://synthex.social",
+          "actionTimeout": 8000,
+          "trace": "retain-on-failure",
+          "serviceWorkers": "block",
+          "userAgent": "Mozilla/5.0 (iPad; CPU OS 12_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+          "viewport": {
+            "width": 834,
+            "height": 1194
+          },
+          "deviceScaleFactor": 2,
+          "isMobile": true,
+          "hasTouch": true,
+          "defaultBrowserType": "webkit",
+          "browserName": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "tablet"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/tmp/syn-fja-pw",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "name": "mobile",
+        "testDir": "pw",
+        "snapshotDir": "pw",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 60000,
+        "use": {
+          "baseURL": "https://synthex.social",
+          "actionTimeout": 8000,
+          "trace": "retain-on-failure",
+          "serviceWorkers": "block",
+          "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+          "viewport": {
+            "width": 393,
+            "height": 659
+          },
+          "screen": {
+            "width": 393,
+            "height": 852
+          },
+          "deviceScaleFactor": 3,
+          "isMobile": true,
+          "hasTouch": true,
+          "defaultBrowserType": "webkit",
+          "browserName": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "mobile"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      ["list", null],
+      [
+        "json",
+        {
+          "outputFile": "../evidence/lane-a/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.1",
+    "workers": 4,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "production.spec.ts",
+      "file": "production.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CONTROL write-block: a POST is stopped before it leaves the browser",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 871,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:48:47.712Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvaGVhbHRoL2xpdmUiXSwiY29uc29sZUVycm9ycyI6W10sImJhZFJlc3BvbnNlcyI6W119"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 406,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:48:51.131Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvaGVhbHRoL2xpdmUiXSwiY29uc29sZUVycm9ycyI6W10sImJhZFJlc3BvbnNlcyI6W119"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 10,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 406,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:11.473Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvaGVhbHRoL2xpdmUiXSwiY29uc29sZUVycm9ycyI6W10sImJhZFJlc3BvbnNlcyI6W119"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-382e63a89a3372304245",
+          "file": "production.spec.ts",
+          "line": 26,
+          "column": 1
+        },
+        {
+          "title": "J1a contact refuses a blank name and a bad email, keeps the text, sends nothing",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3160,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:48:50.372Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 3187,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:48:52.127Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 10,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 3187,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:12.445Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-96f784309b23af14749c",
+          "file": "production.spec.ts",
+          "line": 38,
+          "column": 1
+        },
+        {
+          "title": "J2a support form hands a completed message to the server",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 6413,
+                  "error": {
+                    "message": "Error: the form tried to send nothing\n\nexpect(received).toBeGreaterThan(expected)\n\nExpected: > 0\nReceived:   0",
+                    "stack": "Error: the form tried to send nothing\n\nexpect(received).toBeGreaterThan(expected)\n\nExpected: > 0\nReceived:   0\n    at pw/production.spec.ts:72:112",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 112,
+                      "line": 72
+                    },
+                    "snippet": "  70 |   await shot(page, \"J2a\", info.project.name);\n  71 |   // The attempt is stopped by read-only.ts, but the page must at least try.\n> 72 |   expect(watch.blocked.filter((b) => !b.includes(\"/api/analytics/\")).length, \"the form tried to send nothing\").toBeGreaterThan(0);\n     |                                                                                                                ^\n  73 | });\n  74 |\n  75 | test(\"J3a waitlist refuses a bad email and sends nothing\", async ({ page, watch }, info) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 112,
+                        "line": 72
+                      },
+                      "message": "Error: the form tried to send nothing\n\nexpect(received).toBeGreaterThan(expected)\n\nExpected: > 0\nReceived:   0\n\n  70 |   await shot(page, \"J2a\", info.project.name);\n  71 |   // The attempt is stopped by read-only.ts, but the page must at least try.\n> 72 |   expect(watch.blocked.filter((b) => !b.includes(\"/api/analytics/\")).length, \"the form tried to send nothing\").toBeGreaterThan(0);\n     |                                                                                                                ^\n  73 | });\n  74 |\n  75 | test(\"J3a waitlist refuses a bad email and sends nothing\", async ({ page, watch }, info) => {\n    at pw/production.spec.ts:72:112"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:48:53.540Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiLCJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 112,
+                    "line": 72
+                  }
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 3,
+                  "status": "failed",
+                  "duration": 6539,
+                  "error": {
+                    "message": "Error: the form tried to send nothing\n\nexpect(received).toBeGreaterThan(expected)\n\nExpected: > 0\nReceived:   0",
+                    "stack": "Error: the form tried to send nothing\n\nexpect(received).toBeGreaterThan(expected)\n\nExpected: > 0\nReceived:   0\n    at pw/production.spec.ts:72:112",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 112,
+                      "line": 72
+                    },
+                    "snippet": "  70 |   await shot(page, \"J2a\", info.project.name);\n  71 |   // The attempt is stopped by read-only.ts, but the page must at least try.\n> 72 |   expect(watch.blocked.filter((b) => !b.includes(\"/api/analytics/\")).length, \"the form tried to send nothing\").toBeGreaterThan(0);\n     |                                                                                                                ^\n  73 | });\n  74 |\n  75 | test(\"J3a waitlist refuses a bad email and sends nothing\", async ({ page, watch }, info) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 112,
+                        "line": 72
+                      },
+                      "message": "Error: the form tried to send nothing\n\nexpect(received).toBeGreaterThan(expected)\n\nExpected: > 0\nReceived:   0\n\n  70 |   await shot(page, \"J2a\", info.project.name);\n  71 |   // The attempt is stopped by read-only.ts, but the page must at least try.\n> 72 |   expect(watch.blocked.filter((b) => !b.includes(\"/api/analytics/\")).length, \"the form tried to send nothing\").toBeGreaterThan(0);\n     |                                                                                                                ^\n  73 | });\n  74 |\n  75 | test(\"J3a waitlist refuses a bad email and sends nothing\", async ({ page, watch }, info) => {\n    at pw/production.spec.ts:72:112"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:48:55.318Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiLCJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 112,
+                    "line": 72
+                  }
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 10,
+                  "parallelIndex": 3,
+                  "status": "failed",
+                  "duration": 6684,
+                  "error": {
+                    "message": "Error: the form tried to send nothing\n\nexpect(received).toBeGreaterThan(expected)\n\nExpected: > 0\nReceived:   0",
+                    "stack": "Error: the form tried to send nothing\n\nexpect(received).toBeGreaterThan(expected)\n\nExpected: > 0\nReceived:   0\n    at pw/production.spec.ts:72:112",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 112,
+                      "line": 72
+                    },
+                    "snippet": "  70 |   await shot(page, \"J2a\", info.project.name);\n  71 |   // The attempt is stopped by read-only.ts, but the page must at least try.\n> 72 |   expect(watch.blocked.filter((b) => !b.includes(\"/api/analytics/\")).length, \"the form tried to send nothing\").toBeGreaterThan(0);\n     |                                                                                                                ^\n  73 | });\n  74 |\n  75 | test(\"J3a waitlist refuses a bad email and sends nothing\", async ({ page, watch }, info) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 112,
+                        "line": 72
+                      },
+                      "message": "Error: the form tried to send nothing\n\nexpect(received).toBeGreaterThan(expected)\n\nExpected: > 0\nReceived:   0\n\n  70 |   await shot(page, \"J2a\", info.project.name);\n  71 |   // The attempt is stopped by read-only.ts, but the page must at least try.\n> 72 |   expect(watch.blocked.filter((b) => !b.includes(\"/api/analytics/\")).length, \"the form tried to send nothing\").toBeGreaterThan(0);\n     |                                                                                                                ^\n  73 | });\n  74 |\n  75 | test(\"J3a waitlist refuses a bad email and sends nothing\", async ({ page, watch }, info) => {\n    at pw/production.spec.ts:72:112"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:15.638Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiLCJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 112,
+                    "line": 72
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-b5aae111f4346b06abd5",
+          "file": "production.spec.ts",
+          "line": 59,
+          "column": 1
+        },
+        {
+          "title": "J3a waitlist refuses a bad email and sends nothing",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4036,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:00.327Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSJdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 7,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 4223,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:02.197Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSJdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 16,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 4330,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:22.600Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSJdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-0703416d85c72010c521",
+          "file": "production.spec.ts",
+          "line": 75,
+          "column": 1
+        },
+        {
+          "title": "J6a caption demo asks for a name when it is blank and sends nothing",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2305,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:04.928Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL2pubi1wYS5nb29nbGVhcGlzLmNvbS8kcnBjL2dvb2dsZS5pbnRlcm5hbC53YWEudjEuV2FhL0dlbmVyYXRlSVQiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL2pubi1wYS5nb29nbGVhcGlzLmNvbS8kcnBjL2dvb2dsZS5pbnRlcm5hbC53YWEudjEuV2FhL0dlbmVyYXRlSVQiLCJQT1NUIGh0dHBzOi8vam5uLXBhLmdvb2dsZWFwaXMuY29tLyRycGMvZ29vZ2xlLmludGVybmFsLndhYS52MS5XYWEvR2VuZXJhdGVJVCJdLCJjb25zb2xlRXJyb3JzIjpbXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 7,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 2673,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:06.961Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL2pubi1wYS5nb29nbGVhcGlzLmNvbS8kcnBjL2dvb2dsZS5pbnRlcm5hbC53YWEudjEuV2FhL0dlbmVyYXRlSVQiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL2pubi1wYS5nb29nbGVhcGlzLmNvbS8kcnBjL2dvb2dsZS5pbnRlcm5hbC53YWEudjEuV2FhL0dlbmVyYXRlSVQiLCJQT1NUIGh0dHBzOi8vam5uLXBhLmdvb2dsZWFwaXMuY29tLyRycGMvZ29vZ2xlLmludGVybmFsLndhYS52MS5XYWEvR2VuZXJhdGVJVCIsIlBPU1QgaHR0cHM6Ly9qbm4tcGEuZ29vZ2xlYXBpcy5jb20vJHJwYy9nb29nbGUuaW50ZXJuYWwud2FhLnYxLldhYS9HZW5lcmF0ZUlUIl0sImNvbnNvbGVFcnJvcnMiOltdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 16,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 3025,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:27.457Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL2pubi1wYS5nb29nbGVhcGlzLmNvbS8kcnBjL2dvb2dsZS5pbnRlcm5hbC53YWEudjEuV2FhL0dlbmVyYXRlSVQiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9qbm4tcGEuZ29vZ2xlYXBpcy5jb20vJHJwYy9nb29nbGUuaW50ZXJuYWwud2FhLnYxLldhYS9HZW5lcmF0ZUlUIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vam5uLXBhLmdvb2dsZWFwaXMuY29tLyRycGMvZ29vZ2xlLmludGVybmFsLndhYS52MS5XYWEvR2VuZXJhdGVJVCIsIlBPU1QgaHR0cHM6Ly9qbm4tcGEuZ29vZ2xlYXBpcy5jb20vJHJwYy9nb29nbGUuaW50ZXJuYWwud2FhLnYxLldhYS9HZW5lcmF0ZUlUIl0sImNvbnNvbGVFcnJvcnMiOltdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-dfd9bcb77709b13cedd7",
+          "file": "production.spec.ts",
+          "line": 90,
+          "column": 1
+        },
+        {
+          "title": "J7a signed-out operators are sent to sign in from every work area, and the page is remembered",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2372,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:48:47.707Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIl0sImNvbnNvbGVFcnJvcnMiOltdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 8,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2033,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:07.485Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 14,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 2046,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:16.483Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSJdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-14044aa73c0cc8bab6e8",
+          "file": "production.spec.ts",
+          "line": 102,
+          "column": 1
+        },
+        {
+          "title": "J7b sign-in refuses a bad email and an empty password, sends nothing",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 5146,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:48:51.873Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSJdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 8,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5219,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:10.085Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSJdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 14,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 5340,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:19.070Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSJdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-557671ad0bc533c41ea4",
+          "file": "production.spec.ts",
+          "line": 113,
+          "column": 1
+        },
+        {
+          "title": "J8a password reset refuses a bad email, and a reset link that was never issued",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 4586,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:48:57.023Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiLCJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 8,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4573,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:15.307Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiLCJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 14,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 4693,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:24.413Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiLCJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-7c29f830e91bdc24eb44",
+          "file": "production.spec.ts",
+          "line": 132,
+          "column": 1
+        },
+        {
+          "title": "J9a testimonial and intake links that were never issued are refused and show no form",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2530,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:01.614Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIl0sImNvbnNvbGVFcnJvcnMiOlsiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAxICgpIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDA0ICgpIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAwICgpIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAxICgpIl0sImJhZFJlc3BvbnNlcyI6W119"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 8,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1979,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:19.884Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIl0sImNvbnNvbGVFcnJvcnMiOlsiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAxICgpIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDA0ICgpIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAwICgpIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAxICgpIl0sImJhZFJlc3BvbnNlcyI6W119"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 14,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 1682,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:29.109Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIl0sImNvbnNvbGVFcnJvcnMiOlsiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAxICgpIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDA0ICgpIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAwICgpIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAxICgpIl0sImJhZFJlc3BvbnNlcyI6W119"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-958980bc2fddf5cc5fab",
+          "file": "production.spec.ts",
+          "line": 148,
+          "column": 1
+        },
+        {
+          "title": "J9b private-link pages are hidden from search engines",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "failed",
+                  "duration": 5110,
+                  "error": {
+                    "message": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 3\n\n  Object {\n-   \"credential-intake\": true,\n-   \"invite\": true,\n-   \"testimonial\": true,\n+   \"credential-intake\": false,\n+   \"invite\": false,\n+   \"testimonial\": false,\n  }",
+                    "stack": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 3\n\n  Object {\n-   \"credential-intake\": true,\n-   \"invite\": true,\n-   \"testimonial\": true,\n+   \"credential-intake\": false,\n+   \"invite\": false,\n+   \"testimonial\": false,\n  }\n    at pw/production.spec.ts:167:16",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 16,
+                      "line": 167
+                    },
+                    "snippet": "  165 |   }\n  166 |   await shot(page, \"J9b\", info.project.name);\n> 167 |   expect(seen).toEqual({ testimonial: true, invite: true, \"credential-intake\": true });\n      |                ^\n  168 | });\n  169 |\n  170 | test(\"J11a the not-found page's Go Back button returns to the page before\", async ({ page }, info) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 16,
+                        "line": 167
+                      },
+                      "message": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 3\n\n  Object {\n-   \"credential-intake\": true,\n-   \"invite\": true,\n-   \"testimonial\": true,\n+   \"credential-intake\": false,\n+   \"invite\": false,\n+   \"testimonial\": false,\n  }\n\n  165 |   }\n  166 |   await shot(page, \"J9b\", info.project.name);\n> 167 |   expect(seen).toEqual({ testimonial: true, invite: true, \"credential-intake\": true });\n      |                ^\n  168 | });\n  169 |\n  170 | test(\"J11a the not-found page's Go Back button returns to the page before\", async ({ page }, info) => {\n    at pw/production.spec.ts:167:16"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:04.150Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2ludml0ZS9hY2NlcHQiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSIsIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwNCAoKSIsInBhZ2VlcnJvcjogRmFpbGVkIHRvIGZldGNoIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAxICgpIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAwICgpIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAxICgpIl0sImJhZFJlc3BvbnNlcyI6W119"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 16,
+                    "line": 167
+                  }
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 8,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 4185,
+                  "error": {
+                    "message": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 3\n\n  Object {\n-   \"credential-intake\": true,\n-   \"invite\": true,\n-   \"testimonial\": true,\n+   \"credential-intake\": false,\n+   \"invite\": false,\n+   \"testimonial\": false,\n  }",
+                    "stack": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 3\n\n  Object {\n-   \"credential-intake\": true,\n-   \"invite\": true,\n-   \"testimonial\": true,\n+   \"credential-intake\": false,\n+   \"invite\": false,\n+   \"testimonial\": false,\n  }\n    at pw/production.spec.ts:167:16",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 16,
+                      "line": 167
+                    },
+                    "snippet": "  165 |   }\n  166 |   await shot(page, \"J9b\", info.project.name);\n> 167 |   expect(seen).toEqual({ testimonial: true, invite: true, \"credential-intake\": true });\n      |                ^\n  168 | });\n  169 |\n  170 | test(\"J11a the not-found page's Go Back button returns to the page before\", async ({ page }, info) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 16,
+                        "line": 167
+                      },
+                      "message": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 3\n\n  Object {\n-   \"credential-intake\": true,\n-   \"invite\": true,\n-   \"testimonial\": true,\n+   \"credential-intake\": false,\n+   \"invite\": false,\n+   \"testimonial\": false,\n  }\n\n  165 |   }\n  166 |   await shot(page, \"J9b\", info.project.name);\n> 167 |   expect(seen).toEqual({ testimonial: true, invite: true, \"credential-intake\": true });\n      |                ^\n  168 | });\n  169 |\n  170 | test(\"J11a the not-found page's Go Back button returns to the page before\", async ({ page }, info) => {\n    at pw/production.spec.ts:167:16"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:21.867Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2ludml0ZS9hY2NlcHQiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSIsIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwNCAoKSIsInBhZ2VlcnJvcjogRmFpbGVkIHRvIGZldGNoIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAxICgpIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAwICgpIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAxICgpIl0sImJhZFJlc3BvbnNlcyI6W119"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 16,
+                    "line": 167
+                  }
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 14,
+                  "parallelIndex": 2,
+                  "status": "failed",
+                  "duration": 4130,
+                  "error": {
+                    "message": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 3\n\n  Object {\n-   \"credential-intake\": true,\n-   \"invite\": true,\n-   \"testimonial\": true,\n+   \"credential-intake\": false,\n+   \"invite\": false,\n+   \"testimonial\": false,\n  }",
+                    "stack": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 3\n\n  Object {\n-   \"credential-intake\": true,\n-   \"invite\": true,\n-   \"testimonial\": true,\n+   \"credential-intake\": false,\n+   \"invite\": false,\n+   \"testimonial\": false,\n  }\n    at pw/production.spec.ts:167:16",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 16,
+                      "line": 167
+                    },
+                    "snippet": "  165 |   }\n  166 |   await shot(page, \"J9b\", info.project.name);\n> 167 |   expect(seen).toEqual({ testimonial: true, invite: true, \"credential-intake\": true });\n      |                ^\n  168 | });\n  169 |\n  170 | test(\"J11a the not-found page's Go Back button returns to the page before\", async ({ page }, info) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 16,
+                        "line": 167
+                      },
+                      "message": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 3\n\n  Object {\n-   \"credential-intake\": true,\n-   \"invite\": true,\n-   \"testimonial\": true,\n+   \"credential-intake\": false,\n+   \"invite\": false,\n+   \"testimonial\": false,\n  }\n\n  165 |   }\n  166 |   await shot(page, \"J9b\", info.project.name);\n> 167 |   expect(seen).toEqual({ testimonial: true, invite: true, \"credential-intake\": true });\n      |                ^\n  168 | });\n  169 |\n  170 | test(\"J11a the not-found page's Go Back button returns to the page before\", async ({ page }, info) => {\n    at pw/production.spec.ts:167:16"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:30.795Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2ludml0ZS9hY2NlcHQiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSIsIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwNCAoKSIsInBhZ2VlcnJvcjogRmFpbGVkIHRvIGZldGNoIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAxICgpIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAwICgpIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAxICgpIl0sImJhZFJlc3BvbnNlcyI6W119"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 16,
+                    "line": 167
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-cbe6495a38e850b351f1",
+          "file": "production.spec.ts",
+          "line": 158,
+          "column": 1
+        },
+        {
+          "title": "J11a the not-found page's Go Back button returns to the page before",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "failed",
+                  "duration": 6894,
+                  "error": {
+                    "message": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"/contact\"\nReceived: \"/audit-page-that-does-not-exist\"",
+                    "stack": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"/contact\"\nReceived: \"/audit-page-that-does-not-exist\"\n    at pw/production.spec.ts:179:40",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 40,
+                      "line": 179
+                    },
+                    "snippet": "  177 |   await page.waitForTimeout(3_000);\n  178 |   await shot(page, \"J11a\", info.project.name);\n> 179 |   expect(new URL(page.url()).pathname).toBe(\"/contact\");\n      |                                        ^\n  180 | });\n  181 |\n  182 | test(\"J12a a New Zealand business can see that our enquiry pages include it\", async ({ page }, info) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 40,
+                        "line": 179
+                      },
+                      "message": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"/contact\"\nReceived: \"/audit-page-that-does-not-exist\"\n\n  177 |   await page.waitForTimeout(3_000);\n  178 |   await shot(page, \"J11a\", info.project.name);\n> 179 |   expect(new URL(page.url()).pathname).toBe(\"/contact\");\n      |                                        ^\n  180 | });\n  181 |\n  182 | test(\"J12a a New Zealand business can see that our enquiry pages include it\", async ({ page }, info) => {\n    at pw/production.spec.ts:179:40"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:48:47.710Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwNCAoKSIsIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSIsInBhZ2VlcnJvcjogUmVhY3QgaGFzIGJsb2NrZWQgYSBqYXZhc2NyaXB0OiBVUkwgYXMgYSBzZWN1cml0eSBwcmVjYXV0aW9uLiJdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 40,
+                    "line": 179
+                  }
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 9,
+                  "parallelIndex": 1,
+                  "status": "failed",
+                  "duration": 6690,
+                  "error": {
+                    "message": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"/contact\"\nReceived: \"/audit-page-that-does-not-exist\"",
+                    "stack": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"/contact\"\nReceived: \"/audit-page-that-does-not-exist\"\n    at pw/production.spec.ts:179:40",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 40,
+                      "line": 179
+                    },
+                    "snippet": "  177 |   await page.waitForTimeout(3_000);\n  178 |   await shot(page, \"J11a\", info.project.name);\n> 179 |   expect(new URL(page.url()).pathname).toBe(\"/contact\");\n      |                                        ^\n  180 | });\n  181 |\n  182 | test(\"J12a a New Zealand business can see that our enquiry pages include it\", async ({ page }, info) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 40,
+                        "line": 179
+                      },
+                      "message": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"/contact\"\nReceived: \"/audit-page-that-does-not-exist\"\n\n  177 |   await page.waitForTimeout(3_000);\n  178 |   await shot(page, \"J11a\", info.project.name);\n> 179 |   expect(new URL(page.url()).pathname).toBe(\"/contact\");\n      |                                        ^\n  180 | });\n  181 |\n  182 | test(\"J12a a New Zealand business can see that our enquiry pages include it\", async ({ page }, info) => {\n    at pw/production.spec.ts:179:40"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:09.666Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwNCAoKSIsIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSIsInBhZ2VlcnJvcjogUmVhY3QgaGFzIGJsb2NrZWQgYSBqYXZhc2NyaXB0OiBVUkwgYXMgYSBzZWN1cml0eSBwcmVjYXV0aW9uLiJdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 40,
+                    "line": 179
+                  }
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 17,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 6408,
+                  "error": {
+                    "message": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"/contact\"\nReceived: \"/audit-page-that-does-not-exist\"",
+                    "stack": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"/contact\"\nReceived: \"/audit-page-that-does-not-exist\"\n    at pw/production.spec.ts:179:40",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 40,
+                      "line": 179
+                    },
+                    "snippet": "  177 |   await page.waitForTimeout(3_000);\n  178 |   await shot(page, \"J11a\", info.project.name);\n> 179 |   expect(new URL(page.url()).pathname).toBe(\"/contact\");\n      |                                        ^\n  180 | });\n  181 |\n  182 | test(\"J12a a New Zealand business can see that our enquiry pages include it\", async ({ page }, info) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 40,
+                        "line": 179
+                      },
+                      "message": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"/contact\"\nReceived: \"/audit-page-that-does-not-exist\"\n\n  177 |   await page.waitForTimeout(3_000);\n  178 |   await shot(page, \"J11a\", info.project.name);\n> 179 |   expect(new URL(page.url()).pathname).toBe(\"/contact\");\n      |                                        ^\n  180 | });\n  181 |\n  182 | test(\"J12a a New Zealand business can see that our enquiry pages include it\", async ({ page }, info) => {\n    at pw/production.spec.ts:179:40"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:26.289Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwNCAoKSIsIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSIsInBhZ2VlcnJvcjogUmVhY3QgaGFzIGJsb2NrZWQgYSBqYXZhc2NyaXB0OiBVUkwgYXMgYSBzZWN1cml0eSBwcmVjYXV0aW9uLiJdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 40,
+                    "line": 179
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-beac8cf3a096987857d4",
+          "file": "production.spec.ts",
+          "line": 170,
+          "column": 1
+        },
+        {
+          "title": "J12a a New Zealand business can see that our enquiry pages include it",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 2,
+                  "status": "failed",
+                  "duration": 14265,
+                  "error": {
+                    "message": "Error: New Zealand is named nowhere: {\"/\":{\"nz\":false,\"au\":true},\"/opportunity-map\":{\"nz\":false,\"au\":false},\"/contact\":{\"nz\":false,\"au\":false},\"/privacy\":{\"nz\":false,\"au\":true},\"/terms\":{\"nz\":false,\"au\":true}}\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false",
+                    "stack": "Error: New Zealand is named nowhere: {\"/\":{\"nz\":false,\"au\":true},\"/opportunity-map\":{\"nz\":false,\"au\":false},\"/contact\":{\"nz\":false,\"au\":false},\"/privacy\":{\"nz\":false,\"au\":true},\"/terms\":{\"nz\":false,\"au\":true}}\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false\n    at pw/production.spec.ts:194:106",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 106,
+                      "line": 194
+                    },
+                    "snippet": "  192 |   // The reader works only if it can find Australia somewhere.\n  193 |   expect(Object.values(seen).some((s) => s.au), \"control: Australia was not found either\").toBe(true);\n> 194 |   expect(Object.values(seen).some((s) => s.nz), `New Zealand is named nowhere: ${JSON.stringify(seen)}`).toBe(true);\n      |                                                                                                          ^\n  195 | });\n  196 |\n  197 | for (const [id, path, what] of ["
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 106,
+                        "line": 194
+                      },
+                      "message": "Error: New Zealand is named nowhere: {\"/\":{\"nz\":false,\"au\":true},\"/opportunity-map\":{\"nz\":false,\"au\":false},\"/contact\":{\"nz\":false,\"au\":false},\"/privacy\":{\"nz\":false,\"au\":true},\"/terms\":{\"nz\":false,\"au\":true}}\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false\n\n  192 |   // The reader works only if it can find Australia somewhere.\n  193 |   expect(Object.values(seen).some((s) => s.au), \"control: Australia was not found either\").toBe(true);\n> 194 |   expect(Object.values(seen).some((s) => s.nz), `New Zealand is named nowhere: ${JSON.stringify(seen)}`).toBe(true);\n      |                                                                                                          ^\n  195 | });\n  196 |\n  197 | for (const [id, path, what] of [\n    at pw/production.spec.ts:194:106"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:48:56.691Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "regions.json",
+                      "contentType": "application/json",
+                      "body": "eyIvIjp7Im56IjpmYWxzZSwiYXUiOnRydWV9LCIvb3Bwb3J0dW5pdHktbWFwIjp7Im56IjpmYWxzZSwiYXUiOmZhbHNlfSwiL2NvbnRhY3QiOnsibnoiOmZhbHNlLCJhdSI6ZmFsc2V9LCIvcHJpdmFjeSI6eyJueiI6ZmFsc2UsImF1Ijp0cnVlfSwiL3Rlcm1zIjp7Im56IjpmYWxzZSwiYXUiOnRydWV9fQ=="
+                    },
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIl0sImNvbnNvbGVFcnJvcnMiOltdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 106,
+                    "line": 194
+                  }
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 15,
+                  "parallelIndex": 1,
+                  "status": "failed",
+                  "duration": 14734,
+                  "error": {
+                    "message": "Error: New Zealand is named nowhere: {\"/\":{\"nz\":false,\"au\":true},\"/opportunity-map\":{\"nz\":false,\"au\":false},\"/contact\":{\"nz\":false,\"au\":false},\"/privacy\":{\"nz\":false,\"au\":true},\"/terms\":{\"nz\":false,\"au\":true}}\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false",
+                    "stack": "Error: New Zealand is named nowhere: {\"/\":{\"nz\":false,\"au\":true},\"/opportunity-map\":{\"nz\":false,\"au\":false},\"/contact\":{\"nz\":false,\"au\":false},\"/privacy\":{\"nz\":false,\"au\":true},\"/terms\":{\"nz\":false,\"au\":true}}\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false\n    at pw/production.spec.ts:194:106",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 106,
+                      "line": 194
+                    },
+                    "snippet": "  192 |   // The reader works only if it can find Australia somewhere.\n  193 |   expect(Object.values(seen).some((s) => s.au), \"control: Australia was not found either\").toBe(true);\n> 194 |   expect(Object.values(seen).some((s) => s.nz), `New Zealand is named nowhere: ${JSON.stringify(seen)}`).toBe(true);\n      |                                                                                                          ^\n  195 | });\n  196 |\n  197 | for (const [id, path, what] of ["
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 106,
+                        "line": 194
+                      },
+                      "message": "Error: New Zealand is named nowhere: {\"/\":{\"nz\":false,\"au\":true},\"/opportunity-map\":{\"nz\":false,\"au\":false},\"/contact\":{\"nz\":false,\"au\":false},\"/privacy\":{\"nz\":false,\"au\":true},\"/terms\":{\"nz\":false,\"au\":true}}\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false\n\n  192 |   // The reader works only if it can find Australia somewhere.\n  193 |   expect(Object.values(seen).some((s) => s.au), \"control: Australia was not found either\").toBe(true);\n> 194 |   expect(Object.values(seen).some((s) => s.nz), `New Zealand is named nowhere: ${JSON.stringify(seen)}`).toBe(true);\n      |                                                                                                          ^\n  195 | });\n  196 |\n  197 | for (const [id, path, what] of [\n    at pw/production.spec.ts:194:106"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:18.202Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "regions.json",
+                      "contentType": "application/json",
+                      "body": "eyIvIjp7Im56IjpmYWxzZSwiYXUiOnRydWV9LCIvb3Bwb3J0dW5pdHktbWFwIjp7Im56IjpmYWxzZSwiYXUiOmZhbHNlfSwiL2NvbnRhY3QiOnsibnoiOmZhbHNlLCJhdSI6ZmFsc2V9LCIvcHJpdmFjeSI6eyJueiI6ZmFsc2UsImF1Ijp0cnVlfSwiL3Rlcm1zIjp7Im56IjpmYWxzZSwiYXUiOnRydWV9fQ=="
+                    },
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIl0sImNvbnNvbGVFcnJvcnMiOltdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 106,
+                    "line": 194
+                  }
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 18,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 14563,
+                  "error": {
+                    "message": "Error: New Zealand is named nowhere: {\"/\":{\"nz\":false,\"au\":true},\"/opportunity-map\":{\"nz\":false,\"au\":false},\"/contact\":{\"nz\":false,\"au\":false},\"/privacy\":{\"nz\":false,\"au\":true},\"/terms\":{\"nz\":false,\"au\":true}}\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false",
+                    "stack": "Error: New Zealand is named nowhere: {\"/\":{\"nz\":false,\"au\":true},\"/opportunity-map\":{\"nz\":false,\"au\":false},\"/contact\":{\"nz\":false,\"au\":false},\"/privacy\":{\"nz\":false,\"au\":true},\"/terms\":{\"nz\":false,\"au\":true}}\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false\n    at pw/production.spec.ts:194:106",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 106,
+                      "line": 194
+                    },
+                    "snippet": "  192 |   // The reader works only if it can find Australia somewhere.\n  193 |   expect(Object.values(seen).some((s) => s.au), \"control: Australia was not found either\").toBe(true);\n> 194 |   expect(Object.values(seen).some((s) => s.nz), `New Zealand is named nowhere: ${JSON.stringify(seen)}`).toBe(true);\n      |                                                                                                          ^\n  195 | });\n  196 |\n  197 | for (const [id, path, what] of ["
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 106,
+                        "line": 194
+                      },
+                      "message": "Error: New Zealand is named nowhere: {\"/\":{\"nz\":false,\"au\":true},\"/opportunity-map\":{\"nz\":false,\"au\":false},\"/contact\":{\"nz\":false,\"au\":false},\"/privacy\":{\"nz\":false,\"au\":true},\"/terms\":{\"nz\":false,\"au\":true}}\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false\n\n  192 |   // The reader works only if it can find Australia somewhere.\n  193 |   expect(Object.values(seen).some((s) => s.au), \"control: Australia was not found either\").toBe(true);\n> 194 |   expect(Object.values(seen).some((s) => s.nz), `New Zealand is named nowhere: ${JSON.stringify(seen)}`).toBe(true);\n      |                                                                                                          ^\n  195 | });\n  196 |\n  197 | for (const [id, path, what] of [\n    at pw/production.spec.ts:194:106"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:33.641Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "regions.json",
+                      "contentType": "application/json",
+                      "body": "eyIvIjp7Im56IjpmYWxzZSwiYXUiOnRydWV9LCIvb3Bwb3J0dW5pdHktbWFwIjp7Im56IjpmYWxzZSwiYXUiOmZhbHNlfSwiL2NvbnRhY3QiOnsibnoiOmZhbHNlLCJhdSI6ZmFsc2V9LCIvcHJpdmFjeSI6eyJueiI6ZmFsc2UsImF1Ijp0cnVlfSwiL3Rlcm1zIjp7Im56IjpmYWxzZSwiYXUiOnRydWV9fQ=="
+                    },
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIl0sImNvbnNvbGVFcnJvcnMiOltdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 106,
+                    "line": 194
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-26a90fadb8b562833406",
+          "file": "production.spec.ts",
+          "line": 182,
+          "column": 1
+        },
+        {
+          "title": "J13a the live health check says healthy",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 11,
+                  "parallelIndex": 2,
+                  "status": "failed",
+                  "duration": 603,
+                  "error": {
+                    "message": "Error: 1 required var(s) missing\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"",
+                    "stack": "Error: 1 required var(s) missing\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n    at pw/production.spec.ts:208:80",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 80,
+                      "line": 208
+                    },
+                    "snippet": "  206 |     await shot(page, id, info.project.name);\n  207 |     const body = await res!.json();\n> 208 |     expect(body.status, body.error || body.checks?.environment?.message || \"\").toBe(\"healthy\");\n      |                                                                                ^\n  209 |   });\n  210 | }\n  211 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 80,
+                        "line": 208
+                      },
+                      "message": "Error: 1 required var(s) missing\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n\n  206 |     await shot(page, id, info.project.name);\n  207 |     const body = await res!.json();\n> 208 |     expect(body.status, body.error || body.checks?.environment?.message || \"\").toBe(\"healthy\");\n      |                                                                                ^\n  209 |   });\n  210 | }\n  211 |\n    at pw/production.spec.ts:208:80"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:11.972Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA1MDMgKCkiXSwiYmFkUmVzcG9uc2VzIjpbIjUwMyAvYXBpL2hlYWx0aCJdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 80,
+                    "line": 208
+                  }
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 19,
+                  "parallelIndex": 1,
+                  "status": "failed",
+                  "duration": 630,
+                  "error": {
+                    "message": "Error: 1 required var(s) missing\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"",
+                    "stack": "Error: 1 required var(s) missing\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n    at pw/production.spec.ts:208:80",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 80,
+                      "line": 208
+                    },
+                    "snippet": "  206 |     await shot(page, id, info.project.name);\n  207 |     const body = await res!.json();\n> 208 |     expect(body.status, body.error || body.checks?.environment?.message || \"\").toBe(\"healthy\");\n      |                                                                                ^\n  209 |   });\n  210 | }\n  211 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 80,
+                        "line": 208
+                      },
+                      "message": "Error: 1 required var(s) missing\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n\n  206 |     await shot(page, id, info.project.name);\n  207 |     const body = await res!.json();\n> 208 |     expect(body.status, body.error || body.checks?.environment?.message || \"\").toBe(\"healthy\");\n      |                                                                                ^\n  209 |   });\n  210 | }\n  211 |\n    at pw/production.spec.ts:208:80"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:34.026Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA1MDMgKCkiXSwiYmFkUmVzcG9uc2VzIjpbIjUwMyAvYXBpL2hlYWx0aCJdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 80,
+                    "line": 208
+                  }
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 22,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 675,
+                  "error": {
+                    "message": "Error: 1 required var(s) missing\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"",
+                    "stack": "Error: 1 required var(s) missing\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n    at pw/production.spec.ts:208:80",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 80,
+                      "line": 208
+                    },
+                    "snippet": "  206 |     await shot(page, id, info.project.name);\n  207 |     const body = await res!.json();\n> 208 |     expect(body.status, body.error || body.checks?.environment?.message || \"\").toBe(\"healthy\");\n      |                                                                                ^\n  209 |   });\n  210 | }\n  211 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 80,
+                        "line": 208
+                      },
+                      "message": "Error: 1 required var(s) missing\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n\n  206 |     await shot(page, id, info.project.name);\n  207 |     const body = await res!.json();\n> 208 |     expect(body.status, body.error || body.checks?.environment?.message || \"\").toBe(\"healthy\");\n      |                                                                                ^\n  209 |   });\n  210 | }\n  211 |\n    at pw/production.spec.ts:208:80"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:50.393Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA1MDMgKCkiXSwiYmFkUmVzcG9uc2VzIjpbIjUwMyAvYXBpL2hlYWx0aCJdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 80,
+                    "line": 208
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-5a0706f8afc3c37b6000",
+          "file": "production.spec.ts",
+          "line": 204,
+          "column": 3
+        },
+        {
+          "title": "J13b an AI provider is set up for drafting",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 12,
+                  "parallelIndex": 2,
+                  "status": "failed",
+                  "duration": 437,
+                  "error": {
+                    "message": "Error: No AI provider configured (OPENAI_API_KEY / OPENROUTER_API_KEY missing)\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"",
+                    "stack": "Error: No AI provider configured (OPENAI_API_KEY / OPENROUTER_API_KEY missing)\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n    at pw/production.spec.ts:208:80",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 80,
+                      "line": 208
+                    },
+                    "snippet": "  206 |     await shot(page, id, info.project.name);\n  207 |     const body = await res!.json();\n> 208 |     expect(body.status, body.error || body.checks?.environment?.message || \"\").toBe(\"healthy\");\n      |                                                                                ^\n  209 |   });\n  210 | }\n  211 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 80,
+                        "line": 208
+                      },
+                      "message": "Error: No AI provider configured (OPENAI_API_KEY / OPENROUTER_API_KEY missing)\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n\n  206 |     await shot(page, id, info.project.name);\n  207 |     const body = await res!.json();\n> 208 |     expect(body.status, body.error || body.checks?.environment?.message || \"\").toBe(\"healthy\");\n      |                                                                                ^\n  209 |   });\n  210 | }\n  211 |\n    at pw/production.spec.ts:208:80"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:13.900Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA1MDMgKCkiXSwiYmFkUmVzcG9uc2VzIjpbIjUwMyAvYXBpL2hlYWx0aC9haSJdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 80,
+                    "line": 208
+                  }
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 20,
+                  "parallelIndex": 1,
+                  "status": "failed",
+                  "duration": 454,
+                  "error": {
+                    "message": "Error: No AI provider configured (OPENAI_API_KEY / OPENROUTER_API_KEY missing)\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"",
+                    "stack": "Error: No AI provider configured (OPENAI_API_KEY / OPENROUTER_API_KEY missing)\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n    at pw/production.spec.ts:208:80",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 80,
+                      "line": 208
+                    },
+                    "snippet": "  206 |     await shot(page, id, info.project.name);\n  207 |     const body = await res!.json();\n> 208 |     expect(body.status, body.error || body.checks?.environment?.message || \"\").toBe(\"healthy\");\n      |                                                                                ^\n  209 |   });\n  210 | }\n  211 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 80,
+                        "line": 208
+                      },
+                      "message": "Error: No AI provider configured (OPENAI_API_KEY / OPENROUTER_API_KEY missing)\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n\n  206 |     await shot(page, id, info.project.name);\n  207 |     const body = await res!.json();\n> 208 |     expect(body.status, body.error || body.checks?.environment?.message || \"\").toBe(\"healthy\");\n      |                                                                                ^\n  209 |   });\n  210 | }\n  211 |\n    at pw/production.spec.ts:208:80"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:35.510Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA1MDMgKCkiXSwiYmFkUmVzcG9uc2VzIjpbIjUwMyAvYXBpL2hlYWx0aC9haSJdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 80,
+                    "line": 208
+                  }
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 23,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 434,
+                  "error": {
+                    "message": "Error: No AI provider configured (OPENAI_API_KEY / OPENROUTER_API_KEY missing)\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"",
+                    "stack": "Error: No AI provider configured (OPENAI_API_KEY / OPENROUTER_API_KEY missing)\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n    at pw/production.spec.ts:208:80",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 80,
+                      "line": 208
+                    },
+                    "snippet": "  206 |     await shot(page, id, info.project.name);\n  207 |     const body = await res!.json();\n> 208 |     expect(body.status, body.error || body.checks?.environment?.message || \"\").toBe(\"healthy\");\n      |                                                                                ^\n  209 |   });\n  210 | }\n  211 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 80,
+                        "line": 208
+                      },
+                      "message": "Error: No AI provider configured (OPENAI_API_KEY / OPENROUTER_API_KEY missing)\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n\n  206 |     await shot(page, id, info.project.name);\n  207 |     const body = await res!.json();\n> 208 |     expect(body.status, body.error || body.checks?.environment?.message || \"\").toBe(\"healthy\");\n      |                                                                                ^\n  209 |   });\n  210 | }\n  211 |\n    at pw/production.spec.ts:208:80"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:51.810Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA1MDMgKCkiXSwiYmFkUmVzcG9uc2VzIjpbIjUwMyAvYXBpL2hlYWx0aC9haSJdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 80,
+                    "line": 208
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-3cf55d819853b86a64de",
+          "file": "production.spec.ts",
+          "line": 204,
+          "column": 3
+        },
+        {
+          "title": "J13c the email provider accepts our key",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 13,
+                  "parallelIndex": 2,
+                  "status": "failed",
+                  "duration": 660,
+                  "error": {
+                    "message": "Error: sendgrid returned 401: Unauthorized\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"",
+                    "stack": "Error: sendgrid returned 401: Unauthorized\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n    at pw/production.spec.ts:208:80",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 80,
+                      "line": 208
+                    },
+                    "snippet": "  206 |     await shot(page, id, info.project.name);\n  207 |     const body = await res!.json();\n> 208 |     expect(body.status, body.error || body.checks?.environment?.message || \"\").toBe(\"healthy\");\n      |                                                                                ^\n  209 |   });\n  210 | }\n  211 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 80,
+                        "line": 208
+                      },
+                      "message": "Error: sendgrid returned 401: Unauthorized\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n\n  206 |     await shot(page, id, info.project.name);\n  207 |     const body = await res!.json();\n> 208 |     expect(body.status, body.error || body.checks?.environment?.message || \"\").toBe(\"healthy\");\n      |                                                                                ^\n  209 |   });\n  210 | }\n  211 |\n    at pw/production.spec.ts:208:80"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:15.054Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA1MDMgKCkiXSwiYmFkUmVzcG9uc2VzIjpbIjUwMyAvYXBpL2hlYWx0aC9lbWFpbCJdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 80,
+                    "line": 208
+                  }
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 21,
+                  "parallelIndex": 1,
+                  "status": "failed",
+                  "duration": 751,
+                  "error": {
+                    "message": "Error: sendgrid returned 401: Unauthorized\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"",
+                    "stack": "Error: sendgrid returned 401: Unauthorized\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n    at pw/production.spec.ts:208:80",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 80,
+                      "line": 208
+                    },
+                    "snippet": "  206 |     await shot(page, id, info.project.name);\n  207 |     const body = await res!.json();\n> 208 |     expect(body.status, body.error || body.checks?.environment?.message || \"\").toBe(\"healthy\");\n      |                                                                                ^\n  209 |   });\n  210 | }\n  211 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 80,
+                        "line": 208
+                      },
+                      "message": "Error: sendgrid returned 401: Unauthorized\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n\n  206 |     await shot(page, id, info.project.name);\n  207 |     const body = await res!.json();\n> 208 |     expect(body.status, body.error || body.checks?.environment?.message || \"\").toBe(\"healthy\");\n      |                                                                                ^\n  209 |   });\n  210 | }\n  211 |\n    at pw/production.spec.ts:208:80"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:36.848Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA1MDMgKCkiXSwiYmFkUmVzcG9uc2VzIjpbIjUwMyAvYXBpL2hlYWx0aC9lbWFpbCJdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 80,
+                    "line": 208
+                  }
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 24,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 665,
+                  "error": {
+                    "message": "Error: sendgrid returned 401: Unauthorized\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"",
+                    "stack": "Error: sendgrid returned 401: Unauthorized\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n    at pw/production.spec.ts:208:80",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 80,
+                      "line": 208
+                    },
+                    "snippet": "  206 |     await shot(page, id, info.project.name);\n  207 |     const body = await res!.json();\n> 208 |     expect(body.status, body.error || body.checks?.environment?.message || \"\").toBe(\"healthy\");\n      |                                                                                ^\n  209 |   });\n  210 | }\n  211 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 80,
+                        "line": 208
+                      },
+                      "message": "Error: sendgrid returned 401: Unauthorized\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n\n  206 |     await shot(page, id, info.project.name);\n  207 |     const body = await res!.json();\n> 208 |     expect(body.status, body.error || body.checks?.environment?.message || \"\").toBe(\"healthy\");\n      |                                                                                ^\n  209 |   });\n  210 | }\n  211 |\n    at pw/production.spec.ts:208:80"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:52.979Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA1MDMgKCkiXSwiYmFkUmVzcG9uc2VzIjpbIjUwMyAvYXBpL2hlYWx0aC9lbWFpbCJdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 80,
+                    "line": 208
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-8b668dbed3b9414be1cd",
+          "file": "production.spec.ts",
+          "line": 204,
+          "column": 3
+        },
+        {
+          "title": "J13d the database answers",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 928,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:48:47.713Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6W10sImJhZFJlc3BvbnNlcyI6W119"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 7,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 609,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:09.638Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6W10sImJhZFJlc3BvbnNlcyI6W119"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 16,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 805,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:30.501Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6W10sImJhZFJlc3BvbnNlcyI6W119"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-6dd236dfd8838af123de",
+          "file": "production.spec.ts",
+          "line": 204,
+          "column": 3
+        },
+        {
+          "title": "J13e the queue store answers",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 486,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:48:50.430Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6W10sImJhZFJlc3BvbnNlcyI6W119"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 7,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 561,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:10.695Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6W10sImJhZFJlc3BvbnNlcyI6W119"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 16,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 714,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:49:31.757Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6W10sImJhZFJlc3BvbnNlcyI6W119"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-fe018d000cb09f8ab7a7",
+          "file": "production.spec.ts",
+          "line": 204,
+          "column": 3
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-21T17:48:47.372Z",
+    "duration": 66818.981,
+    "expected": 30,
+    "skipped": 0,
+    "unexpected": 21,
+    "flaky": 0
+  }
+}
