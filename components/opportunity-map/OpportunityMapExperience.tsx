@@ -15,10 +15,15 @@ import {
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { SectionAtmosphere } from '@/components/landing/premium/section-atmosphere';
-import { sendForm } from '@/lib/forms/form-reply';
+import { PublicForm } from '@/components/forms/PublicForm';
+import { campaignTag } from '@/lib/forms/campaign-tag';
+import { isText, sendForm } from '@/lib/forms/form-reply';
 import { reveal } from '@/lib/forms/reveal';
 import type { OpportunityMap } from '@/lib/opportunity-map';
-import { opportunityMapToMarkdown } from '@/lib/opportunity-map';
+import {
+  opportunityMapSchema,
+  opportunityMapToMarkdown,
+} from '@/lib/opportunity-map';
 
 interface ScanResponse {
   scanId: string;
@@ -32,12 +37,10 @@ interface UtmAttribution {
 }
 
 function currentAttribution(): UtmAttribution {
-  if (typeof window === 'undefined') return {};
-  const params = new URLSearchParams(window.location.search);
   return {
-    source: params.get('utm_source') ?? undefined,
-    medium: params.get('utm_medium') ?? undefined,
-    campaign: params.get('utm_campaign') ?? undefined,
+    source: campaignTag('utm_source'),
+    medium: campaignTag('utm_medium'),
+    campaign: campaignTag('utm_campaign'),
   };
 }
 
@@ -89,12 +92,11 @@ function IntakePanel({
         }),
       {
         receipt: body =>
-          typeof body.scanId === 'string' &&
-          typeof body.map === 'object' &&
-          body.map !== null,
+          isText(body.scanId) &&
+          opportunityMapSchema.safeParse(body.map).success,
         refusals: {
-          400: 'Add your full public website link, for example https://example.com.au, and try again.',
-          502: 'We could not complete the map. Check that the website link opens, then try again.',
+          400: 'We could not use that website link. Add the full public address, for example https://example.com.au, and try again.',
+          502: 'We could not complete the map just now. If the website link opens for you, please try again in a few minutes.',
         },
       }
     );
@@ -104,7 +106,8 @@ function IntakePanel({
   }
 
   return (
-    <form
+    <PublicForm
+      busy={loading}
       id="build-map"
       onSubmit={submit}
       className="rounded-card border border-white/[0.09] bg-sx-bg-panel/95 p-5 shadow-2xl shadow-black/30 md:p-7"
@@ -196,7 +199,7 @@ function IntakePanel({
         The scan reads public pages. It does not connect accounts, publish
         content or spend money.
       </p>
-    </form>
+    </PublicForm>
   );
 }
 
@@ -508,8 +511,13 @@ function HandoffPanel({
       }
     );
     setSubmitting(false);
-    if (reply.received) setComplete(true);
-    else setError(reply.message);
+    if (!reply.received) setError(reply.message);
+    // One request per map: the route keeps the first and ignores any change.
+    else if (reply.body.alreadySubmitted === true) {
+      setError(
+        'We already have your first request for this map, and this one did not change it. If your details are different now, please email support@synthex.social.'
+      );
+    } else setComplete(true);
   }
 
   if (complete) {
@@ -567,7 +575,11 @@ function HandoffPanel({
         </p>
       </div>
 
-      <form onSubmit={submit} className="bg-sx-bg-panel p-6 md:p-8">
+      <PublicForm
+        busy={submitting}
+        onSubmit={submit}
+        className="bg-sx-bg-panel p-6 md:p-8"
+      >
         <h3 className="text-lg font-semibold text-white">
           Ask the Synthex strategy team to take it further
         </h3>
@@ -643,7 +655,7 @@ function HandoffPanel({
           )}
           {submitting ? 'Preserving the handoff…' : 'Continue with this map'}
         </button>
-      </form>
+      </PublicForm>
     </section>
   );
 }
@@ -667,7 +679,7 @@ function FeedbackPanel({ scanId }: { scanId: string }) {
           body: JSON.stringify({
             scanId,
             useful,
-            ...(missing.trim() ? { missing: missing.trim() } : {}),
+            ...(useful ? {} : { missing: missing.trim() }),
           }),
         }),
       {
@@ -686,7 +698,8 @@ function FeedbackPanel({ scanId }: { scanId: string }) {
   if (complete) {
     return (
       <section
-        aria-live="polite"
+        ref={reveal}
+        role="status"
         className="border border-white/[0.08] bg-sx-bg-panel px-5 py-4"
       >
         <p className="flex items-center gap-2 text-sm text-white/65">
@@ -737,7 +750,8 @@ function FeedbackPanel({ scanId }: { scanId: string }) {
       </div>
 
       {choice === false ? (
-        <form
+        <PublicForm
+          busy={submitting}
           className="mt-5 border-t border-white/[0.07] pt-5"
           onSubmit={event => {
             event.preventDefault();
@@ -774,7 +788,7 @@ function FeedbackPanel({ scanId }: { scanId: string }) {
             {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             {submitting ? 'Saving…' : 'Send feedback'}
           </button>
-        </form>
+        </PublicForm>
       ) : error ? (
         <p ref={reveal} role="alert" className="mt-3 text-sm text-orange-200">
           {error}

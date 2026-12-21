@@ -212,6 +212,22 @@ describe('Opportunity Map public routes', () => {
     expect(mockTransaction).not.toHaveBeenCalled();
   });
 
+  it('never stores a complaint beside a Yes', async () => {
+    mockUpdateScans.mockResolvedValue({ count: 1 });
+    const { POST } = await import('@/app/api/opportunity-map/feedback/route');
+    await POST(
+      request('/api/opportunity-map/feedback', {
+        scanId: 'scan_123456789',
+        useful: true,
+        missing: 'a draft I dropped',
+      }) as never
+    );
+    expect(mockUpdateScans.mock.lastCall![0].data).toMatchObject({
+      feedbackUseful: true,
+      feedbackMissing: null,
+    });
+  });
+
   it('stores explicit usefulness feedback without creating a Lead', async () => {
     const { POST } = await import('@/app/api/opportunity-map/feedback/route');
     const response = await POST(

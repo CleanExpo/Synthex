@@ -1,4 +1,4 @@
-import { TOO_MANY, UNCONFIRMED, sendForm } from '@/lib/forms/form-reply';
+import { UNCONFIRMED, sendForm } from '@/lib/forms/form-reply';
 
 const reply = (status: number, body: string) =>
   ({
@@ -28,10 +28,12 @@ describe('sendForm', () => {
     ['an empty object', 200, '{}'],
     ['null', 200, 'null'],
     ['a refusal sent with status 200', 200, '{"success":false}'],
+    ['a receipt beside an error', 200, '{"success":true,"error":"no"}'],
     ['a receipt sent with status 500', 500, '{"success":true}'],
   ])('does not accept %s', async (_name, status, body) => {
     expect(await send(status, body)).toEqual({
       received: false,
+      status,
       message: UNCONFIRMED,
     });
   });
@@ -39,16 +41,22 @@ describe('sendForm', () => {
   it('explains a listed refusal and never shows server text', async () => {
     expect(await send(400, '{"error":"ZodError at path"}')).toEqual({
       received: false,
+      status: 400,
       message: 'Please check your email.',
     });
     expect(await send(503, '{"error":"db.internal refused"}')).toEqual({
       received: false,
+      status: 503,
       message: UNCONFIRMED,
     });
   });
 
   it('tells the person to wait when there were too many requests', async () => {
-    expect(await send(429, '')).toEqual({ received: false, message: TOO_MANY });
+    expect(await send(429, '')).toEqual({
+      received: false,
+      status: 429,
+      message: 'Too many requests just now. Please wait a while and try again.',
+    });
   });
 
   it('turns a dropped connection into an answer', async () => {
@@ -57,6 +65,7 @@ describe('sendForm', () => {
     };
     expect(await sendForm(dropped, rules)).toEqual({
       received: false,
+      status: 0,
       message: UNCONFIRMED,
     });
   });

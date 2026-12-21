@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import {
   ArrowRight,
   BadgeCheck,
@@ -17,12 +17,14 @@ import {
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { SynthexLogo } from '@/components/landing/synthex-logo';
-import { sendForm } from '@/lib/forms/form-reply';
+import { PublicForm } from '@/components/forms/PublicForm';
+import { isText, sendForm } from '@/lib/forms/form-reply';
 import { reveal } from '@/lib/forms/reveal';
-import type {
-  GoalContract,
-  VisionMap,
-  WorkPacket,
+import {
+  VisionMapSchema,
+  type GoalContract,
+  type VisionMap,
+  type WorkPacket,
 } from '@/lib/intentscape/contracts';
 import { DecisionDock } from './DecisionDock';
 import { INTENTSCAPE_DEMO_MAP, INTENTSCAPE_DEMO_ORIGIN } from './demo-data';
@@ -56,15 +58,15 @@ export function IntentScapeProductTour() {
   >('demo-trust');
   const [goalContract, setGoalContract] = useState<GoalContract | null>(null);
   const [workPacket, setWorkPacket] = useState<WorkPacket | null>(null);
-  const selected = useMemo(
-    () =>
-      visionMap.hypotheses.find(
-        hypothesis => hypothesis.id === selectedHypothesisId
-      ) ?? null,
-    [selectedHypothesisId, visionMap]
-  );
 
-  async function expandIdea(event: FormEvent) {
+  /** An approval belongs to one direction, so choosing again withdraws it. */
+  function chooseDirection(id: string | null) {
+    setSelectedHypothesisId(id);
+    setGoalContract(null);
+    setWorkPacket(null);
+  }
+
+  async function expandIdea(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setExpansionError(null);
     setExpanding(true);
@@ -77,11 +79,10 @@ export function IntentScapeProductTour() {
         }),
       {
         receipt: body =>
-          typeof body.workspaceId === 'string' &&
-          Array.isArray(
+          isText(body.workspaceId) &&
+          VisionMapSchema.safeParse(
             (body as unknown as Partial<ExpandReply>).acceptedVision?.visionMap
-              ?.hypotheses
-          ),
+          ).success,
         refusals: {
           400: 'Please describe your idea in a sentence or two.',
           422: 'We could not find directions good enough to show you. Add more detail and try again.',
@@ -99,9 +100,7 @@ export function IntentScapeProductTour() {
     setActiveOriginSignal(originSignalInput.trim());
     setVisionMap(nextMap);
     setWorkspaceId(nextId);
-    setSelectedHypothesisId(nextMap.hypotheses[0]?.id ?? null);
-    setGoalContract(null);
-    setWorkPacket(null);
+    chooseDirection(nextMap.hypotheses[0]?.id ?? null);
   }
 
   return (
@@ -192,7 +191,8 @@ export function IntentScapeProductTour() {
         </section>
 
         <section className="mb-6 grid overflow-hidden rounded-card border border-sx-accent/20 bg-sx-bg-panel shadow-[var(--sx-shadow-elevated)] lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.72fr)]">
-          <form
+          <PublicForm
+            busy={expanding}
             id="explore-idea"
             onSubmit={expandIdea}
             className="border-b border-white/[0.08] p-5 lg:border-b-0 lg:border-r lg:p-7"
@@ -240,7 +240,7 @@ export function IntentScapeProductTour() {
                 ? 'Exploring different directions…'
                 : 'Find different directions'}
             </Button>
-          </form>
+          </PublicForm>
           <div className="p-5 lg:p-7">
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-sx-intelligence">
               What happens next
@@ -320,7 +320,7 @@ export function IntentScapeProductTour() {
             originSignal={activeOriginSignal}
             visionMap={visionMap}
             selectedHypothesisId={selectedHypothesisId}
-            onSelectHypothesis={setSelectedHypothesisId}
+            onSelectHypothesis={chooseDirection}
           />
         </div>
 
@@ -331,11 +331,7 @@ export function IntentScapeProductTour() {
             workPacket={workPacket}
             selectedHypothesisId={selectedHypothesisId}
             busy={false}
-            onSelectHypothesis={id => {
-              setSelectedHypothesisId(id);
-              setGoalContract(null);
-              setWorkPacket(null);
-            }}
+            onSelectHypothesis={chooseDirection}
             onApprove={async approval => {
               const hypothesis = visionMap.hypotheses.find(
                 item => item.id === approval.hypothesisId
@@ -355,12 +351,12 @@ export function IntentScapeProductTour() {
               });
             }}
             onBuildWorkPacket={async () => {
-              if (!goalContract || !selected) return;
+              if (!goalContract) return;
               setWorkPacket({
                 goalContractId: goalContract.id,
                 organizationId: goalContract.organizationId,
                 workspaceId: goalContract.workspaceId,
-                goal: selected.desiredChange,
+                goal: goalContract.desiredChange,
                 acceptanceCriteria: goalContract.acceptanceCriteria,
                 exclusions: goalContract.exclusions,
                 authorityBoundaries: goalContract.authorityBoundaries,

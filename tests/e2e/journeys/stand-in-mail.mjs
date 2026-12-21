@@ -4,6 +4,10 @@ import { createServer } from 'node:http';
 
 const sent = [];
 const failing = new Set();
+const text = value =>
+  Array.isArray(value)
+    ? value.length > 0 && value.every(text)
+    : typeof value === 'string' && value.trim() !== '';
 const json = (res, status, body) => {
   res.writeHead(status, { 'content-type': 'application/json' });
   res.end(JSON.stringify(body));
@@ -21,6 +25,9 @@ createServer((req, res) => {
     }
     if (req.url === '/__health') return json(res, 200, { ok: true });
     if (req.url === '/__sent') return json(res, 200, sent);
+    if (req.url === '/__fail' || req.url === '/__heal') {
+      if (!text(body?.marker)) return json(res, 400, { message: 'no marker' });
+    }
     if (req.url === '/__fail') {
       failing.add(body.marker);
       return json(res, 200, { ok: true });
@@ -36,6 +43,9 @@ createServer((req, res) => {
           name: 'internal_server_error',
           message: 'stand-in outage',
         });
+      }
+      if (![body?.from, body?.to, body?.subject, body?.html].every(text)) {
+        return json(res, 422, { message: 'not a message' });
       }
       sent.push(body);
       return json(res, 200, { id: `stand-in-${sent.length}` });

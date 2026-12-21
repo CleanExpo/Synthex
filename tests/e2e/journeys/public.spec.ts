@@ -87,8 +87,17 @@ for (const { id, path, name } of MESSAGE_PAGES) {
     await form(page).getByLabel('Name').fill('');
     await form(page).getByLabel('Name').pressSequentially('N'.repeat(105));
     expect((await form(page).getByLabel('Name').inputValue()).length).toBe(100);
-    await evidence(page, `${id}-visitor-${info.project.name}-invalid`);
     expect(posts()).toBe(0);
+    // Spaces are not a name and not a message (found by the second auditor, UNI-4203).
+    for (const box of ['Name', 'Message']) {
+      await fill(page, unique);
+      await form(page).getByLabel(box).fill('   ');
+      const refused = replyFrom(page, '/api/contact');
+      await send(page).click();
+      expect((await refused).status()).toBe(400);
+      await readable(form(page).getByRole('alert'));
+    }
+    await evidence(page, `${id}-visitor-${info.project.name}-invalid`);
     expect(await mail.containing(unique)).toHaveLength(0);
   });
 
@@ -285,6 +294,9 @@ test('J6 visitor invalid: the caption demo needs a name and limits its length', 
   expect(await isInvalid(box)).toBe(true);
   await box.pressSequentially('N'.repeat(85));
   expect((await box.inputValue()).length).toBe(80);
+  await box.fill('   ');
+  await page.getByRole('button', { name: 'Generate caption' }).click();
+  await readable(page.getByText('Please type your business name.'));
   await evidence(page, `J6-visitor-${info.project.name}-invalid`);
   expect(posts()).toBe(0);
 });

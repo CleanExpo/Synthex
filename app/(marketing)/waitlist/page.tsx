@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Loader2, CheckCircle, Mail } from '@/components/icons';
+import { PublicForm } from '@/components/forms/PublicForm';
 import { sendForm } from '@/lib/forms/form-reply';
 import { reveal } from '@/lib/forms/reveal';
 import { SynthexLogo } from '@/components/landing/synthex-logo';
@@ -98,7 +99,11 @@ export default function WaitlistPage() {
                 </p>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <PublicForm
+                busy={status === 'loading'}
+                fieldsClassName="min-w-0 space-y-4"
+                onSubmit={handleSubmit}
+              >
                 <div className="space-y-1.5">
                   <label
                     htmlFor="email"
@@ -141,7 +146,7 @@ export default function WaitlistPage() {
                     'Join the waitlist'
                   )}
                 </button>
-              </form>
+              </PublicForm>
 
               <p className="text-[10px] text-white/40 text-center mt-5">
                 Already have access?{' '}

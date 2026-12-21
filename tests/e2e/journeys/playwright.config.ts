@@ -9,8 +9,8 @@ import { isolatedEnv, refuseEnvFiles } from './isolated-env';
  *
  * No real database, email, AI provider or social account. Email goes to stand-in-mail.mjs. DATABASE_URL points at a
  * port nothing listens on, so a journey that needs the database is walked as an outage, never as a success.
- * It serves the production build. JOURNEYS_SKIP_BUILD=1 serves the existing one; JOURNEYS_REUSE=1 uses servers
- * already running from this config. AUDIT_EVIDENCE_DIR=<folder> also saves one screenshot per matrix cell.
+ * It serves the production build. JOURNEYS_SKIP_BUILD=1 serves the existing one. It always starts
+ * its own servers: one that is already running may be joined to real services. AUDIT_EVIDENCE_DIR=<folder> also saves one screenshot per matrix cell.
  */
 export const MAIL_PORT = 54497;
 export const WEB_PORT = 3027;
@@ -39,7 +39,6 @@ const JOURNEY_ENV = {
 };
 
 refuseEnvFiles(APP_DIR);
-const reuseExistingServer = process.env.JOURNEYS_REUSE === '1';
 const build =
   process.env.JOURNEYS_SKIP_BUILD === '1' ? '' : 'npm run build && ';
 const chrome = devices['Desktop Chrome'];
@@ -89,7 +88,7 @@ export default defineConfig({
       cwd: APP_DIR,
       url: `http://127.0.0.1:${MAIL_PORT}/__health`,
       env: isolatedEnv(process.env, { STAND_IN_PORT: String(MAIL_PORT) }),
-      reuseExistingServer,
+      reuseExistingServer: false,
       timeout: 15_000,
     },
     {
@@ -97,7 +96,7 @@ export default defineConfig({
       cwd: APP_DIR,
       url: `http://localhost:${WEB_PORT}/contact`,
       env: isolatedEnv(process.env, JOURNEY_ENV),
-      reuseExistingServer,
+      reuseExistingServer: false,
       timeout: 1_500_000,
     },
   ],

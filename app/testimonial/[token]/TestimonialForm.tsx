@@ -10,7 +10,8 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Star, Upload, Video, CheckCircle, AlertCircle, X } from 'lucide-react';
-import { sendForm } from '@/lib/forms/form-reply';
+import { PublicForm } from '@/components/forms/PublicForm';
+import { isText, sendForm } from '@/lib/forms/form-reply';
 import { reveal } from '@/lib/forms/reveal';
 
 interface FormConfig {
@@ -23,7 +24,7 @@ interface Props {
   paramsPromise: Promise<{ token: string }>;
 }
 
-/** 'expired' and 'closed': the link itself is finished. 'unavailable': we could not check it. */
+/** 'expired' and 'closed': the link itself is finished. 'busy' and 'unavailable': we could not check it. */
 const PROBLEMS = {
   expired: {
     title: 'This link has expired.',
@@ -33,10 +34,20 @@ const PROBLEMS = {
     title: 'This link is no longer active.',
     next: 'Please ask the business for a new link.',
   },
+  busy: {
+    title: 'This page is busy just now.',
+    next: 'Your link has not changed. Please wait a few minutes and try again.',
+  },
   unavailable: {
     title: 'We could not open this page just now.',
     next: 'The fault is on our side and your link has not changed.',
   },
+};
+
+const PROBLEM_BY_STATUS: Record<number, keyof typeof PROBLEMS | undefined> = {
+  404: 'closed',
+  410: 'expired',
+  429: 'busy',
 };
 
 export function TestimonialForm({ paramsPromise }: Props) {
@@ -66,24 +77,14 @@ export function TestimonialForm({ paramsPromise }: Props) {
     setProblem(null);
     const { token: t } = await paramsPromise;
     setToken(t);
-    let status = 0;
-    const reply = await sendForm(
-      async () => {
-        const res = await fetch(`/api/public/testimonials/${t}`);
-        status = res.status;
-        return res;
-      },
-      {
-        receipt: body =>
-          typeof body.title === 'string' &&
-          typeof body.businessName === 'string',
-      }
-    );
+    const reply = await sendForm(() => fetch(`/api/public/testimonials/${t}`), {
+      receipt: body =>
+        isText(body.title) &&
+        isText(body.businessName) &&
+        typeof body.subtitle === 'string',
+    });
     if (reply.received) setConfig(reply.body as unknown as FormConfig);
-    else
-      setProblem(
-        status === 410 ? 'expired' : status === 404 ? 'closed' : 'unavailable'
-      );
+    else setProblem(PROBLEM_BY_STATUS[reply.status] ?? 'unavailable');
   }, [paramsPromise]);
 
   useEffect(() => {
@@ -111,6 +112,10 @@ export function TestimonialForm({ paramsPromise }: Props) {
     if (rating === 0) errs.push('Please select a star rating.');
     if (text.trim().length < 10)
       errs.push('Please write at least 10 characters.');
+    for (const file of video ? [...photos, video] : photos) {
+      if (file.size === 0)
+        errs.push(`${file.name} is empty. Please choose the file again.`);
+    }
     if (errs.length > 0) {
       setValidationErrors(errs);
       return;
@@ -134,9 +139,9 @@ export function TestimonialForm({ paramsPromise }: Props) {
           body: fd,
         }),
       {
-        receipt: body => typeof body.id === 'string',
+        receipt: body => isText(body.id),
         refusals: {
-          400: 'Please check your email address and any files. Photos can be JPEG, PNG or WebP up to 10 MB each, and video can be MP4 up to 100 MB.',
+          400: 'Please check your name, rating, words, email address and any files. Photos can be JPEG, PNG or WebP up to 10 MB each, and video can be MP4 up to 100 MB.',
           404: 'This link is no longer active.',
           410: 'This link has expired.',
         },
@@ -166,7 +171,7 @@ export function TestimonialForm({ paramsPromise }: Props) {
             {PROBLEMS[problem].title}
           </h1>
           <p className="text-sm text-white/70">{PROBLEMS[problem].next}</p>
-          {problem === 'unavailable' && (
+          {(problem === 'unavailable' || problem === 'busy') && (
             <button
               type="button"
               onClick={() => void load()}
@@ -214,7 +219,11 @@ export function TestimonialForm({ paramsPromise }: Props) {
           <p className="text-sm text-white/50">{config!.subtitle}</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <PublicForm
+          busy={submitting}
+          fieldsClassName="min-w-0 space-y-5"
+          onSubmit={handleSubmit}
+        >
           {/* Validation errors */}
           {validationErrors.length > 0 && (
             <div
@@ -399,7 +408,7 @@ export function TestimonialForm({ paramsPromise }: Props) {
           >
             {submitting ? 'Submitting…' : 'Submit Testimonial'}
           </button>
-        </form>
+        </PublicForm>
 
         <p className="text-center text-[10px] text-white/25">
           Powered by Synthex

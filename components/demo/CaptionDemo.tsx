@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Loader2, Sparkles } from '@/components/icons';
-import { sendForm, TOO_MANY } from '@/lib/forms/form-reply';
+import { PublicForm } from '@/components/forms/PublicForm';
+import { isText, sendForm } from '@/lib/forms/form-reply';
 import { reveal } from '@/lib/forms/reveal';
 
 interface CaptionResult {
@@ -24,7 +25,11 @@ export function CaptionDemo() {
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const name = businessName.trim();
-    if (!name) return;
+    if (!name) {
+      setResult(null);
+      setProblem('Please type your business name.');
+      return;
+    }
 
     setLoading(true);
     setProblem('');
@@ -37,17 +42,17 @@ export function CaptionDemo() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ businessName: name }),
         }),
-      { receipt: body => typeof body.caption === 'string' }
+      { receipt: body => isText(body.caption) && isText(body.tier) }
     );
     if (reply.received) {
       setResult({
         caption: String(reply.body.caption),
-        tier: String(reply.body.tier ?? ''),
+        tier: String(reply.body.tier),
       });
     } else {
       // Nothing was handed over here, so "we cannot be sure we received this" would puzzle.
       setProblem(
-        reply.message === TOO_MANY
+        reply.status === 429
           ? 'You have generated a lot of captions in a short time. Please wait a minute and try again.'
           : 'We could not generate a caption just now. Please try again.'
       );
@@ -57,7 +62,8 @@ export function CaptionDemo() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <form
+      <PublicForm
+        busy={loading}
         onSubmit={handleSubmit}
         className="flex flex-col gap-3 rounded-2xl border border-orange-500/20 bg-surface-base/80 p-6 sm:flex-row"
       >
@@ -86,7 +92,7 @@ export function CaptionDemo() {
           )}
           Generate caption
         </button>
-      </form>
+      </PublicForm>
 
       <div aria-live="polite" className="mt-6">
         {problem && (

@@ -10,6 +10,8 @@ import {
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PublicForm } from '@/components/forms/PublicForm';
+import { campaignTag } from '@/lib/forms/campaign-tag';
 import { sendForm } from '@/lib/forms/form-reply';
 import { reveal } from '@/lib/forms/reveal';
 import type {
@@ -59,7 +61,7 @@ export function MarketingExtenderHandoff({
     URL.revokeObjectURL(url);
   }
 
-  async function submit(event: FormEvent) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     if (!consent) {
@@ -69,7 +71,6 @@ export function MarketingExtenderHandoff({
       return;
     }
     setBusy(true);
-    const params = new URLSearchParams(window.location.search);
     const reply = await sendForm(
       () =>
         fetch('/api/internal/sign-lead', {
@@ -77,9 +78,9 @@ export function MarketingExtenderHandoff({
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({
             contactMethod: 'form_submission',
-            source: params.get('utm_source') ?? 'intentscape',
-            medium: params.get('utm_medium') ?? 'free-tool',
-            campaign: params.get('utm_campaign') ?? 'marketing-extender',
+            source: campaignTag('utm_source') ?? 'intentscape',
+            medium: campaignTag('utm_medium') ?? 'free-tool',
+            campaign: campaignTag('utm_campaign') ?? 'marketing-extender',
             occurredAt: new Date().toISOString(),
             capturedFrom: 'intentscape-marketing-extender',
             rawPayload: {
@@ -138,7 +139,12 @@ export function MarketingExtenderHandoff({
           </Button>
         </div>
 
-        <form onSubmit={submit} className="space-y-4 p-5 lg:p-7">
+        <PublicForm
+          busy={busy}
+          fieldsClassName="min-w-0 space-y-4"
+          onSubmit={submit}
+          className="p-5 lg:p-7"
+        >
           <div className="flex items-center gap-2 text-sx-intelligence">
             <Shield className="h-4 w-4" />
             <p className="font-mono text-xs uppercase tracking-[0.2em]">
@@ -216,7 +222,7 @@ export function MarketingExtenderHandoff({
               </Button>
             </>
           )}
-        </form>
+        </PublicForm>
       </div>
     </section>
   );

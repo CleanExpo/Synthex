@@ -4,7 +4,7 @@ import SupportClient from './SupportClient';
 export const metadata = generateMetadata({
   title: 'Support',
   description:
-    'Get help with Synthex. Browse FAQs, contact support, or explore our documentation.',
+    'Get help with Synthex. Read the common questions or send our team a message.',
   path: '/support',
   keywords: ['Synthex support', 'help center', 'FAQ', 'customer support'],
 });

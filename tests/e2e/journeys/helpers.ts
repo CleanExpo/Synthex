@@ -13,7 +13,7 @@ const MAIL = `http://127.0.0.1:${MAIL_PORT}`;
 
 /** Words a person must never be shown: field names, codes, parser errors and log lines. */
 export const SERVER_WORDS =
-  /[a-z]_[a-z]|unexpected (token|end)|\bjson\b|internal server|undefined|\bnull\b|exception|prisma|\b[45]\d\d\b/i;
+  /[a-z]_[a-z]|unexpected (token|end)|\bjson\b|internal server|undefined|\bnull\b|exception|prisma|zod|refused|\.internal|\b[45]\d\d\b/i;
 
 type Mail = { subject: string; html: string; reply_to?: string | string[] };
 
@@ -70,6 +70,7 @@ export async function ready(field: Locator) {
       )
     )
     .toBe(true);
+  await expect(field).toBeEnabled();
 }
 
 /** The API reply to the next request. */

@@ -11,8 +11,21 @@
 export const UNCONFIRMED =
   'Something went wrong on our side, so we cannot be sure we received this. Please try again.';
 
-export const TOO_MANY =
-  'Too many requests from your connection. Please wait a few minutes and try again.';
+/** Says how long to wait when the server does. The limit may be ours, not the person's. */
+function tooMany(retryAfter: string | null | undefined): string {
+  const minutes = Math.ceil(Number(retryAfter) / 60);
+  const wait =
+    minutes > 1 && minutes <= 24 * 60
+      ? `about ${minutes} minutes`
+      : minutes === 1
+        ? 'a minute'
+        : 'a while';
+  return `Too many requests just now. Please wait ${wait} and try again.`;
+}
+
+/** Text a person can read, or an id: not empty and not only spaces. */
+export const isText = (value: unknown): value is string =>
+  typeof value === 'string' && value.trim() !== '';
 
 type Body = Record<string, unknown>;
 
@@ -25,7 +38,12 @@ export interface FormReplyRules {
 
 export type FormReply =
   | { received: true; body: Body }
-  | { received: false; message: string };
+  | {
+      received: false;
+      /** 0 when no answer came back at all. */
+      status: number;
+      message: string;
+    };
 
 /** Sends the request and reads the answer. A dropped connection is a refusal, not an exception. */
 export async function sendForm(
@@ -36,15 +54,31 @@ export async function sendForm(
   try {
     res = await send();
   } catch {
-    return { received: false, message: UNCONFIRMED };
+    return { received: false, status: 0, message: UNCONFIRMED };
   }
-  if (res.status === 429) return { received: false, message: TOO_MANY };
+  const { status } = res;
+  if (status === 429) {
+    return {
+      received: false,
+      status,
+      message: tooMany(res.headers?.get('Retry-After')),
+    };
+  }
   if (!res.ok) {
-    return { received: false, message: refusals[res.status] ?? UNCONFIRMED };
+    return {
+      received: false,
+      status,
+      message: refusals[status] ?? UNCONFIRMED,
+    };
   }
   const body: unknown = await res.json().catch(() => null);
-  if (body && typeof body === 'object' && receipt(body as Body)) {
+  if (
+    body &&
+    typeof body === 'object' &&
+    !(body as Body).error &&
+    receipt(body as Body)
+  ) {
     return { received: true, body: body as Body };
   }
-  return { received: false, message: UNCONFIRMED };
+  return { received: false, status, message: UNCONFIRMED };
 }

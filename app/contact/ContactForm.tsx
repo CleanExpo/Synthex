@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { CheckCircle2, Loader2, Send } from '@/components/icons';
 import { Button } from '@/components/ui/button';
+import { PublicForm } from '@/components/forms/PublicForm';
 import { sendForm } from '@/lib/forms/form-reply';
 import { reveal } from '@/lib/forms/reveal';
 import { cn } from '@/lib/utils';
@@ -59,6 +60,7 @@ export function ContactForm({
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
     >
   ) => {
+    setSent(false);
     setFormData(prev => ({
       ...prev,
       [e.target.name]: e.target.value,
@@ -66,7 +68,8 @@ export function ContactForm({
   };
 
   return (
-    <form
+    <PublicForm
+      busy={isSubmitting}
       onSubmit={handleSubmit}
       className="rounded-card border border-white/[0.1] bg-sx-bg-elevated p-6 shadow-[var(--sx-shadow-elevated)] md:p-8"
       // @ts-expect-error WebMCP attributes are W3C-draft and not yet in React's type defs
@@ -190,6 +193,6 @@ export function ContactForm({
           )}
         </Button>
       </div>
-    </form>
+    </PublicForm>
   );
 }
