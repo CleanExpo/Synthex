@@ -123,6 +123,16 @@
       "firstSeen": "base"
     },
     {
+      "text": "- Rate limits, `docs/api/rate-limits.md`: 40 limiters, their limits and windows, and the routes that use them.",
+      "file": "public/llms.txt",
+      "firstSeen": "c4468de4"
+    },
+    {
+      "text": "- Route-specific RateLimiter instances: 18; see docs/api/rate-limits.md",
+      "file": "public/llms.txt",
+      "firstSeen": "3fb450d8"
+    },
+    {
       "text": "- Routes that return 429 without a limiter this scan reads: 23; see docs/api/rate-limits.md",
       "file": "public/llms.txt",
       "firstSeen": "3fb450d8"
