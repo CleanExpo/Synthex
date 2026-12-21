@@ -39,6 +39,10 @@ const LOOP = [
   ['Prepare', 'Turn the approved direction into a bounded plan.', FileText],
 ] as const;
 
+/** The expand route counts characters without the spaces around them. */
+const SHORTEST_IDEA = 12;
+const DESCRIBE_IDEA = 'Please describe your idea in a sentence or two.';
+
 interface ExpandReply {
   workspaceId: string;
   acceptedVision: { visionMap: VisionMap };
@@ -69,13 +73,18 @@ export function IntentScapeProductTour() {
   async function expandIdea(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setExpansionError(null);
+    const idea = originSignalInput.trim();
+    if (idea.length < SHORTEST_IDEA) {
+      setExpansionError(DESCRIBE_IDEA);
+      return;
+    }
     setExpanding(true);
     const reply = await sendForm(
       () =>
         fetch('/api/intentscape/public/expand', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ originSignal: originSignalInput }),
+          body: JSON.stringify({ originSignal: idea }),
         }),
       {
         receipt: body =>
@@ -84,7 +93,7 @@ export function IntentScapeProductTour() {
             (body as unknown as Partial<ExpandReply>).acceptedVision?.visionMap
           ).success,
         refusals: {
-          400: 'Please describe your idea in a sentence or two.',
+          400: DESCRIBE_IDEA,
           422: 'We could not find directions good enough to show you. Add more detail and try again.',
         },
       }
@@ -97,7 +106,7 @@ export function IntentScapeProductTour() {
     const { workspaceId: nextId, acceptedVision } =
       reply.body as unknown as ExpandReply;
     const nextMap = acceptedVision.visionMap;
-    setActiveOriginSignal(originSignalInput.trim());
+    setActiveOriginSignal(idea);
     setVisionMap(nextMap);
     setWorkspaceId(nextId);
     chooseDirection(nextMap.hypotheses[0]?.id ?? null);
@@ -208,7 +217,7 @@ export function IntentScapeProductTour() {
             </h2>
             <Textarea
               required
-              minLength={12}
+              minLength={SHORTEST_IDEA}
               maxLength={5000}
               value={originSignalInput}
               onChange={event => setOriginSignalInput(event.target.value)}

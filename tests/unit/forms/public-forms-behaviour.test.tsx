@@ -373,6 +373,14 @@ describe('waiting and refusals', () => {
   });
 });
 
+it('the idea explorer refuses twelve spaces before anything is sent', async () => {
+  render(<IntentScapeProductTour />);
+  type(screen.getByPlaceholderText(/better product images/), ' '.repeat(12));
+  await press(/find different directions/i);
+  expect(fetchMock).not.toHaveBeenCalled();
+  expect(screen.getByRole('alert')).toHaveTextContent(/describe your idea/i);
+});
+
 it('an old confirmation goes away when a new message is started', async () => {
   render(<ContactForm />);
   fillContact();

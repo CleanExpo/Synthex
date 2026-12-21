@@ -241,10 +241,17 @@ test('J5 visitor invalid: the idea explorer refuses a fragment in plain words', 
     .click();
   // The browser itself refuses it and says how many characters are needed.
   expect(await isInvalid(box)).toBe(true);
+  await expect(box).toHaveValue('too short');
+  // Twelve spaces satisfy the browser's length check, but they are not an idea (UNI-4203).
+  await box.fill(' '.repeat(12));
+  await page
+    .locator('form', { has: box })
+    .locator('button[type=submit]')
+    .click();
+  await readable(page.locator('form', { has: box }).getByRole('alert'));
   await noSidewaysScroll(page);
   await evidence(page, `J5-visitor-${info.project.name}-invalid`);
   expect(posts()).toBe(0);
-  await expect(box).toHaveValue('too short');
 });
 
 test('J5 visitor unexpected: in an outage the idea explorer says so and keeps the idea', async ({
