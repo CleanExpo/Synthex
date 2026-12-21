@@ -130,6 +130,28 @@ for (const { id, path, name } of MESSAGE_PAGES) {
   });
 }
 
+test('J2 visitor: every help card on the support page leads somewhere', async ({
+  page,
+}) => {
+  await page.goto('/support');
+  const cards = page.getByRole('navigation', { name: 'Ways to get help' });
+  const links = cards.getByRole('link');
+  await expect(links).toHaveCount(3);
+  for (const link of await links.all()) {
+    const to = (await link.getAttribute('href')) ?? '';
+    if (to.startsWith('#')) await expect(page.locator(to)).toHaveCount(1);
+    else expect(to).toBe('mailto:support@synthex.social');
+  }
+  // Nothing else on the page may look like a button and do nothing.
+  const dead = await page
+    .locator('main .cursor-pointer, .cursor-pointer')
+    .evaluateAll(
+      all =>
+        all.filter(e => !e.closest('a, button, label, summary, select')).length
+    );
+  expect(dead).toBe(0);
+});
+
 test('J3 visitor invalid: the waitlist refuses a wrong address and sends nothing', async ({
   page,
   unique,
@@ -243,10 +265,12 @@ test('J6 visitor happy: the caption demo labels a sample as a sample', async ({
   await box.fill("O'Brien & Sons Café");
   await page.getByRole('button', { name: 'Generate caption' }).click();
   // No AI key is present here, so the only honest answer is the labelled sample.
-  const label = page.getByText(/Sample caption/);
-  await expect(label).toBeInViewport({ ratio: 1 });
+  // The page itself must bring the label and the whole caption on screen: the test never scrolls.
+  await expect(page.getByText(/Sample caption/)).toBeInViewport({ ratio: 1 });
+  await expect(page.getByText(/^O'Brien & Sons Café/)).toBeInViewport({
+    ratio: 1,
+  });
   await noSidewaysScroll(page);
-  await label.evaluate(e => e.scrollIntoView({ block: 'center' }));
   await evidence(page, `J6-visitor-${info.project.name}-happy`);
 });
 

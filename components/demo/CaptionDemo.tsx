@@ -3,13 +3,13 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Loader2, Sparkles } from '@/components/icons';
+import { sendForm, TOO_MANY } from '@/lib/forms/form-reply';
+import { reveal } from '@/lib/forms/reveal';
 
 interface CaptionResult {
   caption: string;
   tier: string;
 }
-
-type Status = 'idle' | 'loading' | 'done' | 'rate-limited' | 'error';
 
 /**
  * No-signup caption generator on the public, rate-limited
@@ -17,7 +17,8 @@ type Status = 'idle' | 'loading' | 'done' | 'rate-limited' | 'error';
  */
 export function CaptionDemo() {
   const [businessName, setBusinessName] = useState('');
-  const [status, setStatus] = useState<Status>('idle');
+  const [loading, setLoading] = useState(false);
+  const [problem, setProblem] = useState('');
   const [result, setResult] = useState<CaptionResult | null>(null);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -25,32 +26,33 @@ export function CaptionDemo() {
     const name = businessName.trim();
     if (!name) return;
 
-    setStatus('loading');
+    setLoading(true);
+    setProblem('');
     setResult(null);
 
-    try {
-      const res = await fetch('/api/demo/caption', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ businessName: name }),
+    const reply = await sendForm(
+      () =>
+        fetch('/api/demo/caption', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ businessName: name }),
+        }),
+      { receipt: body => typeof body.caption === 'string' }
+    );
+    if (reply.received) {
+      setResult({
+        caption: String(reply.body.caption),
+        tier: String(reply.body.tier ?? ''),
       });
-
-      if (res.status === 429) {
-        setStatus('rate-limited');
-        return;
-      }
-
-      const data: Partial<CaptionResult> = await res.json();
-      if (!res.ok || typeof data.caption !== 'string') {
-        setStatus('error');
-        return;
-      }
-
-      setResult({ caption: data.caption, tier: data.tier ?? '' });
-      setStatus('done');
-    } catch {
-      setStatus('error');
+    } else {
+      // Nothing was handed over here, so "we cannot be sure we received this" would puzzle.
+      setProblem(
+        reply.message === TOO_MANY
+          ? 'You have generated a lot of captions in a short time. Please wait a minute and try again.'
+          : 'We could not generate a caption just now. Please try again.'
+      );
     }
+    setLoading(false);
   }
 
   return (
@@ -74,10 +76,10 @@ export function CaptionDemo() {
         />
         <button
           type="submit"
-          disabled={status === 'loading'}
+          disabled={loading}
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange-500 px-6 py-3 font-semibold text-charcoal-900 transition-colors hover:bg-orange-400 disabled:opacity-60"
         >
-          {status === 'loading' ? (
+          {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
             <Sparkles className="h-4 w-4" />
@@ -87,21 +89,21 @@ export function CaptionDemo() {
       </form>
 
       <div aria-live="polite" className="mt-6">
-        {status === 'rate-limited' && (
-          <p className="text-center text-sm text-orange-300">
-            You have generated a lot of captions in a short time. Please wait a
-            minute and try again.
+        {problem && (
+          <p
+            ref={reveal}
+            role="alert"
+            className="text-center text-sm text-red-400"
+          >
+            {problem}
           </p>
         )}
 
-        {status === 'error' && (
-          <p className="text-center text-sm text-red-400">
-            We could not generate a caption just now. Please try again.
-          </p>
-        )}
-
-        {status === 'done' && result && (
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+        {result && (
+          <div
+            ref={reveal}
+            className="rounded-2xl border border-white/10 bg-white/[0.03] p-6"
+          >
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-orange-400">
               {result.tier === 'sample'
                 ? 'Sample caption — live AI generation is unavailable right now'

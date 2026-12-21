@@ -5,7 +5,6 @@ import { Card } from '@/components/ui/card';
 import {
   MessageCircle,
   Book,
-  Video,
   Mail,
   Search,
   ChevronRight,
@@ -74,6 +73,28 @@ const faqs: FAQItem[] = [
   },
 ];
 
+/** Only help that exists: there is no documentation site, video library or live chat. */
+const helpLinks = [
+  {
+    href: '#common-questions',
+    title: 'Common questions',
+    text: 'Short answers to what people ask most',
+    Icon: Book,
+  },
+  {
+    href: '#send-a-message',
+    title: 'Send a message',
+    text: 'Tell our support team what you need',
+    Icon: MessageCircle,
+  },
+  {
+    href: 'mailto:support@synthex.social',
+    title: 'Email support',
+    text: 'support@synthex.social',
+    Icon: Mail,
+  },
+];
+
 const categories = [
   'All',
   'AI & Features',
@@ -112,8 +133,7 @@ export default function SupportPage() {
             </span>
           </h1>
           <p className="text-xl text-gray-300 max-w-3xl mx-auto mb-8">
-            Get instant answers, explore our documentation, or reach out to our
-            support team
+            Find an answer below, or send our support team a message
           </p>
 
           {/* Search Bar */}
@@ -135,39 +155,27 @@ export default function SupportPage() {
       {/* Quick Actions */}
       <section className="px-6 pb-12">
         <div className="container mx-auto">
-          <div className="grid md:grid-cols-4 gap-4">
-            <Card className="bg-surface-base/80 border-orange-500/10 p-6 hover:scale-105 transition-transform cursor-pointer">
-              <Book className="w-8 h-8 text-orange-400 mb-3" />
-              <h3 className="text-white font-semibold mb-1">Documentation</h3>
-              <p className="text-gray-400 text-sm">
-                Comprehensive guides and tutorials
-              </p>
-            </Card>
-            <Card className="bg-surface-base/80 border-orange-500/10 p-6 hover:scale-105 transition-transform cursor-pointer">
-              <Video className="w-8 h-8 text-orange-400 mb-3" />
-              <h3 className="text-white font-semibold mb-1">Video Tutorials</h3>
-              <p className="text-gray-400 text-sm">
-                Step-by-step video walkthroughs
-              </p>
-            </Card>
-            <Card className="bg-surface-base/80 border-orange-500/10 p-6 hover:scale-105 transition-transform cursor-pointer">
-              <MessageCircle className="w-8 h-8 text-orange-400 mb-3" />
-              <h3 className="text-white font-semibold mb-1">Live Chat</h3>
-              <p className="text-gray-400 text-sm">
-                Chat with our support team
-              </p>
-            </Card>
-            <Card className="bg-surface-base/80 border-orange-500/10 p-6 hover:scale-105 transition-transform cursor-pointer">
-              <Mail className="w-8 h-8 text-orange-400 mb-3" />
-              <h3 className="text-white font-semibold mb-1">Email Support</h3>
-              <p className="text-gray-400 text-sm">support@synthex.social</p>
-            </Card>
-          </div>
+          <nav
+            aria-label="Ways to get help"
+            className="grid md:grid-cols-3 gap-4"
+          >
+            {helpLinks.map(({ href, title, text, Icon }) => (
+              <a
+                key={href}
+                href={href}
+                className="rounded-xl border border-orange-500/10 bg-surface-base/80 p-6 transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+              >
+                <Icon className="w-8 h-8 text-orange-400 mb-3" />
+                <h2 className="text-white font-semibold mb-1">{title}</h2>
+                <p className="text-gray-400 text-sm">{text}</p>
+              </a>
+            ))}
+          </nav>
         </div>
       </section>
 
       {/* FAQ Section */}
-      <section className="px-6 pb-12">
+      <section id="common-questions" className="scroll-mt-24 px-6 pb-12">
         <div className="container mx-auto">
           <h2 className="text-3xl font-bold text-white mb-8 text-center">
             Frequently Asked Questions
@@ -352,7 +360,7 @@ export default function SupportPage() {
                   </div>
                 </div>
               </div>
-              <div className="min-w-0">
+              <div id="send-a-message" className="min-w-0 scroll-mt-24">
                 <ContactForm initialSubject="support" />
               </div>
             </div>

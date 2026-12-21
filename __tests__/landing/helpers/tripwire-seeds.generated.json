@@ -2323,6 +2323,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "Chat with our support team",
+      "file": "app/support/SupportClient.tsx",
+      "firstSeen": "base"
+    },
+    {
       "text": "Check out our <a href=\"",
       "file": "lib/email/email-service.ts",
       "firstSeen": "base"
@@ -2330,6 +2335,11 @@
     {
       "text": "Check out our latest insights...",
       "file": "app/analytics/AnalyticsClient.tsx",
+      "firstSeen": "base"
+    },
+    {
+      "text": "Check the website and try again.",
+      "file": "components/opportunity-map/OpportunityMapExperience.tsx",
       "firstSeen": "base"
     },
     {
@@ -2440,6 +2450,11 @@
     {
       "text": "Comprehensive collection of reusable animation components",
       "file": "app/demo/DemoClient.tsx",
+      "firstSeen": "base"
+    },
+    {
+      "text": "Comprehensive guides and tutorials",
+      "file": "app/support/SupportClient.tsx",
       "firstSeen": "base"
     },
     {
@@ -2780,6 +2795,11 @@
     {
       "text": "Email sequence · SYN-919 5 touches: D0 welcome → D2 quick-start → D5 NIR demo → D10 case study → D20 referral ask.",
       "file": "app/dashboard/admin/vision-board/ra-launch-2026-05/panels/CopyPanel.tsx",
+      "firstSeen": "base"
+    },
+    {
+      "text": "Email support@synthex.social directly.",
+      "file": "app/contact/ContactForm.tsx",
       "firstSeen": "base"
     },
     {
@@ -3263,6 +3283,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "Get instant answers, explore our documentation, or reach out to our support team",
+      "file": "app/support/SupportClient.tsx",
+      "firstSeen": "base"
+    },
+    {
       "text": "Get Started Free",
       "file": "app/integrations/page.tsx",
       "firstSeen": "base"
@@ -3350,6 +3375,11 @@
     {
       "text": "gym",
       "file": "lib/remotion/educational-content.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "Handoff failed.",
+      "file": "components/intentscape/MarketingExtenderHandoff.tsx",
       "firstSeen": "base"
     },
     {
@@ -3833,6 +3863,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "Live Chat",
+      "file": "app/support/SupportClient.tsx",
+      "firstSeen": "base"
+    },
+    {
       "text": "Live chat available 24/7",
       "file": "app/support/SupportClient.tsx",
       "firstSeen": "base"
@@ -3890,6 +3925,11 @@
     {
       "text": "Manual social media posting: three to five hours per week writing posts, choosing images,",
       "file": "lib/remotion/educational-content.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "marketing-extender-v1 Handoff failed.",
+      "file": "components/intentscape/MarketingExtenderHandoff.tsx",
       "firstSeen": "base"
     },
     {
@@ -4538,6 +4578,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "POST This link may have expired or been removed.",
+      "file": "app/testimonial/[token]/TestimonialForm.tsx",
+      "firstSeen": "base"
+    },
+    {
       "text": "pre-launch",
       "file": "lib/remotion/educational-content.ts",
       "firstSeen": "base"
@@ -4681,6 +4726,11 @@
       "text": "ra T+1 → T+30",
       "file": "lib/quick-access/items.ts",
       "firstSeen": "base"
+    },
+    {
+      "text": "rate-limited",
+      "file": "components/demo/CaptionDemo.tsx",
+      "firstSeen": "9d979490"
     },
     {
       "text": "Rate limiting and brute-force protection GDPR",
@@ -4911,6 +4961,11 @@
       "text": "See what Synthex drafts for you",
       "file": "app/compare/hootsuite/page.tsx",
       "firstSeen": "9d979490"
+    },
+    {
+      "text": "Send Message",
+      "file": "app/support/SupportClient.tsx",
+      "firstSeen": "base"
     },
     {
       "text": "Service Organization Control",
@@ -5245,6 +5300,11 @@
     {
       "text": "StatReveal",
       "file": "lib/remotion/educational-content.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "Step-by-step video walkthroughs",
+      "file": "app/support/SupportClient.tsx",
       "firstSeen": "base"
     },
     {
@@ -5708,6 +5768,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "The feedback service could not be reached.",
+      "file": "components/opportunity-map/OpportunityMapExperience.tsx",
+      "firstSeen": "base"
+    },
+    {
       "text": "The founder posted five times per week — industry insights, process breakdowns,",
       "file": "lib/remotion/educational-content.ts",
       "firstSeen": "base"
@@ -5720,6 +5785,11 @@
     {
       "text": "The gap between AI-adopters and laggards is widening rapidly.",
       "file": "lib/remotion/educational-content.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "The handoff service could not be reached.",
+      "file": "components/opportunity-map/OpportunityMapExperience.tsx",
       "firstSeen": "base"
     },
     {
@@ -5740,6 +5810,11 @@
     {
       "text": "Their target buyers — operations directors at mid-sized companies — were active on LinkedIn,",
       "file": "lib/remotion/educational-content.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "The map service could not be reached.",
+      "file": "components/opportunity-map/OpportunityMapExperience.tsx",
       "firstSeen": "base"
     },
     {
@@ -5898,6 +5973,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "The vision could not be expanded.",
+      "file": "components/intentscape/IntentScapeProductTour.tsx",
+      "firstSeen": "base"
+    },
+    {
       "text": "The world's first fully autonomous AI marketing agency.",
       "file": "components/marketing/MarketingLayout.tsx",
       "firstSeen": "base"
@@ -5920,6 +6000,11 @@
     {
       "text": "thinking gemma4:e4b",
       "file": "lib/ai/model-registry.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "This link may have expired or been removed.",
+      "file": "app/testimonial/[token]/TestimonialForm.tsx",
       "firstSeen": "base"
     },
     {
@@ -6040,6 +6125,11 @@
     {
       "text": "Ultra Modern Animations",
       "file": "app/demo/DemoClient.tsx",
+      "firstSeen": "base"
+    },
+    {
+      "text": "Unable to connect.",
+      "file": "app/(marketing)/waitlist/page.tsx",
       "firstSeen": "base"
     },
     {
@@ -6190,6 +6280,11 @@
     {
       "text": "Video posts: take longer to produce, but generate forty-nine percent more engagement on average.",
       "file": "lib/remotion/educational-content.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "Video Tutorials",
+      "file": "app/support/SupportClient.tsx",
       "firstSeen": "base"
     },
     {
@@ -6370,6 +6465,11 @@
     {
       "text": "Your data, your rights.",
       "file": "app/security/page.tsx",
+      "firstSeen": "base"
+    },
+    {
+      "text": "Your email",
+      "file": "app/support/SupportClient.tsx",
       "firstSeen": "base"
     },
     {

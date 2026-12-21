@@ -17,6 +17,7 @@ const PUBLIC_FORMS = [
   'components/opportunity-map/OpportunityMapExperience.tsx',
   'components/intentscape/IntentScapeProductTour.tsx',
   'components/intentscape/MarketingExtenderHandoff.tsx',
+  'components/demo/CaptionDemo.tsx',
 ];
 
 describe.each(PUBLIC_FORMS)('%s', file => {

@@ -23,11 +23,26 @@ interface Props {
   paramsPromise: Promise<{ token: string }>;
 }
 
+/** 'expired' and 'closed': the link itself is finished. 'unavailable': we could not check it. */
+const PROBLEMS = {
+  expired: {
+    title: 'This link has expired.',
+    next: 'Please ask the business for a new link.',
+  },
+  closed: {
+    title: 'This link is no longer active.',
+    next: 'Please ask the business for a new link.',
+  },
+  unavailable: {
+    title: 'We could not open this page just now.',
+    next: 'The fault is on our side and your link has not changed.',
+  },
+};
+
 export function TestimonialForm({ paramsPromise }: Props) {
   const [token, setToken] = useState<string | null>(null);
   const [config, setConfig] = useState<FormConfig | null>(null);
-  // 'closed': the link itself is finished. 'unavailable': we could not check it.
-  const [problem, setProblem] = useState<'closed' | 'unavailable' | null>(null);
+  const [problem, setProblem] = useState<keyof typeof PROBLEMS | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -66,7 +81,9 @@ export function TestimonialForm({ paramsPromise }: Props) {
     );
     if (reply.received) setConfig(reply.body as unknown as FormConfig);
     else
-      setProblem(status === 404 || status === 410 ? 'closed' : 'unavailable');
+      setProblem(
+        status === 410 ? 'expired' : status === 404 ? 'closed' : 'unavailable'
+      );
   }, [paramsPromise]);
 
   useEffect(() => {
@@ -146,15 +163,9 @@ export function TestimonialForm({ paramsPromise }: Props) {
         <div className="max-w-md w-full text-center space-y-4">
           <AlertCircle className="h-12 w-12 text-red-400 mx-auto" />
           <h1 className="text-xl font-light text-white">
-            {problem === 'closed'
-              ? 'This link is no longer active.'
-              : 'We could not open this page just now.'}
+            {PROBLEMS[problem].title}
           </h1>
-          <p className="text-sm text-white/70">
-            {problem === 'closed'
-              ? 'Please ask the business for a new link.'
-              : 'The fault is on our side and your link has not changed.'}
-          </p>
+          <p className="text-sm text-white/70">{PROBLEMS[problem].next}</p>
           {problem === 'unavailable' && (
             <button
               type="button"
