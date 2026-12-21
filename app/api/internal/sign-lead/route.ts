@@ -27,6 +27,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { isText } from '@/lib/forms/form-reply';
 import { logger } from '@/lib/logger';
 import { checkRateLimit, extractClientIp } from '@/lib/auth/rate-limit';
 import { signLeadPayload } from '@/lib/auth/sign-lead-payload';
@@ -183,8 +184,15 @@ export async function POST(request: NextRequest) {
 
     // Mirror downstream status. Strip the body of any internal detail —
     // the public form only needs a pass/fail flag.
+    // A status of 200 alone is not proof: `/api/leads` returns the lead it stored.
     if (downstream.ok) {
-      return NextResponse.json({ ok: true }, { status: 200 });
+      const receipt = (await downstream.json().catch(() => null)) as {
+        ok?: unknown;
+        lead?: { id?: unknown };
+      } | null;
+      if (receipt?.ok === true && isText(receipt.lead?.id)) {
+        return NextResponse.json({ ok: true }, { status: 200 });
+      }
     }
 
     // Map known downstream failure codes; everything else surfaces as 502.

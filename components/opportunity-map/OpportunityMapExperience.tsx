@@ -15,8 +15,15 @@ import {
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { SectionAtmosphere } from '@/components/landing/premium/section-atmosphere';
+import { PublicForm } from '@/components/forms/PublicForm';
+import { campaignTag } from '@/lib/forms/campaign-tag';
+import { isText, sendForm } from '@/lib/forms/form-reply';
+import { reveal } from '@/lib/forms/reveal';
 import type { OpportunityMap } from '@/lib/opportunity-map';
-import { opportunityMapToMarkdown } from '@/lib/opportunity-map';
+import {
+  opportunityMapSchema,
+  opportunityMapToMarkdown,
+} from '@/lib/opportunity-map';
 
 interface ScanResponse {
   scanId: string;
@@ -30,12 +37,10 @@ interface UtmAttribution {
 }
 
 function currentAttribution(): UtmAttribution {
-  if (typeof window === 'undefined') return {};
-  const params = new URLSearchParams(window.location.search);
   return {
-    source: params.get('utm_source') ?? undefined,
-    medium: params.get('utm_medium') ?? undefined,
-    campaign: params.get('utm_campaign') ?? undefined,
+    source: campaignTag('utm_source'),
+    medium: campaignTag('utm_medium'),
+    campaign: campaignTag('utm_campaign'),
   };
 }
 
@@ -71,38 +76,38 @@ function IntakePanel({
     }
 
     setLoading(true);
-    try {
-      const attribution = currentAttribution();
-      const response = await fetch('/api/opportunity-map', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({
-          ...(businessName.trim() ? { businessName: businessName.trim() } : {}),
-          context: context.trim(),
-          ...attribution,
+    const reply = await sendForm(
+      () =>
+        fetch('/api/opportunity-map', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            ...(businessName.trim()
+              ? { businessName: businessName.trim() }
+              : {}),
+            context: context.trim(),
+            ...currentAttribution(),
+          }),
         }),
-      });
-      const body = (await response.json()) as ScanResponse | { error?: string };
-      if (!response.ok || !('map' in body)) {
-        setError(
-          ('error' in body ? body.error : undefined) ??
-            'The map could not be completed. Check the website and try again.'
-        );
-        return;
+      {
+        receipt: body =>
+          isText(body.scanId) &&
+          opportunityMapSchema.safeParse(body.map).success,
+        refusals: {
+          400: 'We could not use that website link. Add the full public address, for example https://example.com.au, and try again.',
+          502: 'We could not complete the map just now. If the website link opens for you, please try again in a few minutes.',
+        },
       }
-      onComplete(body);
-    } catch {
-      setError(
-        'The map service could not be reached. Check your connection and try again.'
-      );
-    } finally {
-      setLoading(false);
-    }
+    );
+    setLoading(false);
+    if (reply.received) onComplete(reply.body as unknown as ScanResponse);
+    else setError(reply.message);
   }
 
   return (
-    <form
+    <PublicForm
+      busy={loading}
       id="build-map"
       onSubmit={submit}
       className="rounded-card border border-white/[0.09] bg-sx-bg-panel/95 p-5 shadow-2xl shadow-black/30 md:p-7"
@@ -162,6 +167,7 @@ function IntakePanel({
 
       {error ? (
         <p
+          ref={reveal}
           id="map-intake-error"
           role="alert"
           className="mt-5 border-l-2 border-orange-400 pl-3 text-sm text-orange-200"
@@ -193,7 +199,7 @@ function IntakePanel({
         The scan reads public pages. It does not connect accounts, publish
         content or spend money.
       </p>
-    </form>
+    </PublicForm>
   );
 }
 
@@ -482,37 +488,45 @@ function HandoffPanel({
     event.preventDefault();
     setError(null);
     setSubmitting(true);
-    try {
-      const response = await fetch('/api/opportunity-map/handoff', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({
-          scanId,
-          name,
-          email,
-          ...(phone ? { phone } : {}),
-          consent,
+    const reply = await sendForm(
+      () =>
+        fetch('/api/opportunity-map/handoff', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            scanId,
+            name,
+            email,
+            ...(phone ? { phone } : {}),
+            consent,
+          }),
         }),
-      });
-      const body = (await response.json()) as { error?: string };
-      if (!response.ok) {
-        setError(body.error ?? 'The handoff could not be recorded. Try again.');
-        return;
+      {
+        receipt: body => body.ok === true,
+        refusals: {
+          400: 'Please check your contact details and confirm that we may contact you.',
+          404: 'This map is no longer available. Please build a new one.',
+        },
       }
-      setComplete(true);
-    } catch {
+    );
+    setSubmitting(false);
+    if (!reply.received) setError(reply.message);
+    // One request per map: the route keeps the first and ignores any change.
+    else if (reply.body.alreadySubmitted === true) {
       setError(
-        'The handoff service could not be reached. Check your connection and try again.'
+        'We already have your first request for this map, and this one did not change it. If your details are different now, please email support@synthex.social.'
       );
-    } finally {
-      setSubmitting(false);
-    }
+    } else setComplete(true);
   }
 
   if (complete) {
     return (
-      <section className="border border-[color:var(--sx-evidence)] bg-[var(--sx-evidence-surface)] p-6 md:p-8">
+      <section
+        ref={reveal}
+        role="status"
+        className="border border-[color:var(--sx-evidence)] bg-[var(--sx-evidence-surface)] p-6 md:p-8"
+      >
         <CheckCircle2 className="h-8 w-8 text-[var(--sx-evidence-bright)]" />
         <h2 className="mt-4 text-2xl font-semibold text-white">
           Your context is preserved.
@@ -561,7 +575,11 @@ function HandoffPanel({
         </p>
       </div>
 
-      <form onSubmit={submit} className="bg-sx-bg-panel p-6 md:p-8">
+      <PublicForm
+        busy={submitting}
+        onSubmit={submit}
+        className="bg-sx-bg-panel p-6 md:p-8"
+      >
         <h3 className="text-lg font-semibold text-white">
           Ask the Synthex strategy team to take it further
         </h3>
@@ -621,7 +639,7 @@ function HandoffPanel({
           </span>
         </label>
         {error ? (
-          <p role="alert" className="mt-4 text-sm text-orange-200">
+          <p ref={reveal} role="alert" className="mt-4 text-sm text-orange-200">
             {error}
           </p>
         ) : null}
@@ -637,7 +655,7 @@ function HandoffPanel({
           )}
           {submitting ? 'Preserving the handoff…' : 'Continue with this map'}
         </button>
-      </form>
+      </PublicForm>
     </section>
   );
 }
@@ -652,34 +670,36 @@ function FeedbackPanel({ scanId }: { scanId: string }) {
   async function submit(useful: boolean) {
     setError(null);
     setSubmitting(true);
-    try {
-      const response = await fetch('/api/opportunity-map/feedback', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({
-          scanId,
-          useful,
-          ...(missing.trim() ? { missing: missing.trim() } : {}),
+    const reply = await sendForm(
+      () =>
+        fetch('/api/opportunity-map/feedback', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            scanId,
+            useful,
+            ...(useful ? {} : { missing: missing.trim() }),
+          }),
         }),
-      });
-      const body = (await response.json()) as { error?: string };
-      if (!response.ok) {
-        setError(body.error ?? 'The feedback could not be saved. Try again.');
-        return;
+      {
+        receipt: body => body.ok === true,
+        refusals: {
+          400: 'Please choose an answer and say what was missing.',
+          404: 'This map is no longer available, so your answer was not saved.',
+        },
       }
-      setComplete(true);
-    } catch {
-      setError('The feedback service could not be reached. Try again.');
-    } finally {
-      setSubmitting(false);
-    }
+    );
+    setSubmitting(false);
+    if (reply.received) setComplete(true);
+    else setError(reply.message);
   }
 
   if (complete) {
     return (
       <section
-        aria-live="polite"
+        ref={reveal}
+        role="status"
         className="border border-white/[0.08] bg-sx-bg-panel px-5 py-4"
       >
         <p className="flex items-center gap-2 text-sm text-white/65">
@@ -730,7 +750,8 @@ function FeedbackPanel({ scanId }: { scanId: string }) {
       </div>
 
       {choice === false ? (
-        <form
+        <PublicForm
+          busy={submitting}
           className="mt-5 border-t border-white/[0.07] pt-5"
           onSubmit={event => {
             event.preventDefault();
@@ -751,7 +772,11 @@ function FeedbackPanel({ scanId }: { scanId: string }) {
             />
           </label>
           {error ? (
-            <p role="alert" className="mt-3 text-sm text-orange-200">
+            <p
+              ref={reveal}
+              role="alert"
+              className="mt-3 text-sm text-orange-200"
+            >
               {error}
             </p>
           ) : null}
@@ -763,9 +788,9 @@ function FeedbackPanel({ scanId }: { scanId: string }) {
             {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             {submitting ? 'Saving…' : 'Send feedback'}
           </button>
-        </form>
+        </PublicForm>
       ) : error ? (
-        <p role="alert" className="mt-3 text-sm text-orange-200">
+        <p ref={reveal} role="alert" className="mt-3 text-sm text-orange-200">
           {error}
         </p>
       ) : null}

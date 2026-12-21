@@ -4,6 +4,8 @@ const SKIP_WS = !!process.env.PW_SKIP_WEBSERVER;
 
 export default defineConfig({
   testDir: './tests/e2e',
+  // The journeys bring their own servers and stand-ins: tests/e2e/journeys/playwright.config.ts.
+  testIgnore: '**/journeys/**',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 1,
@@ -27,7 +29,7 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
-      testIgnore: 'deployment.spec.ts',
+      testIgnore: ['deployment.spec.ts', '**/journeys/**'],
     },
   ],
 

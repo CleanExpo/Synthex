@@ -90,7 +90,7 @@ export async function POST(request: NextRequest) {
       where: { id: scanId },
       data: {
         feedbackUseful: useful,
-        feedbackMissing: missing || null,
+        feedbackMissing: useful ? null : missing || null,
         feedbackSubmittedAt: new Date(),
       },
     });
