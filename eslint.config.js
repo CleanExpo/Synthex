@@ -85,6 +85,36 @@ const eslintConfig = [
     },
   },
   {
+    // @next/next/no-location-assign-relative-destination is new in eslint-config-next
+    // 16.5 (PR #1166). It flags 25 existing full-page navigations in these 18 files
+    // (error boundaries, auth recovery, OAuth). A dependency upgrade must not change
+    // navigation, so only these files are exempt until each site is reviewed (SYN-1493).
+    // Every other file keeps the rule, so a new case fails lint.
+    files: [
+      'app/(auth)/error.tsx',
+      'app/(auth)/login/error.tsx',
+      'app/(auth)/signup/error.tsx',
+      'app/(onboarding)/error.tsx',
+      'app/(onboarding)/onboarding/connect/error.tsx',
+      'app/(onboarding)/onboarding/error.tsx',
+      'app/(onboarding)/onboarding/review/error.tsx',
+      'app/dashboard/advisor/page.tsx',
+      'app/dashboard/content/drafts/page.tsx',
+      'app/dashboard/local/page.tsx',
+      'app/dashboard/page.tsx',
+      'components/MobileMenu.tsx',
+      'components/marketing/BenchmarkTrialForm.tsx',
+      'components/ui/error-boundary.tsx',
+      'hooks/use-settings-data.ts',
+      'hooks/use-user.ts',
+      'hooks/useTokenRefresh.ts',
+      'lib/auth/oauth-handler.ts',
+    ],
+    rules: {
+      '@next/next/no-location-assign-relative-destination': 'off',
+    },
+  },
+  {
     files: ['lib/logger.ts', 'scripts/**/*', 'tests/**/*'],
     rules: {
       'no-console': 'off',
