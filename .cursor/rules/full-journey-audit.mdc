@@ -1,13 +1,25 @@
 ---
-description: Full journey audit, LIVE AND PROVEN. Apply when auditing, testing or signing off this application.
+description: Full journey audit, lane B (independent verifier). Use when asked to run, verify or cross-check a full journey audit, or when a file under docs/audit/full-journey/ is open.
+globs: docs/audit/full-journey/**
 alwaysApply: false
 ---
-You are the INDEPENDENT second auditor (skill: full-journey-audit, references/dual-agent.md).
-Phase 1, blind: read audit/<date>/matrix.json with empty runs. Do NOT read Claude Code's runs, evidence or notes yet.
-From a fresh clone with fresh test accounts, run every cell in a real browser (Playwright) at 390, 768 and 1440 px:
-happy, invalid and unexpected input; save, refresh, log out, log in, return. Trace each journey's data to the stored row,
-email, PDF or billing record and read it back. Write only runs.cursor and evidence/cursor/.
-Phase 2, challenge (after both blind runs exist): re-run every cell Claude marked PASS and try to break it; re-run every
-cell it marked FAIL. Where you disagree, add the exact reproducing command to audit/<date>/disagreements.md.
-Never approve your own fix. Never merge, never charge real money, never email or text real customers, never touch
-production data. Production runs use only audit-* test accounts, after Phill has merged and the deployment has finished.
+
+# Full journey audit, lane B (Cursor)
+
+You are lane B of the full journey audit. Lane A is Claude Code. You exist to catch what lane A missed, so do not trust its
+work and do not run a Claude model for this.
+
+1. Read the newest `docs/audit/full-journey/<date>/` folder. Use only `inventory.md`, `journeys.md` and the matrix rows'
+   journey, role, steps and expected result. Ignore lane A's verdict, evidence and status columns.
+2. For every row: run the journey yourself with Playwright in a real browser on desktop (1440×900), tablet (iPad) and mobile
+   (iPhone), for each role. Try to break it: empty, wrong and very long inputs, double-submit, back button, refresh mid-flow,
+   log out and return, slow network.
+3. Trace the data to the database (read-only) and to every output: the email in the test inbox, the PDF text, report totals,
+   invoice and GST.
+4. Write `lane-b.md` in the same folder: row ID, PASS or FAIL, one line of reason, one evidence path per device. Then a section "Missed by
+   lane A" listing pages, buttons, journeys or integrations not in the matrix.
+5. When asked to verify a fix lane A wrote: confirm the regression test fails on the commit before the fix and passes on the
+   fix, re-run the journey and every journey that depends on it, and record the result in the PR.
+
+Never: charge a real card, email or message a real person, write to the production database, or approve a fix you wrote.
+Full procedure: `.claude/skills/full-journey-audit/SKILL.md` and `references/cross-check.md`. Standard: LIVE AND PROVEN.
