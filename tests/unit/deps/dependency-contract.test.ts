@@ -49,13 +49,14 @@ describe('agent SDK peer dependencies', () => {
   });
 
   it.each(peers)('%s %s is declared and locked', (name, range) => {
-    expect(rootPkg.dependencies).toHaveProperty([name]);
+    const declared = rootPkg.dependencies[name] ?? 'missing';
     const locked = lockPackages['node_modules/' + name]?.version ?? 'missing';
-    expect({ name, locked, ok: semver.satisfies(locked, range) }).toEqual({
-      name,
+    expect({
+      declared,
       locked,
-      ok: true,
-    });
+      meetsPeer: semver.satisfies(locked, range),
+      meetsDeclared: semver.satisfies(locked, declared),
+    }).toEqual({ declared, locked, meetsPeer: true, meetsDeclared: true });
   });
 });
 
