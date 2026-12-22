@@ -156,8 +156,8 @@ export class ErrorBoundary extends React.Component<
               duration: 6000,
               action: {
                 label: 'Help Center',
-                // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- SYN-1493
                 onClick: () => {
+                  // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- SYN-1493
                   window.location.href = '/dashboard/help';
                 },
               },
@@ -171,8 +171,8 @@ export class ErrorBoundary extends React.Component<
               duration: 6000,
               action: {
                 label: 'Help Center',
-                // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- SYN-1493
                 onClick: () => {
+                  // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- SYN-1493
                   window.location.href = '/dashboard/help';
                 },
               },
@@ -187,8 +187,8 @@ export class ErrorBoundary extends React.Component<
           duration: 6000,
           action: {
             label: 'Help Center',
-            // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- SYN-1493
             onClick: () => {
+              // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- SYN-1493
               window.location.href = '/dashboard/help';
             },
           },
