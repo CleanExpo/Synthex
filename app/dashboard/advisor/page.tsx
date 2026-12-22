@@ -281,6 +281,7 @@ export default function AdvisorPage() {
         }
         await mutate();
         if (data.workflowExecutionId) {
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- SYN-1493
           window.location.href = `/dashboard/workflows?execution=${data.workflowExecutionId}`;
         } else if (data.workflowWarning) {
           console.warn('[advisor]', data.workflowWarning);

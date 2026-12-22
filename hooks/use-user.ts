@@ -91,6 +91,7 @@ export function useUser({
           typeof window !== 'undefined' &&
           (err as Error & { status?: number }).status === 401
         ) {
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- SYN-1493
           window.location.href = '/login?reason=session_expired';
         }
       },

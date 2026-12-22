@@ -158,6 +158,7 @@ export default function MobileMenu() {
               onClick={() => {
                 // Handle logout
                 localStorage.clear();
+                // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- SYN-1493
                 window.location.href = '/login';
               }}
             >

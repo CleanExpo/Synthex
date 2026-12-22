@@ -126,6 +126,7 @@ export function BenchmarkTrialForm({
         utm_medium: utm.medium ?? 'web',
         utm_campaign: utm.campaign ?? 'benchmark_launch',
       });
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- SYN-1493
       window.location.href = `/auth/signup?${params.toString()}`;
     } catch {
       setError(

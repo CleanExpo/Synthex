@@ -2,9 +2,21 @@
 
 import * as React from 'react';
 import { toast } from 'sonner';
-import { AlertTriangle, RefreshCw, MessageCircle, Home } from '@/components/icons';
+import {
+  AlertTriangle,
+  RefreshCw,
+  MessageCircle,
+  Home,
+} from '@/components/icons';
 import { Button } from './button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from './card';
 import { cn } from '@/lib/utils';
 
 /**
@@ -56,11 +68,16 @@ interface ErrorBoundaryState {
 // Glass morphism styles for consistency with the design system
 const glassStyles = {
   base: 'bg-white/[0.02] backdrop-blur-xl border border-white/[0.06]',
-  destructive: 'bg-gradient-to-br from-red-500/10 to-rose-500/10 backdrop-blur-xl border border-red-500/20 shadow-[0_0_0_1px_rgba(239,68,68,0.05)_inset,0_4px_24px_rgba(239,68,68,0.1)]',
-  button: 'bg-white/[0.05] backdrop-blur-md border border-white/[0.1] hover:bg-white/[0.1]',
+  destructive:
+    'bg-gradient-to-br from-red-500/10 to-rose-500/10 backdrop-blur-xl border border-red-500/20 shadow-[0_0_0_1px_rgba(239,68,68,0.05)_inset,0_4px_24px_rgba(239,68,68,0.1)]',
+  button:
+    'bg-white/[0.05] backdrop-blur-md border border-white/[0.1] hover:bg-white/[0.1]',
 };
 
-export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundaryState> {
+export class ErrorBoundary extends React.Component<
+  ErrorBoundaryProps,
+  ErrorBoundaryState
+> {
   constructor(props: ErrorBoundaryProps) {
     super(props);
     this.state = {
@@ -100,7 +117,8 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
       componentStack: errorInfo.componentStack,
       timestamp: new Date().toISOString(),
       url: typeof window !== 'undefined' ? window.location.href : 'unknown',
-      userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : 'unknown',
+      userAgent:
+        typeof navigator !== 'undefined' ? navigator.userAgent : 'unknown',
     };
 
     // In production, this would send to Sentry, LogRocket, etc.
@@ -108,7 +126,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
   }
 
   handleRetry = (): void => {
-    this.setState((prevState) => ({
+    this.setState(prevState => ({
       hasError: false,
       error: null,
       errorInfo: null,
@@ -132,32 +150,50 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(details).then(
         () => {
-          toast.info('Error details copied to clipboard. If this persists, contact support@synthex.social or visit the Help Center.', {
-            duration: 6000,
-            action: {
-              label: 'Help Center',
-              onClick: () => { window.location.href = '/dashboard/help'; },
-            },
-          });
+          toast.info(
+            'Error details copied to clipboard. If this persists, contact support@synthex.social or visit the Help Center.',
+            {
+              duration: 6000,
+              action: {
+                label: 'Help Center',
+                onClick: () => {
+                  // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- SYN-1493
+                  window.location.href = '/dashboard/help';
+                },
+              },
+            }
+          );
         },
         () => {
-          toast.info('If this persists, contact support@synthex.social or visit the Help Center.', {
-            duration: 6000,
-            action: {
-              label: 'Help Center',
-              onClick: () => { window.location.href = '/dashboard/help'; },
-            },
-          });
+          toast.info(
+            'If this persists, contact support@synthex.social or visit the Help Center.',
+            {
+              duration: 6000,
+              action: {
+                label: 'Help Center',
+                onClick: () => {
+                  // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- SYN-1493
+                  window.location.href = '/dashboard/help';
+                },
+              },
+            }
+          );
         }
       );
     } else {
-      toast.info('If this persists, contact support@synthex.social or visit the Help Center.', {
-        duration: 6000,
-        action: {
-          label: 'Help Center',
-          onClick: () => { window.location.href = '/dashboard/help'; },
-        },
-      });
+      toast.info(
+        'If this persists, contact support@synthex.social or visit the Help Center.',
+        {
+          duration: 6000,
+          action: {
+            label: 'Help Center',
+            onClick: () => {
+              // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- SYN-1493
+              window.location.href = '/dashboard/help';
+            },
+          },
+        }
+      );
     }
   };
 
@@ -186,10 +222,12 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
       }
 
       return (
-        <div className={cn(
-          'min-h-[400px] flex items-center justify-center p-4 sm:p-6',
-          className
-        )}>
+        <div
+          className={cn(
+            'min-h-[400px] flex items-center justify-center p-4 sm:p-6',
+            className
+          )}
+        >
           <Card className={cn(glassStyles.destructive, 'max-w-lg w-full')}>
             <CardHeader className="text-center pb-4">
               <div className="mx-auto mb-4 h-12 w-12 sm:h-16 sm:w-16 rounded-full bg-red-500/20 flex items-center justify-center">
@@ -243,7 +281,10 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
                   <Button
                     variant="outline"
                     onClick={this.handleReport}
-                    className={cn(glassStyles.button, 'flex-1 sm:flex-none text-red-200/80')}
+                    className={cn(
+                      glassStyles.button,
+                      'flex-1 sm:flex-none text-red-200/80'
+                    )}
                   >
                     <MessageCircle className="h-4 w-4 mr-2" />
                     <span className="hidden sm:inline">Report</span>
@@ -255,7 +296,10 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
                   <Button
                     variant="outline"
                     onClick={this.handleGoHome}
-                    className={cn(glassStyles.button, 'flex-1 sm:flex-none text-red-200/80')}
+                    className={cn(
+                      glassStyles.button,
+                      'flex-1 sm:flex-none text-red-200/80'
+                    )}
                   >
                     <Home className="h-4 w-4 mr-2" />
                     <span className="hidden sm:inline">Go Home</span>
@@ -323,10 +367,12 @@ export function InlineErrorFallback({
   className,
 }: InlineErrorFallbackProps): React.ReactElement {
   return (
-    <div className={cn(
-      'p-4 rounded-lg bg-red-500/10 border border-red-500/20 text-center',
-      className
-    )}>
+    <div
+      className={cn(
+        'p-4 rounded-lg bg-red-500/10 border border-red-500/20 text-center',
+        className
+      )}
+    >
       <div className="flex items-center justify-center gap-2 text-red-400 mb-2">
         <AlertTriangle className="h-4 w-4" />
         <span className="text-sm font-medium">{message}</span>

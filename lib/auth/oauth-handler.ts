@@ -121,6 +121,7 @@ export async function handleOAuthCallback(
       toast.success(`Successfully connected to ${platform}!`);
 
       // Redirect to dashboard or integrations page
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- SYN-1493
       window.location.href = '/dashboard/integrations';
     } else {
       throw new Error(data.error || 'OAuth connection failed');
@@ -134,6 +135,7 @@ export async function handleOAuthCallback(
     );
 
     // Redirect to login on error
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- SYN-1493
     window.location.href = '/login';
   }
 }

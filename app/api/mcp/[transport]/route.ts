@@ -12,7 +12,7 @@
  *   { "synthex-studio": { "type": "http", "url": "https://<host>/api/mcp/mcp",
  *     "headers": { "Authorization": "Bearer <key>" } } }
  *
- * Installed: mcp-handler@2.2.0 with the MCP v2 server peer.
+ * Installed: mcp-handler 2.x with the MCP v2 server peer.
  * The handler is mounted directly at this route; transport/basePath options
  * from 1.x are removed. Registration uses full Zod input/output schemas.
  */
