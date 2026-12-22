@@ -32,7 +32,9 @@ import { useEffect, useRef } from 'react';
 const REFRESH_CHECK_INTERVAL = 30 * 60 * 1000; // 30 minutes
 const INITIAL_DELAY = 5000; // 5 seconds after mount
 
-export function useTokenRefresh({ enabled = true }: { enabled?: boolean } = {}) {
+export function useTokenRefresh({
+  enabled = true,
+}: { enabled?: boolean } = {}) {
   const refreshing = useRef(false);
   const mounted = useRef(true);
 
@@ -65,6 +67,7 @@ export function useTokenRefresh({ enabled = true }: { enabled?: boolean } = {}) 
           if (res.status === 401) {
             if (mounted.current) {
               // Only redirect if we're still mounted (user hasn't navigated away)
+              // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- SYN-1493
               window.location.href = '/login?reason=session_expired';
             }
           }
@@ -84,7 +87,10 @@ export function useTokenRefresh({ enabled = true }: { enabled?: boolean } = {}) 
       } catch (error) {
         // Network error or CORS issue - will retry next interval
         // Don't redirect here as it might be a temporary network issue
-        console.warn('[TokenRefresh] Network error during token refresh:', error);
+        console.warn(
+          '[TokenRefresh] Network error during token refresh:',
+          error
+        );
       } finally {
         refreshing.current = false;
       }

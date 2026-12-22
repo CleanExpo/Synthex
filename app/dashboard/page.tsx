@@ -108,8 +108,7 @@ export default function DashboardPage() {
   const trialModalEnabled =
     process.env.NEXT_PUBLIC_TRIAL_MODAL_ENABLED === 'true';
   const userPreferences = user?.preferences as
-    | { userType?: string }
-    | undefined;
+    { userType?: string } | undefined;
   const isAdminUser = userPreferences?.userType === 'admin';
 
   useEffect(() => {
@@ -246,6 +245,7 @@ export default function DashboardPage() {
           action: {
             label: 'Help Centre',
             onClick: () => {
+              // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- SYN-1493
               window.location.href = '/dashboard/help';
             },
           },
@@ -257,6 +257,7 @@ export default function DashboardPage() {
         action: {
           label: 'Help Centre',
           onClick: () => {
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- SYN-1493
             window.location.href = '/dashboard/help';
           },
         },
@@ -372,6 +373,7 @@ export default function DashboardPage() {
           winData={trialWinData}
           daysRemaining={trialDaysRemaining}
           onSubscribe={() => {
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- SYN-1493
             window.location.href = '/dashboard/billing?ref=trial_modal';
           }}
           onDismiss={() => setShowTrialModal(false)}

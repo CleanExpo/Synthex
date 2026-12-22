@@ -51,6 +51,7 @@ export default function SignupError({
             </Button>
             <Button
               variant="outline"
+              // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- SYN-1493
               onClick={() => (window.location.href = '/')}
               className="bg-white/5 border-white/10 text-gray-300 hover:text-white"
             >

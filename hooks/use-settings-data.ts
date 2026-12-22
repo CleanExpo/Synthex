@@ -504,6 +504,7 @@ export function useSettingsData() {
             }
 
             toast.success('Account deleted. Redirecting...');
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- SYN-1493
             window.location.href = '/';
           } catch {
             toast.error('Failed to delete account. Please try again.');
@@ -515,6 +516,7 @@ export function useSettingsData() {
   }, []);
 
   const handleUpgrade = useCallback(() => {
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- SYN-1493
     window.location.href = '/pricing';
   }, []);
 

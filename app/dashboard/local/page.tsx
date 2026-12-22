@@ -156,6 +156,7 @@ function ConnectCTA({ platform, label }: { platform: string; label: string }) {
         <Button
           className="mt-4 bg-orange-600 hover:bg-orange-700 text-white"
           onClick={() => {
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- SYN-1493
             window.location.href = `/api/auth/oauth/${platform}?returnTo=/dashboard/local`;
           }}
         >
@@ -365,6 +366,7 @@ export default function LocalPage() {
               <Button
                 className="bg-orange-600 hover:bg-orange-700 text-white flex-shrink-0"
                 onClick={() => {
+                  // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- SYN-1493
                   window.location.href =
                     '/api/auth/oauth/googlebusiness?returnTo=/dashboard/local';
                 }}

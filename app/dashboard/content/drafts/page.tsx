@@ -647,6 +647,7 @@ export default function DraftsLibraryPage() {
         action: {
           label: 'View Schedule',
           onClick: () => {
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- SYN-1493
             window.location.href = '/dashboard/schedule';
           },
         },
