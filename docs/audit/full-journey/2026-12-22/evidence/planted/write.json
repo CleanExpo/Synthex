@@ -1,0 +1,599 @@
+{
+  "config": {
+    "argv": [
+      "node",
+      "pw/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "playwright.config.ts",
+      "production.spec.ts",
+      "--project=mobile",
+      "-g",
+      "J1a|J2a|J3a|J6a|J7b|J8a"
+    ],
+    "configFile": "pw/playwright.config.ts",
+    "rootDir": "pw",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 3
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/syn-pl-write",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 3
+        },
+        "id": "desktop",
+        "name": "desktop",
+        "testDir": "pw",
+        "testIgnore": [],
+        "testMatch": ["**/*.@(spec|test).?(c|m)[jt]s?(x)"],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/tmp/syn-pl-write",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 3
+        },
+        "id": "tablet",
+        "name": "tablet",
+        "testDir": "pw",
+        "testIgnore": [],
+        "testMatch": ["**/*.@(spec|test).?(c|m)[jt]s?(x)"],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/tmp/syn-pl-write",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 3
+        },
+        "id": "mobile",
+        "name": "mobile",
+        "testDir": "pw",
+        "testIgnore": [],
+        "testMatch": ["**/*.@(spec|test).?(c|m)[jt]s?(x)"],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/tmp/syn-pl-write",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 3
+        },
+        "name": "mobile",
+        "testDir": "pw",
+        "snapshotDir": "pw",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 60000,
+        "use": {
+          "baseURL": "https://synthex.social",
+          "actionTimeout": 8000,
+          "trace": "retain-on-failure",
+          "serviceWorkers": "block",
+          "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+          "viewport": {
+            "width": 393,
+            "height": 659
+          },
+          "screen": {
+            "width": 393,
+            "height": 852
+          },
+          "deviceScaleFactor": 3,
+          "isMobile": true,
+          "hasTouch": true,
+          "defaultBrowserType": "webkit",
+          "browserName": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "mobile"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      ["list", null],
+      [
+        "json",
+        {
+          "outputFile": "../evidence/plant-write/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.1",
+    "workers": 4,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "production.spec.ts",
+      "file": "production.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "J1a contact refuses a blank name and a bad email, keeps the text, sends nothing",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 3467,
+                  "error": {
+                    "message": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"POST https://synthex.social/api/contact\",\n+ ]",
+                    "stack": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"POST https://synthex.social/api/contact\",\n+ ]\n    at pw/production.spec.ts:55:49",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 49,
+                      "line": 55
+                    },
+                    "snippet": "  53 |   await noSidewaysScroll(page);\n  54 |   await shot(page, \"J1a\", info.project.name);\n> 55 |   expect(sentTo(watch.blocked, \"/api/contact\")).toEqual([]);\n     |                                                 ^\n  56 |   expect(watch.badResponses).toEqual([]);\n  57 | });\n  58 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 49,
+                        "line": 55
+                      },
+                      "message": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"POST https://synthex.social/api/contact\",\n+ ]\n\n  53 |   await noSidewaysScroll(page);\n  54 |   await shot(page, \"J1a\", info.project.name);\n> 55 |   expect(sentTo(watch.blocked, \"/api/contact\")).toEqual([]);\n     |                                                 ^\n  56 |   expect(watch.badResponses).toEqual([]);\n  57 | });\n  58 |\n    at pw/production.spec.ts:55:49"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:58:06.453Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvY29udGFjdCIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvd2FpdGxpc3QiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2F1dGgvdW5pZmllZC1sb2dpbiIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYXV0aC9yZXF1ZXN0LXJlc2V0IiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hdXRoL3Jlc2V0LXBhc3N3b3JkIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9kZW1vL2NhcHRpb24iLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL29wcG9ydHVuaXR5LW1hcCIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 49,
+                    "line": 55
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-a379d39fa3d8753f10a8",
+          "file": "production.spec.ts",
+          "line": 38,
+          "column": 1
+        },
+        {
+          "title": "J2a support form hands a completed message to the server",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 6623,
+                  "error": {
+                    "message": "Error: the form tried to send nothing\n\nexpect(received).toHaveLength(expected)\n\nExpected length: 1\nReceived length: 2\nReceived array:  [\"POST https://synthex.social/api/contact\", \"POST https://synthex.social/api/contact\"]",
+                    "stack": "Error: the form tried to send nothing\n\nexpect(received).toHaveLength(expected)\n\nExpected length: 1\nReceived length: 2\nReceived array:  [\"POST https://synthex.social/api/contact\", \"POST https://synthex.social/api/contact\"]\n    at pw/production.spec.ts:70:83",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 83,
+                      "line": 70
+                    },
+                    "snippet": "  68 |   await shot(page, \"J2a\", info.project.name);\n  69 |   // The attempt is stopped by read-only.ts, but the page must try, and must not thank anyone for a message that never left.\n> 70 |   expect(sentTo(watch.blocked, \"/api/contact\"), \"the form tried to send nothing\").toHaveLength(1);\n     |                                                                                   ^\n  71 |   await expect(form.locator(\"textarea\")).toHaveValue(\"Audit message that is never sent.\");\n  72 | });\n  73 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 83,
+                        "line": 70
+                      },
+                      "message": "Error: the form tried to send nothing\n\nexpect(received).toHaveLength(expected)\n\nExpected length: 1\nReceived length: 2\nReceived array:  [\"POST https://synthex.social/api/contact\", \"POST https://synthex.social/api/contact\"]\n\n  68 |   await shot(page, \"J2a\", info.project.name);\n  69 |   // The attempt is stopped by read-only.ts, but the page must try, and must not thank anyone for a message that never left.\n> 70 |   expect(sentTo(watch.blocked, \"/api/contact\"), \"the form tried to send nothing\").toHaveLength(1);\n     |                                                                                   ^\n  71 |   await expect(form.locator(\"textarea\")).toHaveValue(\"Audit message that is never sent.\");\n  72 | });\n  73 |\n    at pw/production.spec.ts:70:83"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:58:13.537Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvY29udGFjdCIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvd2FpdGxpc3QiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2F1dGgvdW5pZmllZC1sb2dpbiIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYXV0aC9yZXF1ZXN0LXJlc2V0IiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hdXRoL3Jlc2V0LXBhc3N3b3JkIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9kZW1vL2NhcHRpb24iLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL29wcG9ydHVuaXR5LW1hcCIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2NvbnRhY3QiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSJdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 83,
+                    "line": 70
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-01957f63ee851b2ab28c",
+          "file": "production.spec.ts",
+          "line": 59,
+          "column": 1
+        },
+        {
+          "title": "J3a waitlist refuses a bad email and sends nothing",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "failed",
+                  "duration": 4530,
+                  "error": {
+                    "message": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"POST https://synthex.social/api/waitlist\",\n+ ]",
+                    "stack": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"POST https://synthex.social/api/waitlist\",\n+ ]\n    at pw/production.spec.ts:85:50",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 50,
+                      "line": 85
+                    },
+                    "snippet": "  83 |   await noSidewaysScroll(page);\n  84 |   await shot(page, \"J3a\", info.project.name);\n> 85 |   expect(sentTo(watch.blocked, \"/api/waitlist\")).toEqual([]);\n     |                                                  ^\n  86 |   expect(await email.isEditable()).toBe(true);\n  87 | });\n  88 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 50,
+                        "line": 85
+                      },
+                      "message": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"POST https://synthex.social/api/waitlist\",\n+ ]\n\n  83 |   await noSidewaysScroll(page);\n  84 |   await shot(page, \"J3a\", info.project.name);\n> 85 |   expect(sentTo(watch.blocked, \"/api/waitlist\")).toEqual([]);\n     |                                                  ^\n  86 |   expect(await email.isEditable()).toBe(true);\n  87 | });\n  88 |\n    at pw/production.spec.ts:85:50"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:58:06.456Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvY29udGFjdCIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvd2FpdGxpc3QiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2F1dGgvdW5pZmllZC1sb2dpbiIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYXV0aC9yZXF1ZXN0LXJlc2V0IiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hdXRoL3Jlc2V0LXBhc3N3b3JkIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9kZW1vL2NhcHRpb24iLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL29wcG9ydHVuaXR5LW1hcCIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSJdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 50,
+                    "line": 85
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-6219dfa8f761d0d5864b",
+          "file": "production.spec.ts",
+          "line": 74,
+          "column": 1
+        },
+        {
+          "title": "J6a caption demo asks for a name when it is blank and sends nothing",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 1,
+                  "status": "failed",
+                  "duration": 2930,
+                  "error": {
+                    "message": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"POST https://synthex.social/api/demo/caption\",\n+ ]",
+                    "stack": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"POST https://synthex.social/api/demo/caption\",\n+ ]\n    at pw/production.spec.ts:98:54",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 54,
+                      "line": 98
+                    },
+                    "snippet": "   96 |   await noSidewaysScroll(page);\n   97 |   await shot(page, \"J6a\", info.project.name);\n>  98 |   expect(sentTo(watch.blocked, \"/api/demo/caption\")).toEqual([]);\n      |                                                      ^\n   99 | });\n  100 |\n  101 | test(\"J7a signed-out operators are sent to sign in from every work area, and the page is remembered\", async ({ page, watch }, info) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 54,
+                        "line": 98
+                      },
+                      "message": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"POST https://synthex.social/api/demo/caption\",\n+ ]\n\n   96 |   await noSidewaysScroll(page);\n   97 |   await shot(page, \"J6a\", info.project.name);\n>  98 |   expect(sentTo(watch.blocked, \"/api/demo/caption\")).toEqual([]);\n      |                                                      ^\n   99 | });\n  100 |\n  101 | test(\"J7a signed-out operators are sent to sign in from every work area, and the page is remembered\", async ({ page, watch }, info) => {\n    at pw/production.spec.ts:98:54"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:58:14.549Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvY29udGFjdCIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvd2FpdGxpc3QiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2F1dGgvdW5pZmllZC1sb2dpbiIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYXV0aC9yZXF1ZXN0LXJlc2V0IiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hdXRoL3Jlc2V0LXBhc3N3b3JkIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9kZW1vL2NhcHRpb24iLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL29wcG9ydHVuaXR5LW1hcCIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL2pubi1wYS5nb29nbGVhcGlzLmNvbS8kcnBjL2dvb2dsZS5pbnRlcm5hbC53YWEudjEuV2FhL0dlbmVyYXRlSVQiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9qbm4tcGEuZ29vZ2xlYXBpcy5jb20vJHJwYy9nb29nbGUuaW50ZXJuYWwud2FhLnYxLldhYS9HZW5lcmF0ZUlUIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vam5uLXBhLmdvb2dsZWFwaXMuY29tLyRycGMvZ29vZ2xlLmludGVybmFsLndhYS52MS5XYWEvR2VuZXJhdGVJVCIsIlBPU1QgaHR0cHM6Ly9qbm4tcGEuZ29vZ2xlYXBpcy5jb20vJHJwYy9nb29nbGUuaW50ZXJuYWwud2FhLnYxLldhYS9HZW5lcmF0ZUlUIl0sImNvbnNvbGVFcnJvcnMiOltdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 54,
+                    "line": 98
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-fbcc28d3d99a5ff04dd6",
+          "file": "production.spec.ts",
+          "line": 89,
+          "column": 1
+        },
+        {
+          "title": "J7b sign-in refuses a bad email and an empty password, sends nothing",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "failed",
+                  "duration": 5566,
+                  "error": {
+                    "message": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"POST https://synthex.social/api/auth/unified-login\",\n+ ]",
+                    "stack": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"POST https://synthex.social/api/auth/unified-login\",\n+ ]\n    at pw/production.spec.ts:128:60",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 60,
+                      "line": 128
+                    },
+                    "snippet": "  126 |   await expect(page).toHaveURL(/\\/login/);\n  127 |   await shot(page, \"J7b\", info.project.name);\n> 128 |   expect(sentTo(watch.blocked, \"/api/auth/unified-login\")).toEqual([]);\n      |                                                            ^\n  129 | });\n  130 |\n  131 | test(\"J8a password reset refuses a bad email, and a reset link that was never issued\", async ({ page, watch }, info) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 60,
+                        "line": 128
+                      },
+                      "message": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"POST https://synthex.social/api/auth/unified-login\",\n+ ]\n\n  126 |   await expect(page).toHaveURL(/\\/login/);\n  127 |   await shot(page, \"J7b\", info.project.name);\n> 128 |   expect(sentTo(watch.blocked, \"/api/auth/unified-login\")).toEqual([]);\n      |                                                            ^\n  129 | });\n  130 |\n  131 | test(\"J8a password reset refuses a bad email, and a reset link that was never issued\", async ({ page, watch }, info) => {\n    at pw/production.spec.ts:128:60"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:58:06.413Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvY29udGFjdCIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvd2FpdGxpc3QiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2F1dGgvdW5pZmllZC1sb2dpbiIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYXV0aC9yZXF1ZXN0LXJlc2V0IiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hdXRoL3Jlc2V0LXBhc3N3b3JkIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9kZW1vL2NhcHRpb24iLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL29wcG9ydHVuaXR5LW1hcCIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSJdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 60,
+                    "line": 128
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-01e9f588bb3dafbc3dda",
+          "file": "production.spec.ts",
+          "line": 112,
+          "column": 1
+        },
+        {
+          "title": "J8a password reset refuses a bad email, and a reset link that was never issued",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 2,
+                  "status": "failed",
+                  "duration": 4673,
+                  "error": {
+                    "message": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 4\n\n- Array []\n+ Array [\n+   \"POST https://synthex.social/api/auth/request-reset\",\n+   \"POST https://synthex.social/api/auth/request-reset\",\n+ ]",
+                    "stack": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 4\n\n- Array []\n+ Array [\n+   \"POST https://synthex.social/api/auth/request-reset\",\n+   \"POST https://synthex.social/api/auth/request-reset\",\n+ ]\n    at pw/production.spec.ts:143:60",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 60,
+                      "line": 143
+                    },
+                    "snippet": "  141 |   await noSidewaysScroll(page);\n  142 |   await shot(page, \"J8a\", info.project.name);\n> 143 |   expect(sentTo(watch.blocked, \"/api/auth/request-reset\")).toEqual([]);\n      |                                                            ^\n  144 |   expect(sentTo(watch.blocked, \"/api/auth/reset-password\")).toEqual([]);\n  145 | });\n  146 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 60,
+                        "line": 143
+                      },
+                      "message": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 4\n\n- Array []\n+ Array [\n+   \"POST https://synthex.social/api/auth/request-reset\",\n+   \"POST https://synthex.social/api/auth/request-reset\",\n+ ]\n\n  141 |   await noSidewaysScroll(page);\n  142 |   await shot(page, \"J8a\", info.project.name);\n> 143 |   expect(sentTo(watch.blocked, \"/api/auth/request-reset\")).toEqual([]);\n      |                                                            ^\n  144 |   expect(sentTo(watch.blocked, \"/api/auth/reset-password\")).toEqual([]);\n  145 | });\n  146 |\n    at pw/production.spec.ts:143:60"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:58:13.891Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvY29udGFjdCIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvd2FpdGxpc3QiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2F1dGgvdW5pZmllZC1sb2dpbiIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYXV0aC9yZXF1ZXN0LXJlc2V0IiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hdXRoL3Jlc2V0LXBhc3N3b3JkIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9kZW1vL2NhcHRpb24iLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL29wcG9ydHVuaXR5LW1hcCIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvY29udGFjdCIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvd2FpdGxpc3QiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2F1dGgvdW5pZmllZC1sb2dpbiIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYXV0aC9yZXF1ZXN0LXJlc2V0IiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hdXRoL3Jlc2V0LXBhc3N3b3JkIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9kZW1vL2NhcHRpb24iLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL29wcG9ydHVuaXR5LW1hcCIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiLCJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 60,
+                    "line": 143
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-c130bfe600f2f51025a4",
+          "file": "production.spec.ts",
+          "line": 131,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-21T17:58:06.120Z",
+    "duration": 14625.733,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 6,
+    "flaky": 0
+  }
+}

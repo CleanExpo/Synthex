@@ -1,0 +1,2404 @@
+{
+  "config": {
+    "argv": [
+      "node",
+      "laneb/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "pw/playwright.config.ts"
+    ],
+    "configFile": "laneb/pw/playwright.config.ts",
+    "rootDir": "laneb/pw",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 4
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "laneb/pw/pw-out",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "id": "desktop",
+        "name": "desktop",
+        "testDir": "laneb/pw",
+        "testIgnore": [],
+        "testMatch": ["**/*.@(spec|test).?(c|m)[jt]s?(x)"],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "laneb/pw/pw-out",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "id": "tablet",
+        "name": "tablet",
+        "testDir": "laneb/pw",
+        "testIgnore": [],
+        "testMatch": ["**/*.@(spec|test).?(c|m)[jt]s?(x)"],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "laneb/pw/pw-out",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "id": "mobile",
+        "name": "mobile",
+        "testDir": "laneb/pw",
+        "testIgnore": [],
+        "testMatch": ["**/*.@(spec|test).?(c|m)[jt]s?(x)"],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "laneb/pw/pw-out",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "name": "desktop",
+        "testDir": "laneb/pw",
+        "snapshotDir": "laneb/pw",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 60000,
+        "use": {
+          "baseURL": "https://synthex.social",
+          "actionTimeout": 8000,
+          "trace": "retain-on-failure",
+          "serviceWorkers": "block",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "desktop"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "laneb/pw/pw-out",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "name": "tablet",
+        "testDir": "laneb/pw",
+        "snapshotDir": "laneb/pw",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 60000,
+        "use": {
+          "baseURL": "https://synthex.social",
+          "actionTimeout": 8000,
+          "trace": "retain-on-failure",
+          "serviceWorkers": "block",
+          "userAgent": "Mozilla/5.0 (iPad; CPU OS 12_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+          "viewport": {
+            "width": 834,
+            "height": 1194
+          },
+          "deviceScaleFactor": 2,
+          "isMobile": true,
+          "hasTouch": true,
+          "defaultBrowserType": "webkit",
+          "browserName": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "tablet"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "laneb/pw/pw-out",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "name": "mobile",
+        "testDir": "laneb/pw",
+        "snapshotDir": "laneb/pw",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 60000,
+        "use": {
+          "baseURL": "https://synthex.social",
+          "actionTimeout": 8000,
+          "trace": "retain-on-failure",
+          "serviceWorkers": "block",
+          "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+          "viewport": {
+            "width": 393,
+            "height": 659
+          },
+          "screen": {
+            "width": 393,
+            "height": 852
+          },
+          "deviceScaleFactor": 3,
+          "isMobile": true,
+          "hasTouch": true,
+          "defaultBrowserType": "webkit",
+          "browserName": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "mobile"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      ["list", null],
+      [
+        "json",
+        {
+          "outputFile": "../evidence/lane-b/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.1",
+    "workers": 4,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "laneb.spec.ts",
+      "file": "laneb.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "J1a contact refuses blank name then bad email and keeps the message",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8879,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:04:07.683Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiXSwiY29uc29sZUVycm9ycyI6W10sImJhZFJlc3BvbnNlcyI6W119"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 8,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 8644,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:04:38.776Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiXSwiY29uc29sZUVycm9ycyI6W10sImJhZFJlc3BvbnNlcyI6W119"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 16,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8406,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:05:09.687Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiXSwiY29uc29sZUVycm9ycyI6W10sImJhZFJlc3BvbnNlcyI6W119"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "50bad358aa45444afe45-6c41a0803eac148ba6fc",
+          "file": "laneb.spec.ts",
+          "line": 46,
+          "column": 1
+        },
+        {
+          "title": "J2a support complete form tries to send the message",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 5984,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:04:07.671Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvY29udGFjdCIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvY29udGFjdCJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSJdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 9,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5827,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:04:38.854Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvY29udGFjdCIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvY29udGFjdCJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSJdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 17,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 5656,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:05:11.138Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvY29udGFjdCIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvY29udGFjdCJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSJdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "50bad358aa45444afe45-8f35c6049bc942f15832",
+          "file": "laneb.spec.ts",
+          "line": 75,
+          "column": 1
+        },
+        {
+          "title": "J3a waitlist refuses a bad email and shows no confirmation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 5218,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:04:07.671Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSJdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 10,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 5111,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:04:40.382Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSJdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 18,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 5192,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:05:12.046Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSJdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "50bad358aa45444afe45-3455c5f2d11462346cc4",
+          "file": "laneb.spec.ts",
+          "line": 96,
+          "column": 1
+        },
+        {
+          "title": "J6a demo refuses a caption request with no business name",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 5842,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:04:07.692Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL2pubi1wYS5nb29nbGVhcGlzLmNvbS8kcnBjL2dvb2dsZS5pbnRlcm5hbC53YWEudjEuV2FhL0dlbmVyYXRlSVQiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9qbm4tcGEuZ29vZ2xlYXBpcy5jb20vJHJwYy9nb29nbGUuaW50ZXJuYWwud2FhLnYxLldhYS9HZW5lcmF0ZUlUIiwiUE9TVCBodHRwczovL2pubi1wYS5nb29nbGVhcGlzLmNvbS8kcnBjL2dvb2dsZS5pbnRlcm5hbC53YWEudjEuV2FhL0dlbmVyYXRlSVQiLCJQT1NUIGh0dHBzOi8vam5uLXBhLmdvb2dsZWFwaXMuY29tLyRycGMvZ29vZ2xlLmludGVybmFsLndhYS52MS5XYWEvR2VuZXJhdGVJVCIsIlBPU1QgaHR0cHM6Ly93d3cueW91dHViZS5jb20veW91dHViZWkvdjEvbG9nX2V2ZW50IiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vam5uLXBhLmdvb2dsZWFwaXMuY29tLyRycGMvZ29vZ2xlLmludGVybmFsLndhYS52MS5XYWEvR2VuZXJhdGVJVCJdLCJjb25zb2xlRXJyb3JzIjpbXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 11,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 5694,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:04:41.066Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL2pubi1wYS5nb29nbGVhcGlzLmNvbS8kcnBjL2dvb2dsZS5pbnRlcm5hbC53YWEudjEuV2FhL0dlbmVyYXRlSVQiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9qbm4tcGEuZ29vZ2xlYXBpcy5jb20vJHJwYy9nb29nbGUuaW50ZXJuYWwud2FhLnYxLldhYS9HZW5lcmF0ZUlUIiwiUE9TVCBodHRwczovL2pubi1wYS5nb29nbGVhcGlzLmNvbS8kcnBjL2dvb2dsZS5pbnRlcm5hbC53YWEudjEuV2FhL0dlbmVyYXRlSVQiLCJQT1NUIGh0dHBzOi8vam5uLXBhLmdvb2dsZWFwaXMuY29tLyRycGMvZ29vZ2xlLmludGVybmFsLndhYS52MS5XYWEvR2VuZXJhdGVJVCIsIlBPU1QgaHR0cHM6Ly93d3cueW91dHViZS5jb20veW91dHViZWkvdjEvbG9nX2V2ZW50IiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vam5uLXBhLmdvb2dsZWFwaXMuY29tLyRycGMvZ29vZ2xlLmludGVybmFsLndhYS52MS5XYWEvR2VuZXJhdGVJVCJdLCJjb25zb2xlRXJyb3JzIjpbXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 19,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 5862,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:05:12.972Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL2pubi1wYS5nb29nbGVhcGlzLmNvbS8kcnBjL2dvb2dsZS5pbnRlcm5hbC53YWEudjEuV2FhL0dlbmVyYXRlSVQiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9qbm4tcGEuZ29vZ2xlYXBpcy5jb20vJHJwYy9nb29nbGUuaW50ZXJuYWwud2FhLnYxLldhYS9HZW5lcmF0ZUlUIiwiUE9TVCBodHRwczovL2pubi1wYS5nb29nbGVhcGlzLmNvbS8kcnBjL2dvb2dsZS5pbnRlcm5hbC53YWEudjEuV2FhL0dlbmVyYXRlSVQiLCJQT1NUIGh0dHBzOi8vam5uLXBhLmdvb2dsZWFwaXMuY29tLyRycGMvZ29vZ2xlLmludGVybmFsLndhYS52MS5XYWEvR2VuZXJhdGVJVCIsIlBPU1QgaHR0cHM6Ly93d3cueW91dHViZS5jb20veW91dHViZWkvdjEvbG9nX2V2ZW50IiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vam5uLXBhLmdvb2dsZWFwaXMuY29tLyRycGMvZ29vZ2xlLmludGVybmFsLndhYS52MS5XYWEvR2VuZXJhdGVJVCIsIlBPU1QgaHR0cHM6Ly93d3cueW91dHViZS5jb20veW91dHViZWkvdjEvbG9nX2V2ZW50Il0sImNvbnNvbGVFcnJvcnMiOltdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "50bad358aa45444afe45-797acc12d17ccb58ab0c",
+          "file": "laneb.spec.ts",
+          "line": 112,
+          "column": 1
+        },
+        {
+          "title": "J7a signed-out dashboard pages send the operator to sign in and remember the page",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 19733,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:04:13.220Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSIsIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSIsIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSIsIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSIsIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSIsIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSIsIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSJdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 9,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 19779,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:04:44.773Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSIsIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSIsIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSIsIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSIsIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSIsIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSIsIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSJdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 17,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 19982,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:05:16.873Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiLCJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiLCJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiLCJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiLCJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiLCJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiLCJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "50bad358aa45444afe45-cf562aa19e77792c0888",
+          "file": "laneb.spec.ts",
+          "line": 127,
+          "column": 1
+        },
+        {
+          "title": "J7b login refuses a bad email then an empty password",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 5692,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:04:13.843Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSJdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 10,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 5653,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:04:45.603Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSJdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 18,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 5614,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:05:17.322Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSJdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "50bad358aa45444afe45-b92c19e60276da37fc73",
+          "file": "laneb.spec.ts",
+          "line": 150,
+          "column": 1
+        },
+        {
+          "title": "J8a forgot-password refuses a bad email and reset page rejects a missing code",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 7047,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:04:13.986Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiLCJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 11,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 7088,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:04:46.880Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiLCJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 16,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7282,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:05:18.217Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiLCJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "50bad358aa45444afe45-eab8d205325463d15b25",
+          "file": "laneb.spec.ts",
+          "line": 171,
+          "column": 1
+        },
+        {
+          "title": "J9a never-issued testimonial and credential links say they do not work and show no form",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7258,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:04:16.886Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIl0sImNvbnNvbGVFcnJvcnMiOlsiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAxICgpIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDA0ICgpIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAxICgpIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAxICgpIl0sImJhZFJlc3BvbnNlcyI6W119"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 8,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 6216,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:04:47.509Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiLCJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDQgKCkiLCJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiLCJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 19,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 6293,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:05:18.920Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiLCJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDQgKCkiLCJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiLCJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "50bad358aa45444afe45-223850fc170800112f9d",
+          "file": "laneb.spec.ts",
+          "line": 190,
+          "column": 1
+        },
+        {
+          "title": "J9b never-issued invite links tell search engines not to list them",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "failed",
+                  "duration": 14001,
+                  "error": {
+                    "message": "Error: /credential-intake?token=made-up-never-issued-laneb robots=index, follow ; /invite/accept?token=made-up-never-issued-laneb robots=index, follow \n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 4\n\n- Array []\n+ Array [\n+   \"/credential-intake?token=made-up-never-issued-laneb robots=index, follow \",\n+   \"/invite/accept?token=made-up-never-issued-laneb robots=index, follow \",\n+ ]",
+                    "stack": "Error: /credential-intake?token=made-up-never-issued-laneb robots=index, follow ; /invite/accept?token=made-up-never-issued-laneb robots=index, follow \n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 4\n\n- Array []\n+ Array [\n+   \"/credential-intake?token=made-up-never-issued-laneb robots=index, follow \",\n+   \"/invite/accept?token=made-up-never-issued-laneb robots=index, follow \",\n+ ]\n    at laneb/pw/laneb.spec.ts:225:41",
+                    "location": {
+                      "file": "laneb/pw/laneb.spec.ts",
+                      "column": 41,
+                      "line": 225
+                    },
+                    "snippet": "  223 |   }\n  224 |   await shot(page, \"J9b\", deviceName(info.project.name));\n> 225 |   expect(failures, failures.join(\"; \")).toEqual([]);\n      |                                         ^\n  226 | });\n  227 |\n  228 | test(\"J11a contact then a missing page then Go Back returns to contact\", async ({ page }, info) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "laneb/pw/laneb.spec.ts",
+                        "column": 41,
+                        "line": 225
+                      },
+                      "message": "Error: /credential-intake?token=made-up-never-issued-laneb robots=index, follow ; /invite/accept?token=made-up-never-issued-laneb robots=index, follow \n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 4\n\n- Array []\n+ Array [\n+   \"/credential-intake?token=made-up-never-issued-laneb robots=index, follow \",\n+   \"/invite/accept?token=made-up-never-issued-laneb robots=index, follow \",\n+ ]\n\n  223 |   }\n  224 |   await shot(page, \"J9b\", deviceName(info.project.name));\n> 225 |   expect(failures, failures.join(\"; \")).toEqual([]);\n      |                                         ^\n  226 | });\n  227 |\n  228 | test(\"J11a contact then a missing page then Go Back returns to contact\", async ({ page }, info) => {\n    at laneb/pw/laneb.spec.ts:225:41"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:04:19.540Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2ludml0ZS9hY2NlcHQiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIl0sImNvbnNvbGVFcnJvcnMiOlsiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAxICgpIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDA0ICgpIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAxICgpIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAxICgpIiwicGFnZWVycm9yOiBGYWlsZWQgdG8gZmV0Y2giLCJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "laneb/pw/pw-out/laneb-J9b-never-issued-inv-a9c46-ch-engines-not-to-list-them-desktop/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "laneb/pw/pw-out/laneb-J9b-never-issued-inv-a9c46-ch-engines-not-to-list-them-desktop/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "laneb/pw/laneb.spec.ts",
+                    "column": 41,
+                    "line": 225
+                  }
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 10,
+                  "parallelIndex": 1,
+                  "status": "failed",
+                  "duration": 14128,
+                  "error": {
+                    "message": "Error: /credential-intake?token=made-up-never-issued-laneb robots=index, follow ; /invite/accept?token=made-up-never-issued-laneb robots=index, follow \n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 4\n\n- Array []\n+ Array [\n+   \"/credential-intake?token=made-up-never-issued-laneb robots=index, follow \",\n+   \"/invite/accept?token=made-up-never-issued-laneb robots=index, follow \",\n+ ]",
+                    "stack": "Error: /credential-intake?token=made-up-never-issued-laneb robots=index, follow ; /invite/accept?token=made-up-never-issued-laneb robots=index, follow \n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 4\n\n- Array []\n+ Array [\n+   \"/credential-intake?token=made-up-never-issued-laneb robots=index, follow \",\n+   \"/invite/accept?token=made-up-never-issued-laneb robots=index, follow \",\n+ ]\n    at laneb/pw/laneb.spec.ts:225:41",
+                    "location": {
+                      "file": "laneb/pw/laneb.spec.ts",
+                      "column": 41,
+                      "line": 225
+                    },
+                    "snippet": "  223 |   }\n  224 |   await shot(page, \"J9b\", deviceName(info.project.name));\n> 225 |   expect(failures, failures.join(\"; \")).toEqual([]);\n      |                                         ^\n  226 | });\n  227 |\n  228 | test(\"J11a contact then a missing page then Go Back returns to contact\", async ({ page }, info) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "laneb/pw/laneb.spec.ts",
+                        "column": 41,
+                        "line": 225
+                      },
+                      "message": "Error: /credential-intake?token=made-up-never-issued-laneb robots=index, follow ; /invite/accept?token=made-up-never-issued-laneb robots=index, follow \n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 4\n\n- Array []\n+ Array [\n+   \"/credential-intake?token=made-up-never-issued-laneb robots=index, follow \",\n+   \"/invite/accept?token=made-up-never-issued-laneb robots=index, follow \",\n+ ]\n\n  223 |   }\n  224 |   await shot(page, \"J9b\", deviceName(info.project.name));\n> 225 |   expect(failures, failures.join(\"; \")).toEqual([]);\n      |                                         ^\n  226 | });\n  227 |\n  228 | test(\"J11a contact then a missing page then Go Back returns to contact\", async ({ page }, info) => {\n    at laneb/pw/laneb.spec.ts:225:41"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:04:51.264Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2ludml0ZS9hY2NlcHQiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIl0sImNvbnNvbGVFcnJvcnMiOlsiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAxICgpIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDA0ICgpIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAxICgpIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAxICgpIiwicGFnZWVycm9yOiBGYWlsZWQgdG8gZmV0Y2giLCJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "laneb/pw/pw-out/laneb-J9b-never-issued-inv-a9c46-ch-engines-not-to-list-them-tablet/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "laneb/pw/pw-out/laneb-J9b-never-issued-inv-a9c46-ch-engines-not-to-list-them-tablet/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "laneb/pw/laneb.spec.ts",
+                    "column": 41,
+                    "line": 225
+                  }
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 18,
+                  "parallelIndex": 3,
+                  "status": "failed",
+                  "duration": 13939,
+                  "error": {
+                    "message": "Error: /credential-intake?token=made-up-never-issued-laneb robots=index, follow ; /invite/accept?token=made-up-never-issued-laneb robots=index, follow \n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 4\n\n- Array []\n+ Array [\n+   \"/credential-intake?token=made-up-never-issued-laneb robots=index, follow \",\n+   \"/invite/accept?token=made-up-never-issued-laneb robots=index, follow \",\n+ ]",
+                    "stack": "Error: /credential-intake?token=made-up-never-issued-laneb robots=index, follow ; /invite/accept?token=made-up-never-issued-laneb robots=index, follow \n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 4\n\n- Array []\n+ Array [\n+   \"/credential-intake?token=made-up-never-issued-laneb robots=index, follow \",\n+   \"/invite/accept?token=made-up-never-issued-laneb robots=index, follow \",\n+ ]\n    at laneb/pw/laneb.spec.ts:225:41",
+                    "location": {
+                      "file": "laneb/pw/laneb.spec.ts",
+                      "column": 41,
+                      "line": 225
+                    },
+                    "snippet": "  223 |   }\n  224 |   await shot(page, \"J9b\", deviceName(info.project.name));\n> 225 |   expect(failures, failures.join(\"; \")).toEqual([]);\n      |                                         ^\n  226 | });\n  227 |\n  228 | test(\"J11a contact then a missing page then Go Back returns to contact\", async ({ page }, info) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "laneb/pw/laneb.spec.ts",
+                        "column": 41,
+                        "line": 225
+                      },
+                      "message": "Error: /credential-intake?token=made-up-never-issued-laneb robots=index, follow ; /invite/accept?token=made-up-never-issued-laneb robots=index, follow \n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 4\n\n- Array []\n+ Array [\n+   \"/credential-intake?token=made-up-never-issued-laneb robots=index, follow \",\n+   \"/invite/accept?token=made-up-never-issued-laneb robots=index, follow \",\n+ ]\n\n  223 |   }\n  224 |   await shot(page, \"J9b\", deviceName(info.project.name));\n> 225 |   expect(failures, failures.join(\"; \")).toEqual([]);\n      |                                         ^\n  226 | });\n  227 |\n  228 | test(\"J11a contact then a missing page then Go Back returns to contact\", async ({ page }, info) => {\n    at laneb/pw/laneb.spec.ts:225:41"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:05:22.944Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2ludml0ZS9hY2NlcHQiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIl0sImNvbnNvbGVFcnJvcnMiOlsiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAxICgpIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDA0ICgpIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAxICgpIiwiRmFpbGVkIHRvIGxvYWQgcmVzb3VyY2U6IHRoZSBzZXJ2ZXIgcmVzcG9uZGVkIHdpdGggYSBzdGF0dXMgb2YgNDAxICgpIiwicGFnZWVycm9yOiBGYWlsZWQgdG8gZmV0Y2giLCJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "laneb/pw/pw-out/laneb-J9b-never-issued-inv-a9c46-ch-engines-not-to-list-them-mobile/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "laneb/pw/pw-out/laneb-J9b-never-issued-inv-a9c46-ch-engines-not-to-list-them-mobile/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "laneb/pw/laneb.spec.ts",
+                    "column": 41,
+                    "line": 225
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "50bad358aa45444afe45-6311f331b8750409bb05",
+          "file": "laneb.spec.ts",
+          "line": 207,
+          "column": 1
+        },
+        {
+          "title": "J11a contact then a missing page then Go Back returns to contact",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "failed",
+                  "duration": 18834,
+                  "error": {
+                    "message": "Error: expect(page).toHaveURL(expected) failed\n\nExpected pattern: /\\/contact\\/?$/\nReceived string:  \"https://synthex.social/this-page-does-not-exist-laneb-404\"\nTimeout: 10000ms\n\nCall log:\n  - Expect \"toHaveURL\" with timeout 10000ms\n    24 × locator resolved to <html lang=\"en\" class=\"font-sans __variable_355788 __variable_93f4c9 dark\">…</html>\n       - unexpected value \"https://synthex.social/this-page-does-not-exist-laneb-404\"\n",
+                    "stack": "Error: expect(page).toHaveURL(expected) failed\n\nExpected pattern: /\\/contact\\/?$/\nReceived string:  \"https://synthex.social/this-page-does-not-exist-laneb-404\"\nTimeout: 10000ms\n\nCall log:\n  - Expect \"toHaveURL\" with timeout 10000ms\n    24 × locator resolved to <html lang=\"en\" class=\"font-sans __variable_355788 __variable_93f4c9 dark\">…</html>\n       - unexpected value \"https://synthex.social/this-page-does-not-exist-laneb-404\"\n\n    at laneb/pw/laneb.spec.ts:237:22",
+                    "location": {
+                      "file": "laneb/pw/laneb.spec.ts",
+                      "column": 22,
+                      "line": 237
+                    },
+                    "snippet": "  235 |   await pause(page);\n  236 |   await shot(page, \"J11a\", deviceName(info.project.name));\n> 237 |   await expect(page).toHaveURL(/\\/contact\\/?$/);\n      |                      ^\n  238 | });\n  239 |\n  240 | test(\"J12a public pages name New Zealand and the search also finds Australia\", async ({ page }, info) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "laneb/pw/laneb.spec.ts",
+                        "column": 22,
+                        "line": 237
+                      },
+                      "message": "Error: expect(page).toHaveURL(expected) failed\n\nExpected pattern: /\\/contact\\/?$/\nReceived string:  \"https://synthex.social/this-page-does-not-exist-laneb-404\"\nTimeout: 10000ms\n\nCall log:\n  - Expect \"toHaveURL\" with timeout 10000ms\n    24 × locator resolved to <html lang=\"en\" class=\"font-sans __variable_355788 __variable_93f4c9 dark\">…</html>\n       - unexpected value \"https://synthex.social/this-page-does-not-exist-laneb-404\"\n\n\n  235 |   await pause(page);\n  236 |   await shot(page, \"J11a\", deviceName(info.project.name));\n> 237 |   await expect(page).toHaveURL(/\\/contact\\/?$/);\n      |                      ^\n  238 | });\n  239 |\n  240 | test(\"J12a public pages name New Zealand and the search also finds Australia\", async ({ page }, info) => {\n    at laneb/pw/laneb.spec.ts:237:22"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:04:21.039Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwNCAoKSIsIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSIsInBhZ2VlcnJvcjogUmVhY3QgaGFzIGJsb2NrZWQgYSBqYXZhc2NyaXB0OiBVUkwgYXMgYSBzZWN1cml0eSBwcmVjYXV0aW9uLiJdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "laneb/pw/pw-out/laneb-J11a-contact-then-a--7c85b--Go-Back-returns-to-contact-desktop/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "laneb/pw/pw-out/laneb-J11a-contact-then-a--7c85b--Go-Back-returns-to-contact-desktop/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "laneb/pw/laneb.spec.ts",
+                    "column": 22,
+                    "line": 237
+                  }
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 8,
+                  "parallelIndex": 2,
+                  "status": "failed",
+                  "duration": 18870,
+                  "error": {
+                    "message": "Error: expect(page).toHaveURL(expected) failed\n\nExpected pattern: /\\/contact\\/?$/\nReceived string:  \"https://synthex.social/this-page-does-not-exist-laneb-404\"\nTimeout: 10000ms\n\nCall log:\n  - Expect \"toHaveURL\" with timeout 10000ms\n    24 × locator resolved to <html lang=\"en\" class=\"font-sans __variable_355788 __variable_93f4c9 dark\">…</html>\n       - unexpected value \"https://synthex.social/this-page-does-not-exist-laneb-404\"\n",
+                    "stack": "Error: expect(page).toHaveURL(expected) failed\n\nExpected pattern: /\\/contact\\/?$/\nReceived string:  \"https://synthex.social/this-page-does-not-exist-laneb-404\"\nTimeout: 10000ms\n\nCall log:\n  - Expect \"toHaveURL\" with timeout 10000ms\n    24 × locator resolved to <html lang=\"en\" class=\"font-sans __variable_355788 __variable_93f4c9 dark\">…</html>\n       - unexpected value \"https://synthex.social/this-page-does-not-exist-laneb-404\"\n\n    at laneb/pw/laneb.spec.ts:237:22",
+                    "location": {
+                      "file": "laneb/pw/laneb.spec.ts",
+                      "column": 22,
+                      "line": 237
+                    },
+                    "snippet": "  235 |   await pause(page);\n  236 |   await shot(page, \"J11a\", deviceName(info.project.name));\n> 237 |   await expect(page).toHaveURL(/\\/contact\\/?$/);\n      |                      ^\n  238 | });\n  239 |\n  240 | test(\"J12a public pages name New Zealand and the search also finds Australia\", async ({ page }, info) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "laneb/pw/laneb.spec.ts",
+                        "column": 22,
+                        "line": 237
+                      },
+                      "message": "Error: expect(page).toHaveURL(expected) failed\n\nExpected pattern: /\\/contact\\/?$/\nReceived string:  \"https://synthex.social/this-page-does-not-exist-laneb-404\"\nTimeout: 10000ms\n\nCall log:\n  - Expect \"toHaveURL\" with timeout 10000ms\n    24 × locator resolved to <html lang=\"en\" class=\"font-sans __variable_355788 __variable_93f4c9 dark\">…</html>\n       - unexpected value \"https://synthex.social/this-page-does-not-exist-laneb-404\"\n\n\n  235 |   await pause(page);\n  236 |   await shot(page, \"J11a\", deviceName(info.project.name));\n> 237 |   await expect(page).toHaveURL(/\\/contact\\/?$/);\n      |                      ^\n  238 | });\n  239 |\n  240 | test(\"J12a public pages name New Zealand and the search also finds Australia\", async ({ page }, info) => {\n    at laneb/pw/laneb.spec.ts:237:22"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:04:53.729Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwNCAoKSIsIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSIsInBhZ2VlcnJvcjogUmVhY3QgaGFzIGJsb2NrZWQgYSBqYXZhc2NyaXB0OiBVUkwgYXMgYSBzZWN1cml0eSBwcmVjYXV0aW9uLiJdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "laneb/pw/pw-out/laneb-J11a-contact-then-a--7c85b--Go-Back-returns-to-contact-tablet/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "laneb/pw/pw-out/laneb-J11a-contact-then-a--7c85b--Go-Back-returns-to-contact-tablet/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "laneb/pw/laneb.spec.ts",
+                    "column": 22,
+                    "line": 237
+                  }
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 19,
+                  "parallelIndex": 2,
+                  "status": "failed",
+                  "duration": 18731,
+                  "error": {
+                    "message": "Error: expect(page).toHaveURL(expected) failed\n\nExpected pattern: /\\/contact\\/?$/\nReceived string:  \"https://synthex.social/this-page-does-not-exist-laneb-404\"\nTimeout: 10000ms\n\nCall log:\n  - Expect \"toHaveURL\" with timeout 10000ms\n    24 × locator resolved to <html lang=\"en\" class=\"font-sans __variable_355788 __variable_93f4c9 dark\">…</html>\n       - unexpected value \"https://synthex.social/this-page-does-not-exist-laneb-404\"\n",
+                    "stack": "Error: expect(page).toHaveURL(expected) failed\n\nExpected pattern: /\\/contact\\/?$/\nReceived string:  \"https://synthex.social/this-page-does-not-exist-laneb-404\"\nTimeout: 10000ms\n\nCall log:\n  - Expect \"toHaveURL\" with timeout 10000ms\n    24 × locator resolved to <html lang=\"en\" class=\"font-sans __variable_355788 __variable_93f4c9 dark\">…</html>\n       - unexpected value \"https://synthex.social/this-page-does-not-exist-laneb-404\"\n\n    at laneb/pw/laneb.spec.ts:237:22",
+                    "location": {
+                      "file": "laneb/pw/laneb.spec.ts",
+                      "column": 22,
+                      "line": 237
+                    },
+                    "snippet": "  235 |   await pause(page);\n  236 |   await shot(page, \"J11a\", deviceName(info.project.name));\n> 237 |   await expect(page).toHaveURL(/\\/contact\\/?$/);\n      |                      ^\n  238 | });\n  239 |\n  240 | test(\"J12a public pages name New Zealand and the search also finds Australia\", async ({ page }, info) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "laneb/pw/laneb.spec.ts",
+                        "column": 22,
+                        "line": 237
+                      },
+                      "message": "Error: expect(page).toHaveURL(expected) failed\n\nExpected pattern: /\\/contact\\/?$/\nReceived string:  \"https://synthex.social/this-page-does-not-exist-laneb-404\"\nTimeout: 10000ms\n\nCall log:\n  - Expect \"toHaveURL\" with timeout 10000ms\n    24 × locator resolved to <html lang=\"en\" class=\"font-sans __variable_355788 __variable_93f4c9 dark\">…</html>\n       - unexpected value \"https://synthex.social/this-page-does-not-exist-laneb-404\"\n\n\n  235 |   await pause(page);\n  236 |   await shot(page, \"J11a\", deviceName(info.project.name));\n> 237 |   await expect(page).toHaveURL(/\\/contact\\/?$/);\n      |                      ^\n  238 | });\n  239 |\n  240 | test(\"J12a public pages name New Zealand and the search also finds Australia\", async ({ page }, info) => {\n    at laneb/pw/laneb.spec.ts:237:22"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:05:25.222Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSJdLCJjb25zb2xlRXJyb3JzIjpbIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwNCAoKSIsIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDQwMSAoKSIsInBhZ2VlcnJvcjogUmVhY3QgaGFzIGJsb2NrZWQgYSBqYXZhc2NyaXB0OiBVUkwgYXMgYSBzZWN1cml0eSBwcmVjYXV0aW9uLiJdLCJiYWRSZXNwb25zZXMiOltdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "laneb/pw/pw-out/laneb-J11a-contact-then-a--7c85b--Go-Back-returns-to-contact-mobile/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "laneb/pw/pw-out/laneb-J11a-contact-then-a--7c85b--Go-Back-returns-to-contact-mobile/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "laneb/pw/laneb.spec.ts",
+                    "column": 22,
+                    "line": 237
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "50bad358aa45444afe45-22a407d5ae90bbae260c",
+          "file": "laneb.spec.ts",
+          "line": 228,
+          "column": 1
+        },
+        {
+          "title": "J12a public pages name New Zealand and the search also finds Australia",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 14171,
+                  "error": {
+                    "message": "Error: At least one page must name New Zealand. /: nz=false au=true; /opportunity-map: nz=false au=false; /contact: nz=false au=false; /privacy: nz=false au=true; /terms: nz=false au=true\n\nexpect(received).toBeTruthy()\n\nReceived: false",
+                    "stack": "Error: At least one page must name New Zealand. /: nz=false au=true; /opportunity-map: nz=false au=false; /contact: nz=false au=false; /privacy: nz=false au=true; /terms: nz=false au=true\n\nexpect(received).toBeTruthy()\n\nReceived: false\n    at laneb/pw/laneb.spec.ts:256:82",
+                    "location": {
+                      "file": "laneb/pw/laneb.spec.ts",
+                      "column": 82,
+                      "line": 256
+                    },
+                    "snippet": "  254 |   await shot(page, \"J12a\", deviceName(info.project.name));\n  255 |   expect(foundAu, `Australia search must work. ${seen.join(\"; \")}`).toBeTruthy();\n> 256 |   expect(foundNz, `At least one page must name New Zealand. ${seen.join(\"; \")}`).toBeTruthy();\n      |                                                                                  ^\n  257 | });\n  258 |\n  259 | async function healthStatus(page: Page, path: string) {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "laneb/pw/laneb.spec.ts",
+                        "column": 82,
+                        "line": 256
+                      },
+                      "message": "Error: At least one page must name New Zealand. /: nz=false au=true; /opportunity-map: nz=false au=false; /contact: nz=false au=false; /privacy: nz=false au=true; /terms: nz=false au=true\n\nexpect(received).toBeTruthy()\n\nReceived: false\n\n  254 |   await shot(page, \"J12a\", deviceName(info.project.name));\n  255 |   expect(foundAu, `Australia search must work. ${seen.join(\"; \")}`).toBeTruthy();\n> 256 |   expect(foundNz, `At least one page must name New Zealand. ${seen.join(\"; \")}`).toBeTruthy();\n      |                                                                                  ^\n  257 | });\n  258 |\n  259 | async function healthStatus(page: Page, path: string) {\n    at laneb/pw/laneb.spec.ts:256:82"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:04:24.154Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiXSwiY29uc29sZUVycm9ycyI6W10sImJhZFJlc3BvbnNlcyI6W119"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "laneb/pw/pw-out/laneb-J12a-public-pages-na-76348-search-also-finds-Australia-desktop/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "laneb/pw/pw-out/laneb-J12a-public-pages-na-76348-search-also-finds-Australia-desktop/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "laneb/pw/laneb.spec.ts",
+                    "column": 82,
+                    "line": 256
+                  }
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 11,
+                  "parallelIndex": 3,
+                  "status": "failed",
+                  "duration": 15065,
+                  "error": {
+                    "message": "Error: At least one page must name New Zealand. /: nz=false au=true; /opportunity-map: nz=false au=false; /contact: nz=false au=false; /privacy: nz=false au=true; /terms: nz=false au=true\n\nexpect(received).toBeTruthy()\n\nReceived: false",
+                    "stack": "Error: At least one page must name New Zealand. /: nz=false au=true; /opportunity-map: nz=false au=false; /contact: nz=false au=false; /privacy: nz=false au=true; /terms: nz=false au=true\n\nexpect(received).toBeTruthy()\n\nReceived: false\n    at laneb/pw/laneb.spec.ts:256:82",
+                    "location": {
+                      "file": "laneb/pw/laneb.spec.ts",
+                      "column": 82,
+                      "line": 256
+                    },
+                    "snippet": "  254 |   await shot(page, \"J12a\", deviceName(info.project.name));\n  255 |   expect(foundAu, `Australia search must work. ${seen.join(\"; \")}`).toBeTruthy();\n> 256 |   expect(foundNz, `At least one page must name New Zealand. ${seen.join(\"; \")}`).toBeTruthy();\n      |                                                                                  ^\n  257 | });\n  258 |\n  259 | async function healthStatus(page: Page, path: string) {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "laneb/pw/laneb.spec.ts",
+                        "column": 82,
+                        "line": 256
+                      },
+                      "message": "Error: At least one page must name New Zealand. /: nz=false au=true; /opportunity-map: nz=false au=false; /contact: nz=false au=false; /privacy: nz=false au=true; /terms: nz=false au=true\n\nexpect(received).toBeTruthy()\n\nReceived: false\n\n  254 |   await shot(page, \"J12a\", deviceName(info.project.name));\n  255 |   expect(foundAu, `Australia search must work. ${seen.join(\"; \")}`).toBeTruthy();\n> 256 |   expect(foundNz, `At least one page must name New Zealand. ${seen.join(\"; \")}`).toBeTruthy();\n      |                                                                                  ^\n  257 | });\n  258 |\n  259 | async function healthStatus(page: Page, path: string) {\n    at laneb/pw/laneb.spec.ts:256:82"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:04:53.972Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiXSwiY29uc29sZUVycm9ycyI6W10sImJhZFJlc3BvbnNlcyI6W119"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "laneb/pw/pw-out/laneb-J12a-public-pages-na-76348-search-also-finds-Australia-tablet/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "laneb/pw/pw-out/laneb-J12a-public-pages-na-76348-search-also-finds-Australia-tablet/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "laneb/pw/laneb.spec.ts",
+                    "column": 82,
+                    "line": 256
+                  }
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 16,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 14527,
+                  "error": {
+                    "message": "Error: At least one page must name New Zealand. /: nz=false au=true; /opportunity-map: nz=false au=false; /contact: nz=false au=false; /privacy: nz=false au=true; /terms: nz=false au=true\n\nexpect(received).toBeTruthy()\n\nReceived: false",
+                    "stack": "Error: At least one page must name New Zealand. /: nz=false au=true; /opportunity-map: nz=false au=false; /contact: nz=false au=false; /privacy: nz=false au=true; /terms: nz=false au=true\n\nexpect(received).toBeTruthy()\n\nReceived: false\n    at laneb/pw/laneb.spec.ts:256:82",
+                    "location": {
+                      "file": "laneb/pw/laneb.spec.ts",
+                      "column": 82,
+                      "line": 256
+                    },
+                    "snippet": "  254 |   await shot(page, \"J12a\", deviceName(info.project.name));\n  255 |   expect(foundAu, `Australia search must work. ${seen.join(\"; \")}`).toBeTruthy();\n> 256 |   expect(foundNz, `At least one page must name New Zealand. ${seen.join(\"; \")}`).toBeTruthy();\n      |                                                                                  ^\n  257 | });\n  258 |\n  259 | async function healthStatus(page: Page, path: string) {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "laneb/pw/laneb.spec.ts",
+                        "column": 82,
+                        "line": 256
+                      },
+                      "message": "Error: At least one page must name New Zealand. /: nz=false au=true; /opportunity-map: nz=false au=false; /contact: nz=false au=false; /privacy: nz=false au=true; /terms: nz=false au=true\n\nexpect(received).toBeTruthy()\n\nReceived: false\n\n  254 |   await shot(page, \"J12a\", deviceName(info.project.name));\n  255 |   expect(foundAu, `Australia search must work. ${seen.join(\"; \")}`).toBeTruthy();\n> 256 |   expect(foundNz, `At least one page must name New Zealand. ${seen.join(\"; \")}`).toBeTruthy();\n      |                                                                                  ^\n  257 | });\n  258 |\n  259 | async function healthStatus(page: Page, path: string) {\n    at laneb/pw/laneb.spec.ts:256:82"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:05:25.508Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiXSwiY29uc29sZUVycm9ycyI6W10sImJhZFJlc3BvbnNlcyI6W119"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "laneb/pw/pw-out/laneb-J12a-public-pages-na-76348-search-also-finds-Australia-mobile/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "laneb/pw/pw-out/laneb-J12a-public-pages-na-76348-search-also-finds-Australia-mobile/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "laneb/pw/laneb.spec.ts",
+                    "column": 82,
+                    "line": 256
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "50bad358aa45444afe45-eaa934100a181c327d6e",
+          "file": "laneb.spec.ts",
+          "line": 240,
+          "column": 1
+        },
+        {
+          "title": "J13a /api/health status is healthy",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "failed",
+                  "duration": 3122,
+                  "error": {
+                    "message": "Error: {\"status\":\"unhealthy\",\"timestamp\":\"2026-12-21T18:04:34.375Z\",\"version\":\"2.0.1\",\"buildId\":\"173919a\",\"environment\":\"production\",\"region\":\"sfo1\",\"uptime\":386,\"responseTime\":1194,\"env\":{\"required\":\"ok\",\"warnings\":[\"Missing recommended: OPENROUTER_API_KEY\"]},\"checks\":{\"database\":{\"status\":\"healthy\",\"latency\":1194,\"message\":\"Connected\"},\"cache\":{\"status\":\"healthy\",\"latency\":141,\"message\":\"Implementation\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"",
+                    "stack": "Error: {\"status\":\"unhealthy\",\"timestamp\":\"2026-12-21T18:04:34.375Z\",\"version\":\"2.0.1\",\"buildId\":\"173919a\",\"environment\":\"production\",\"region\":\"sfo1\",\"uptime\":386,\"responseTime\":1194,\"env\":{\"required\":\"ok\",\"warnings\":[\"Missing recommended: OPENROUTER_API_KEY\"]},\"checks\":{\"database\":{\"status\":\"healthy\",\"latency\":1194,\"message\":\"Connected\"},\"cache\":{\"status\":\"healthy\",\"latency\":141,\"message\":\"Implementation\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n    at laneb/pw/laneb.spec.ts:275:42",
+                    "location": {
+                      "file": "laneb/pw/laneb.spec.ts",
+                      "column": 42,
+                      "line": 275
+                    },
+                    "snippet": "  273 |   const { json, raw } = await healthStatus(page, \"/api/health\");\n  274 |   await shot(page, \"J13a\", deviceName(info.project.name));\n> 275 |   expect(json.status, raw.slice(0, 400)).toBe(\"healthy\");\n      |                                          ^\n  276 | });\n  277 |\n  278 | test(\"J13b /api/health/ai status is healthy\", async ({ page }, info) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "laneb/pw/laneb.spec.ts",
+                        "column": 42,
+                        "line": 275
+                      },
+                      "message": "Error: {\"status\":\"unhealthy\",\"timestamp\":\"2026-12-21T18:04:34.375Z\",\"version\":\"2.0.1\",\"buildId\":\"173919a\",\"environment\":\"production\",\"region\":\"sfo1\",\"uptime\":386,\"responseTime\":1194,\"env\":{\"required\":\"ok\",\"warnings\":[\"Missing recommended: OPENROUTER_API_KEY\"]},\"checks\":{\"database\":{\"status\":\"healthy\",\"latency\":1194,\"message\":\"Connected\"},\"cache\":{\"status\":\"healthy\",\"latency\":141,\"message\":\"Implementation\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n\n  273 |   const { json, raw } = await healthStatus(page, \"/api/health\");\n  274 |   await shot(page, \"J13a\", deviceName(info.project.name));\n> 275 |   expect(json.status, raw.slice(0, 400)).toBe(\"healthy\");\n      |                                          ^\n  276 | });\n  277 |\n  278 | test(\"J13b /api/health/ai status is healthy\", async ({ page }, info) => {\n    at laneb/pw/laneb.spec.ts:275:42"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:04:32.959Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA1MDMgKCkiXSwiYmFkUmVzcG9uc2VzIjpbIjUwMyAvYXBpL2hlYWx0aCJdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "laneb/pw/pw-out/laneb-J13a-api-health-status-is-healthy-desktop/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "laneb/pw/pw-out/laneb-J13a-api-health-status-is-healthy-desktop/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "laneb/pw/laneb.spec.ts",
+                    "column": 42,
+                    "line": 275
+                  }
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 9,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 2188,
+                  "error": {
+                    "message": "Error: {\"status\":\"unhealthy\",\"timestamp\":\"2026-12-21T18:05:04.942Z\",\"version\":\"2.0.1\",\"buildId\":\"173919a\",\"environment\":\"production\",\"region\":\"sfo1\",\"uptime\":417,\"responseTime\":171,\"env\":{\"required\":\"ok\",\"warnings\":[\"Missing recommended: OPENROUTER_API_KEY\"]},\"checks\":{\"database\":{\"status\":\"healthy\",\"latency\":171,\"message\":\"Connected\"},\"cache\":{\"status\":\"healthy\",\"latency\":138,\"message\":\"Implementation: \n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"",
+                    "stack": "Error: {\"status\":\"unhealthy\",\"timestamp\":\"2026-12-21T18:05:04.942Z\",\"version\":\"2.0.1\",\"buildId\":\"173919a\",\"environment\":\"production\",\"region\":\"sfo1\",\"uptime\":417,\"responseTime\":171,\"env\":{\"required\":\"ok\",\"warnings\":[\"Missing recommended: OPENROUTER_API_KEY\"]},\"checks\":{\"database\":{\"status\":\"healthy\",\"latency\":171,\"message\":\"Connected\"},\"cache\":{\"status\":\"healthy\",\"latency\":138,\"message\":\"Implementation: \n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n    at laneb/pw/laneb.spec.ts:275:42",
+                    "location": {
+                      "file": "laneb/pw/laneb.spec.ts",
+                      "column": 42,
+                      "line": 275
+                    },
+                    "snippet": "  273 |   const { json, raw } = await healthStatus(page, \"/api/health\");\n  274 |   await shot(page, \"J13a\", deviceName(info.project.name));\n> 275 |   expect(json.status, raw.slice(0, 400)).toBe(\"healthy\");\n      |                                          ^\n  276 | });\n  277 |\n  278 | test(\"J13b /api/health/ai status is healthy\", async ({ page }, info) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "laneb/pw/laneb.spec.ts",
+                        "column": 42,
+                        "line": 275
+                      },
+                      "message": "Error: {\"status\":\"unhealthy\",\"timestamp\":\"2026-12-21T18:05:04.942Z\",\"version\":\"2.0.1\",\"buildId\":\"173919a\",\"environment\":\"production\",\"region\":\"sfo1\",\"uptime\":417,\"responseTime\":171,\"env\":{\"required\":\"ok\",\"warnings\":[\"Missing recommended: OPENROUTER_API_KEY\"]},\"checks\":{\"database\":{\"status\":\"healthy\",\"latency\":171,\"message\":\"Connected\"},\"cache\":{\"status\":\"healthy\",\"latency\":138,\"message\":\"Implementation: \n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n\n  273 |   const { json, raw } = await healthStatus(page, \"/api/health\");\n  274 |   await shot(page, \"J13a\", deviceName(info.project.name));\n> 275 |   expect(json.status, raw.slice(0, 400)).toBe(\"healthy\");\n      |                                          ^\n  276 | });\n  277 |\n  278 | test(\"J13b /api/health/ai status is healthy\", async ({ page }, info) => {\n    at laneb/pw/laneb.spec.ts:275:42"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:05:04.559Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA1MDMgKCkiXSwiYmFkUmVzcG9uc2VzIjpbIjUwMyAvYXBpL2hlYWx0aCJdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "laneb/pw/pw-out/laneb-J13a-api-health-status-is-healthy-tablet/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "laneb/pw/pw-out/laneb-J13a-api-health-status-is-healthy-tablet/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "laneb/pw/laneb.spec.ts",
+                    "column": 42,
+                    "line": 275
+                  }
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 17,
+                  "parallelIndex": 1,
+                  "status": "failed",
+                  "duration": 2180,
+                  "error": {
+                    "message": "Error: {\"status\":\"unhealthy\",\"timestamp\":\"2026-12-21T18:05:37.287Z\",\"version\":\"2.0.1\",\"buildId\":\"173919a\",\"environment\":\"production\",\"region\":\"sfo1\",\"uptime\":449,\"responseTime\":171,\"env\":{\"required\":\"ok\",\"warnings\":[\"Missing recommended: OPENROUTER_API_KEY\"]},\"checks\":{\"database\":{\"status\":\"healthy\",\"latency\":171,\"message\":\"Connected\"},\"cache\":{\"status\":\"healthy\",\"latency\":139,\"message\":\"Implementation: \n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"",
+                    "stack": "Error: {\"status\":\"unhealthy\",\"timestamp\":\"2026-12-21T18:05:37.287Z\",\"version\":\"2.0.1\",\"buildId\":\"173919a\",\"environment\":\"production\",\"region\":\"sfo1\",\"uptime\":449,\"responseTime\":171,\"env\":{\"required\":\"ok\",\"warnings\":[\"Missing recommended: OPENROUTER_API_KEY\"]},\"checks\":{\"database\":{\"status\":\"healthy\",\"latency\":171,\"message\":\"Connected\"},\"cache\":{\"status\":\"healthy\",\"latency\":139,\"message\":\"Implementation: \n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n    at laneb/pw/laneb.spec.ts:275:42",
+                    "location": {
+                      "file": "laneb/pw/laneb.spec.ts",
+                      "column": 42,
+                      "line": 275
+                    },
+                    "snippet": "  273 |   const { json, raw } = await healthStatus(page, \"/api/health\");\n  274 |   await shot(page, \"J13a\", deviceName(info.project.name));\n> 275 |   expect(json.status, raw.slice(0, 400)).toBe(\"healthy\");\n      |                                          ^\n  276 | });\n  277 |\n  278 | test(\"J13b /api/health/ai status is healthy\", async ({ page }, info) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "laneb/pw/laneb.spec.ts",
+                        "column": 42,
+                        "line": 275
+                      },
+                      "message": "Error: {\"status\":\"unhealthy\",\"timestamp\":\"2026-12-21T18:05:37.287Z\",\"version\":\"2.0.1\",\"buildId\":\"173919a\",\"environment\":\"production\",\"region\":\"sfo1\",\"uptime\":449,\"responseTime\":171,\"env\":{\"required\":\"ok\",\"warnings\":[\"Missing recommended: OPENROUTER_API_KEY\"]},\"checks\":{\"database\":{\"status\":\"healthy\",\"latency\":171,\"message\":\"Connected\"},\"cache\":{\"status\":\"healthy\",\"latency\":139,\"message\":\"Implementation: \n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n\n  273 |   const { json, raw } = await healthStatus(page, \"/api/health\");\n  274 |   await shot(page, \"J13a\", deviceName(info.project.name));\n> 275 |   expect(json.status, raw.slice(0, 400)).toBe(\"healthy\");\n      |                                          ^\n  276 | });\n  277 |\n  278 | test(\"J13b /api/health/ai status is healthy\", async ({ page }, info) => {\n    at laneb/pw/laneb.spec.ts:275:42"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:05:36.861Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA1MDMgKCkiXSwiYmFkUmVzcG9uc2VzIjpbIjUwMyAvYXBpL2hlYWx0aCJdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "laneb/pw/pw-out/laneb-J13a-api-health-status-is-healthy-mobile/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "laneb/pw/pw-out/laneb-J13a-api-health-status-is-healthy-mobile/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "laneb/pw/laneb.spec.ts",
+                    "column": 42,
+                    "line": 275
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "50bad358aa45444afe45-ecde611f40ffa9e73293",
+          "file": "laneb.spec.ts",
+          "line": 272,
+          "column": 1
+        },
+        {
+          "title": "J13b /api/health/ai status is healthy",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 3,
+                  "status": "failed",
+                  "duration": 1922,
+                  "error": {
+                    "message": "Error: {\"status\":\"unhealthy\",\"latencyMs\":0,\"error\":\"No AI provider configured (OPENAI_API_KEY / OPENROUTER_API_KEY missing)\",\"timestamp\":\"2026-12-21T18:04:34.176Z\"}\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"",
+                    "stack": "Error: {\"status\":\"unhealthy\",\"latencyMs\":0,\"error\":\"No AI provider configured (OPENAI_API_KEY / OPENROUTER_API_KEY missing)\",\"timestamp\":\"2026-12-21T18:04:34.176Z\"}\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n    at laneb/pw/laneb.spec.ts:281:42",
+                    "location": {
+                      "file": "laneb/pw/laneb.spec.ts",
+                      "column": 42,
+                      "line": 281
+                    },
+                    "snippet": "  279 |   const { json, raw } = await healthStatus(page, \"/api/health/ai\");\n  280 |   await shot(page, \"J13b\", deviceName(info.project.name));\n> 281 |   expect(json.status, raw.slice(0, 400)).toBe(\"healthy\");\n      |                                          ^\n  282 | });\n  283 |\n  284 | test(\"J13c /api/health/email status is healthy\", async ({ page }, info) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "laneb/pw/laneb.spec.ts",
+                        "column": 42,
+                        "line": 281
+                      },
+                      "message": "Error: {\"status\":\"unhealthy\",\"latencyMs\":0,\"error\":\"No AI provider configured (OPENAI_API_KEY / OPENROUTER_API_KEY missing)\",\"timestamp\":\"2026-12-21T18:04:34.176Z\"}\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n\n  279 |   const { json, raw } = await healthStatus(page, \"/api/health/ai\");\n  280 |   await shot(page, \"J13b\", deviceName(info.project.name));\n> 281 |   expect(json.status, raw.slice(0, 400)).toBe(\"healthy\");\n      |                                          ^\n  282 | });\n  283 |\n  284 | test(\"J13c /api/health/email status is healthy\", async ({ page }, info) => {\n    at laneb/pw/laneb.spec.ts:281:42"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:04:33.847Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA1MDMgKCkiXSwiYmFkUmVzcG9uc2VzIjpbIjUwMyAvYXBpL2hlYWx0aC9haSJdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "laneb/pw/pw-out/laneb-J13b-api-health-ai-status-is-healthy-desktop/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "laneb/pw/pw-out/laneb-J13b-api-health-ai-status-is-healthy-desktop/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "laneb/pw/laneb.spec.ts",
+                    "column": 42,
+                    "line": 281
+                  }
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 12,
+                  "parallelIndex": 1,
+                  "status": "failed",
+                  "duration": 1967,
+                  "error": {
+                    "message": "Error: {\"status\":\"unhealthy\",\"latencyMs\":0,\"error\":\"No AI provider configured (OPENAI_API_KEY / OPENROUTER_API_KEY missing)\",\"timestamp\":\"2026-12-21T18:05:06.172Z\"}\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"",
+                    "stack": "Error: {\"status\":\"unhealthy\",\"latencyMs\":0,\"error\":\"No AI provider configured (OPENAI_API_KEY / OPENROUTER_API_KEY missing)\",\"timestamp\":\"2026-12-21T18:05:06.172Z\"}\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n    at laneb/pw/laneb.spec.ts:281:42",
+                    "location": {
+                      "file": "laneb/pw/laneb.spec.ts",
+                      "column": 42,
+                      "line": 281
+                    },
+                    "snippet": "  279 |   const { json, raw } = await healthStatus(page, \"/api/health/ai\");\n  280 |   await shot(page, \"J13b\", deviceName(info.project.name));\n> 281 |   expect(json.status, raw.slice(0, 400)).toBe(\"healthy\");\n      |                                          ^\n  282 | });\n  283 |\n  284 | test(\"J13c /api/health/email status is healthy\", async ({ page }, info) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "laneb/pw/laneb.spec.ts",
+                        "column": 42,
+                        "line": 281
+                      },
+                      "message": "Error: {\"status\":\"unhealthy\",\"latencyMs\":0,\"error\":\"No AI provider configured (OPENAI_API_KEY / OPENROUTER_API_KEY missing)\",\"timestamp\":\"2026-12-21T18:05:06.172Z\"}\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n\n  279 |   const { json, raw } = await healthStatus(page, \"/api/health/ai\");\n  280 |   await shot(page, \"J13b\", deviceName(info.project.name));\n> 281 |   expect(json.status, raw.slice(0, 400)).toBe(\"healthy\");\n      |                                          ^\n  282 | });\n  283 |\n  284 | test(\"J13c /api/health/email status is healthy\", async ({ page }, info) => {\n    at laneb/pw/laneb.spec.ts:281:42"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:05:05.848Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA1MDMgKCkiXSwiYmFkUmVzcG9uc2VzIjpbIjUwMyAvYXBpL2hlYWx0aC9haSJdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "laneb/pw/pw-out/laneb-J13b-api-health-ai-status-is-healthy-tablet/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "laneb/pw/pw-out/laneb-J13b-api-health-ai-status-is-healthy-tablet/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "laneb/pw/laneb.spec.ts",
+                    "column": 42,
+                    "line": 281
+                  }
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 20,
+                  "parallelIndex": 3,
+                  "status": "failed",
+                  "duration": 2165,
+                  "error": {
+                    "message": "Error: {\"status\":\"unhealthy\",\"latencyMs\":0,\"error\":\"No AI provider configured (OPENAI_API_KEY / OPENROUTER_API_KEY missing)\",\"timestamp\":\"2026-12-21T18:05:37.705Z\"}\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"",
+                    "stack": "Error: {\"status\":\"unhealthy\",\"latencyMs\":0,\"error\":\"No AI provider configured (OPENAI_API_KEY / OPENROUTER_API_KEY missing)\",\"timestamp\":\"2026-12-21T18:05:37.705Z\"}\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n    at laneb/pw/laneb.spec.ts:281:42",
+                    "location": {
+                      "file": "laneb/pw/laneb.spec.ts",
+                      "column": 42,
+                      "line": 281
+                    },
+                    "snippet": "  279 |   const { json, raw } = await healthStatus(page, \"/api/health/ai\");\n  280 |   await shot(page, \"J13b\", deviceName(info.project.name));\n> 281 |   expect(json.status, raw.slice(0, 400)).toBe(\"healthy\");\n      |                                          ^\n  282 | });\n  283 |\n  284 | test(\"J13c /api/health/email status is healthy\", async ({ page }, info) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "laneb/pw/laneb.spec.ts",
+                        "column": 42,
+                        "line": 281
+                      },
+                      "message": "Error: {\"status\":\"unhealthy\",\"latencyMs\":0,\"error\":\"No AI provider configured (OPENAI_API_KEY / OPENROUTER_API_KEY missing)\",\"timestamp\":\"2026-12-21T18:05:37.705Z\"}\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n\n  279 |   const { json, raw } = await healthStatus(page, \"/api/health/ai\");\n  280 |   await shot(page, \"J13b\", deviceName(info.project.name));\n> 281 |   expect(json.status, raw.slice(0, 400)).toBe(\"healthy\");\n      |                                          ^\n  282 | });\n  283 |\n  284 | test(\"J13c /api/health/email status is healthy\", async ({ page }, info) => {\n    at laneb/pw/laneb.spec.ts:281:42"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:05:37.229Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA1MDMgKCkiXSwiYmFkUmVzcG9uc2VzIjpbIjUwMyAvYXBpL2hlYWx0aC9haSJdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "laneb/pw/pw-out/laneb-J13b-api-health-ai-status-is-healthy-mobile/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "laneb/pw/pw-out/laneb-J13b-api-health-ai-status-is-healthy-mobile/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "laneb/pw/laneb.spec.ts",
+                    "column": 42,
+                    "line": 281
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "50bad358aa45444afe45-558940f13a63d9f04cdf",
+          "file": "laneb.spec.ts",
+          "line": 278,
+          "column": 1
+        },
+        {
+          "title": "J13c /api/health/email status is healthy",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 3,
+                  "status": "failed",
+                  "duration": 2147,
+                  "error": {
+                    "message": "Error: {\"status\":\"unhealthy\",\"latencyMs\":165,\"provider\":\"sendgrid\",\"error\":\"sendgrid returned 401: Unauthorized\",\"timestamp\":\"2026-12-21T18:04:36.629Z\"}\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"",
+                    "stack": "Error: {\"status\":\"unhealthy\",\"latencyMs\":165,\"provider\":\"sendgrid\",\"error\":\"sendgrid returned 401: Unauthorized\",\"timestamp\":\"2026-12-21T18:04:36.629Z\"}\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n    at laneb/pw/laneb.spec.ts:287:42",
+                    "location": {
+                      "file": "laneb/pw/laneb.spec.ts",
+                      "column": 42,
+                      "line": 287
+                    },
+                    "snippet": "  285 |   const { json, raw } = await healthStatus(page, \"/api/health/email\");\n  286 |   await shot(page, \"J13c\", deviceName(info.project.name));\n> 287 |   expect(json.status, raw.slice(0, 400)).toBe(\"healthy\");\n      |                                          ^\n  288 | });\n  289 |\n  290 | test(\"J13d /api/health/db status is healthy\", async ({ page }, info) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "laneb/pw/laneb.spec.ts",
+                        "column": 42,
+                        "line": 287
+                      },
+                      "message": "Error: {\"status\":\"unhealthy\",\"latencyMs\":165,\"provider\":\"sendgrid\",\"error\":\"sendgrid returned 401: Unauthorized\",\"timestamp\":\"2026-12-21T18:04:36.629Z\"}\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n\n  285 |   const { json, raw } = await healthStatus(page, \"/api/health/email\");\n  286 |   await shot(page, \"J13c\", deviceName(info.project.name));\n> 287 |   expect(json.status, raw.slice(0, 400)).toBe(\"healthy\");\n      |                                          ^\n  288 | });\n  289 |\n  290 | test(\"J13d /api/health/db status is healthy\", async ({ page }, info) => {\n    at laneb/pw/laneb.spec.ts:287:42"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:04:36.063Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA1MDMgKCkiXSwiYmFkUmVzcG9uc2VzIjpbIjUwMyAvYXBpL2hlYWx0aC9lbWFpbCJdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "laneb/pw/pw-out/laneb-J13c-api-health-email-status-is-healthy-desktop/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "laneb/pw/pw-out/laneb-J13c-api-health-email-status-is-healthy-desktop/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "laneb/pw/laneb.spec.ts",
+                    "column": 42,
+                    "line": 287
+                  }
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 13,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 2284,
+                  "error": {
+                    "message": "Error: {\"status\":\"unhealthy\",\"latencyMs\":191,\"provider\":\"sendgrid\",\"error\":\"sendgrid returned 401: Unauthorized\",\"timestamp\":\"2026-12-21T18:05:07.593Z\"}\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"",
+                    "stack": "Error: {\"status\":\"unhealthy\",\"latencyMs\":191,\"provider\":\"sendgrid\",\"error\":\"sendgrid returned 401: Unauthorized\",\"timestamp\":\"2026-12-21T18:05:07.593Z\"}\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n    at laneb/pw/laneb.spec.ts:287:42",
+                    "location": {
+                      "file": "laneb/pw/laneb.spec.ts",
+                      "column": 42,
+                      "line": 287
+                    },
+                    "snippet": "  285 |   const { json, raw } = await healthStatus(page, \"/api/health/email\");\n  286 |   await shot(page, \"J13c\", deviceName(info.project.name));\n> 287 |   expect(json.status, raw.slice(0, 400)).toBe(\"healthy\");\n      |                                          ^\n  288 | });\n  289 |\n  290 | test(\"J13d /api/health/db status is healthy\", async ({ page }, info) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "laneb/pw/laneb.spec.ts",
+                        "column": 42,
+                        "line": 287
+                      },
+                      "message": "Error: {\"status\":\"unhealthy\",\"latencyMs\":191,\"provider\":\"sendgrid\",\"error\":\"sendgrid returned 401: Unauthorized\",\"timestamp\":\"2026-12-21T18:05:07.593Z\"}\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n\n  285 |   const { json, raw } = await healthStatus(page, \"/api/health/email\");\n  286 |   await shot(page, \"J13c\", deviceName(info.project.name));\n> 287 |   expect(json.status, raw.slice(0, 400)).toBe(\"healthy\");\n      |                                          ^\n  288 | });\n  289 |\n  290 | test(\"J13d /api/health/db status is healthy\", async ({ page }, info) => {\n    at laneb/pw/laneb.spec.ts:287:42"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:05:07.048Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA1MDMgKCkiXSwiYmFkUmVzcG9uc2VzIjpbIjUwMyAvYXBpL2hlYWx0aC9lbWFpbCJdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "laneb/pw/pw-out/laneb-J13c-api-health-email-status-is-healthy-tablet/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "laneb/pw/pw-out/laneb-J13c-api-health-email-status-is-healthy-tablet/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "laneb/pw/laneb.spec.ts",
+                    "column": 42,
+                    "line": 287
+                  }
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 21,
+                  "parallelIndex": 1,
+                  "status": "failed",
+                  "duration": 2066,
+                  "error": {
+                    "message": "Error: {\"status\":\"unhealthy\",\"latencyMs\":151,\"provider\":\"sendgrid\",\"error\":\"sendgrid returned 401: Unauthorized\",\"timestamp\":\"2026-12-21T18:05:39.772Z\"}\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"",
+                    "stack": "Error: {\"status\":\"unhealthy\",\"latencyMs\":151,\"provider\":\"sendgrid\",\"error\":\"sendgrid returned 401: Unauthorized\",\"timestamp\":\"2026-12-21T18:05:39.772Z\"}\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n    at laneb/pw/laneb.spec.ts:287:42",
+                    "location": {
+                      "file": "laneb/pw/laneb.spec.ts",
+                      "column": 42,
+                      "line": 287
+                    },
+                    "snippet": "  285 |   const { json, raw } = await healthStatus(page, \"/api/health/email\");\n  286 |   await shot(page, \"J13c\", deviceName(info.project.name));\n> 287 |   expect(json.status, raw.slice(0, 400)).toBe(\"healthy\");\n      |                                          ^\n  288 | });\n  289 |\n  290 | test(\"J13d /api/health/db status is healthy\", async ({ page }, info) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "laneb/pw/laneb.spec.ts",
+                        "column": 42,
+                        "line": 287
+                      },
+                      "message": "Error: {\"status\":\"unhealthy\",\"latencyMs\":151,\"provider\":\"sendgrid\",\"error\":\"sendgrid returned 401: Unauthorized\",\"timestamp\":\"2026-12-21T18:05:39.772Z\"}\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"healthy\"\nReceived: \"unhealthy\"\n\n  285 |   const { json, raw } = await healthStatus(page, \"/api/health/email\");\n  286 |   await shot(page, \"J13c\", deviceName(info.project.name));\n> 287 |   expect(json.status, raw.slice(0, 400)).toBe(\"healthy\");\n      |                                          ^\n  288 | });\n  289 |\n  290 | test(\"J13d /api/health/db status is healthy\", async ({ page }, info) => {\n    at laneb/pw/laneb.spec.ts:287:42"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:05:39.280Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA1MDMgKCkiXSwiYmFkUmVzcG9uc2VzIjpbIjUwMyAvYXBpL2hlYWx0aC9lbWFpbCJdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "laneb/pw/pw-out/laneb-J13c-api-health-email-status-is-healthy-mobile/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "laneb/pw/pw-out/laneb-J13c-api-health-email-status-is-healthy-mobile/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "laneb/pw/laneb.spec.ts",
+                    "column": 42,
+                    "line": 287
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "50bad358aa45444afe45-f6bd8538368e28203e5c",
+          "file": "laneb.spec.ts",
+          "line": 284,
+          "column": 1
+        },
+        {
+          "title": "J13d /api/health/db status is healthy",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 2076,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:04:36.351Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6W10sImJhZFJlc3BvbnNlcyI6W119"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 14,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2164,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:05:08.633Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6W10sImJhZFJlc3BvbnNlcyI6W119"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 22,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 2220,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:05:39.719Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6W10sImJhZFJlc3BvbnNlcyI6W119"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "50bad358aa45444afe45-91665d8fa51540012b34",
+          "file": "laneb.spec.ts",
+          "line": 290,
+          "column": 1
+        },
+        {
+          "title": "J13e /api/health/redis status is healthy",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 7,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 2071,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:04:38.544Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6W10sImJhZFJlc3BvbnNlcyI6W119"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tablet",
+              "projectName": "tablet",
+              "results": [
+                {
+                  "workerIndex": 15,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 2097,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:05:09.600Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6W10sImJhZFJlc3BvbnNlcyI6W119"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 23,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2063,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T18:05:40.449Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbXSwiY29uc29sZUVycm9ycyI6W10sImJhZFJlc3BvbnNlcyI6W119"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "50bad358aa45444afe45-e3ef98b733d41fd2b03f",
+          "file": "laneb.spec.ts",
+          "line": 296,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-21T18:04:07.461Z",
+    "duration": 96648.072,
+    "expected": 30,
+    "skipped": 0,
+    "unexpected": 18,
+    "flaky": 0
+  }
+}
