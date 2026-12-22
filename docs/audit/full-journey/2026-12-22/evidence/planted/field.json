@@ -1,0 +1,673 @@
+{
+  "config": {
+    "argv": [
+      "node",
+      "pw/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "playwright.config.ts",
+      "production.spec.ts",
+      "--project=mobile",
+      "-g",
+      "J1a|J2a|J3a|J6a|J7a|J7b|J8a"
+    ],
+    "configFile": "pw/playwright.config.ts",
+    "rootDir": "pw",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 4
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/syn-pl-field",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "id": "desktop",
+        "name": "desktop",
+        "testDir": "pw",
+        "testIgnore": [],
+        "testMatch": ["**/*.@(spec|test).?(c|m)[jt]s?(x)"],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/tmp/syn-pl-field",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "id": "tablet",
+        "name": "tablet",
+        "testDir": "pw",
+        "testIgnore": [],
+        "testMatch": ["**/*.@(spec|test).?(c|m)[jt]s?(x)"],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/tmp/syn-pl-field",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "id": "mobile",
+        "name": "mobile",
+        "testDir": "pw",
+        "testIgnore": [],
+        "testMatch": ["**/*.@(spec|test).?(c|m)[jt]s?(x)"],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/tmp/syn-pl-field",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "name": "mobile",
+        "testDir": "pw",
+        "snapshotDir": "pw",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 60000,
+        "use": {
+          "baseURL": "https://synthex.social",
+          "actionTimeout": 8000,
+          "trace": "retain-on-failure",
+          "serviceWorkers": "block",
+          "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+          "viewport": {
+            "width": 393,
+            "height": 659
+          },
+          "screen": {
+            "width": 393,
+            "height": 852
+          },
+          "deviceScaleFactor": 3,
+          "isMobile": true,
+          "hasTouch": true,
+          "defaultBrowserType": "webkit",
+          "browserName": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "mobile"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      ["list", null],
+      [
+        "json",
+        {
+          "outputFile": "../evidence/plant-field/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.1",
+    "workers": 4,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "production.spec.ts",
+      "file": "production.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "J1a contact refuses a blank name and a bad email, keeps the text, sends nothing",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 11003,
+                  "error": {
+                    "message": "TimeoutError: locator.fill: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('input[name=\"email\"]')\n    - locator resolved to <input value=\"\" readonly id=\"email\" required=\"\" type=\"email\" name=\"email\" placeholder=\"you@company.com\" class=\"w-full rounded-input border bg-sx-bg-panel/80 px-4 py-3 text-sm text-sx-text-primary placeholder:text-sx-text-muted outline-none transition-colors focus:border-sx-accent/40 focus:ring-1 focus:ring-sx-accent/20 border-white/[0.08]\"/>\n    - fill(\"audit-visitor@carsi.com.au\")\n  - attempting fill action\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n      - waiting 100ms\n    16 × waiting for element to be visible, enabled and editable\n       - element is not editable\n     - retrying fill action\n       - waiting 500ms\n",
+                    "stack": "TimeoutError: locator.fill: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('input[name=\"email\"]')\n    - locator resolved to <input value=\"\" readonly id=\"email\" required=\"\" type=\"email\" name=\"email\" placeholder=\"you@company.com\" class=\"w-full rounded-input border bg-sx-bg-panel/80 px-4 py-3 text-sm text-sx-text-primary placeholder:text-sx-text-muted outline-none transition-colors focus:border-sx-accent/40 focus:ring-1 focus:ring-sx-accent/20 border-white/[0.08]\"/>\n    - fill(\"audit-visitor@carsi.com.au\")\n  - attempting fill action\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n      - waiting 100ms\n    16 × waiting for element to be visible, enabled and editable\n       - element is not editable\n     - retrying fill action\n       - waiting 500ms\n\n    at pw/production.spec.ts:45:15",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 15,
+                      "line": 45
+                    },
+                    "snippet": "  43 |   const message = page.locator('textarea[name=\"message\"]');\n  44 |   await message.fill(\"Audit message that is never sent.\");\n> 45 |   await email.fill(GOOD_EMAIL);\n     |               ^\n  46 |   await page.getByRole(\"button\", { name: \"Send request\" }).click();\n  47 |   expect(await name.evaluate((e: HTMLInputElement) => e.validity.valid)).toBe(false);\n  48 |   await name.fill(\"Audit Visitor\");"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 15,
+                        "line": 45
+                      },
+                      "message": "TimeoutError: locator.fill: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('input[name=\"email\"]')\n    - locator resolved to <input value=\"\" readonly id=\"email\" required=\"\" type=\"email\" name=\"email\" placeholder=\"you@company.com\" class=\"w-full rounded-input border bg-sx-bg-panel/80 px-4 py-3 text-sm text-sx-text-primary placeholder:text-sx-text-muted outline-none transition-colors focus:border-sx-accent/40 focus:ring-1 focus:ring-sx-accent/20 border-white/[0.08]\"/>\n    - fill(\"audit-visitor@carsi.com.au\")\n  - attempting fill action\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n      - waiting 100ms\n    16 × waiting for element to be visible, enabled and editable\n       - element is not editable\n     - retrying fill action\n       - waiting 500ms\n\n\n  43 |   const message = page.locator('textarea[name=\"message\"]');\n  44 |   await message.fill(\"Audit message that is never sent.\");\n> 45 |   await email.fill(GOOD_EMAIL);\n     |               ^\n  46 |   await page.getByRole(\"button\", { name: \"Send request\" }).click();\n  47 |   expect(await name.evaluate((e: HTMLInputElement) => e.validity.valid)).toBe(false);\n  48 |   await name.fill(\"Audit Visitor\");\n    at pw/production.spec.ts:45:15"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:58:06.428Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiXSwiY29uc29sZUVycm9ycyI6W10sImJhZFJlc3BvbnNlcyI6W119"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 15,
+                    "line": 45
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-a379d39fa3d8753f10a8",
+          "file": "production.spec.ts",
+          "line": 38,
+          "column": 1
+        },
+        {
+          "title": "J2a support form hands a completed message to the server",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 11169,
+                  "error": {
+                    "message": "TimeoutError: locator.fill: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('form').filter({ has: locator('textarea') }).locator('input[name=\"email\"]')\n    - locator resolved to <input value=\"\" readonly id=\"email\" required=\"\" type=\"email\" name=\"email\" placeholder=\"you@company.com\" class=\"w-full rounded-input border bg-sx-bg-panel/80 px-4 py-3 text-sm text-sx-text-primary placeholder:text-sx-text-muted outline-none transition-colors focus:border-sx-accent/40 focus:ring-1 focus:ring-sx-accent/20 border-white/[0.08]\"/>\n    - fill(\"audit-visitor@carsi.com.au\")\n  - attempting fill action\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n      - waiting 100ms\n    16 × waiting for element to be visible, enabled and editable\n       - element is not editable\n     - retrying fill action\n       - waiting 500ms\n",
+                    "stack": "TimeoutError: locator.fill: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('form').filter({ has: locator('textarea') }).locator('input[name=\"email\"]')\n    - locator resolved to <input value=\"\" readonly id=\"email\" required=\"\" type=\"email\" name=\"email\" placeholder=\"you@company.com\" class=\"w-full rounded-input border bg-sx-bg-panel/80 px-4 py-3 text-sm text-sx-text-primary placeholder:text-sx-text-muted outline-none transition-colors focus:border-sx-accent/40 focus:ring-1 focus:ring-sx-accent/20 border-white/[0.08]\"/>\n    - fill(\"audit-visitor@carsi.com.au\")\n  - attempting fill action\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n      - waiting 100ms\n    16 × waiting for element to be visible, enabled and editable\n       - element is not editable\n     - retrying fill action\n       - waiting 500ms\n\n    at pw/production.spec.ts:64:45",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 45,
+                      "line": 64
+                    },
+                    "snippet": "  62 |   const form = page.locator(\"form\").filter({ has: page.locator(\"textarea\") });\n  63 |   await form.locator('input[name=\"name\"]').fill(\"Audit Visitor\");\n> 64 |   await form.locator('input[name=\"email\"]').fill(GOOD_EMAIL);\n     |                                             ^\n  65 |   await form.locator(\"textarea\").fill(\"Audit message that is never sent.\");\n  66 |   await form.locator('button[type=\"submit\"]').click();\n  67 |   await page.waitForTimeout(3_000);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 45,
+                        "line": 64
+                      },
+                      "message": "TimeoutError: locator.fill: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('form').filter({ has: locator('textarea') }).locator('input[name=\"email\"]')\n    - locator resolved to <input value=\"\" readonly id=\"email\" required=\"\" type=\"email\" name=\"email\" placeholder=\"you@company.com\" class=\"w-full rounded-input border bg-sx-bg-panel/80 px-4 py-3 text-sm text-sx-text-primary placeholder:text-sx-text-muted outline-none transition-colors focus:border-sx-accent/40 focus:ring-1 focus:ring-sx-accent/20 border-white/[0.08]\"/>\n    - fill(\"audit-visitor@carsi.com.au\")\n  - attempting fill action\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n      - waiting 100ms\n    16 × waiting for element to be visible, enabled and editable\n       - element is not editable\n     - retrying fill action\n       - waiting 500ms\n\n\n  62 |   const form = page.locator(\"form\").filter({ has: page.locator(\"textarea\") });\n  63 |   await form.locator('input[name=\"name\"]').fill(\"Audit Visitor\");\n> 64 |   await form.locator('input[name=\"email\"]').fill(GOOD_EMAIL);\n     |                                             ^\n  65 |   await form.locator(\"textarea\").fill(\"Audit message that is never sent.\");\n  66 |   await form.locator('button[type=\"submit\"]').click();\n  67 |   await page.waitForTimeout(3_000);\n    at pw/production.spec.ts:64:45"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:58:18.239Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 45,
+                    "line": 64
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-01957f63ee851b2ab28c",
+          "file": "production.spec.ts",
+          "line": 59,
+          "column": 1
+        },
+        {
+          "title": "J3a waitlist refuses a bad email and sends nothing",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "failed",
+                  "duration": 10906,
+                  "error": {
+                    "message": "TimeoutError: locator.fill: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('input[type=\"email\"]')\n    - locator resolved to <input value=\"\" readonly id=\"email\" required=\"\" type=\"email\" placeholder=\"you@example.com\" class=\"w-full pl-9 pr-3 py-2.5 text-[13px] bg-white/[0.03] border-[0.5px] border-white/[0.08] rounded-sm text-white placeholder:text-white/20 focus:outline-none focus:border-amber-500/30 focus:bg-white/[0.05] transition-colors disabled:opacity-50\"/>\n    - fill(\"not-an-email\")\n  - attempting fill action\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n      - waiting 100ms\n    16 × waiting for element to be visible, enabled and editable\n       - element is not editable\n     - retrying fill action\n       - waiting 500ms\n",
+                    "stack": "TimeoutError: locator.fill: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('input[type=\"email\"]')\n    - locator resolved to <input value=\"\" readonly id=\"email\" required=\"\" type=\"email\" placeholder=\"you@example.com\" class=\"w-full pl-9 pr-3 py-2.5 text-[13px] bg-white/[0.03] border-[0.5px] border-white/[0.08] rounded-sm text-white placeholder:text-white/20 focus:outline-none focus:border-amber-500/30 focus:bg-white/[0.05] transition-colors disabled:opacity-50\"/>\n    - fill(\"not-an-email\")\n  - attempting fill action\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n      - waiting 100ms\n    16 × waiting for element to be visible, enabled and editable\n       - element is not editable\n     - retrying fill action\n       - waiting 500ms\n\n    at pw/production.spec.ts:78:15",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 15,
+                      "line": 78
+                    },
+                    "snippet": "  76 |   await settle(page);\n  77 |   const email = page.locator('input[type=\"email\"]');\n> 78 |   await email.fill(\"not-an-email\");\n     |               ^\n  79 |   await page.getByRole(\"button\", { name: \"Join the waitlist\" }).click();\n  80 |   await page.waitForTimeout(1_000);\n  81 |   await expect(email).toHaveValue(\"not-an-email\");"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 15,
+                        "line": 78
+                      },
+                      "message": "TimeoutError: locator.fill: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('input[type=\"email\"]')\n    - locator resolved to <input value=\"\" readonly id=\"email\" required=\"\" type=\"email\" placeholder=\"you@example.com\" class=\"w-full pl-9 pr-3 py-2.5 text-[13px] bg-white/[0.03] border-[0.5px] border-white/[0.08] rounded-sm text-white placeholder:text-white/20 focus:outline-none focus:border-amber-500/30 focus:bg-white/[0.05] transition-colors disabled:opacity-50\"/>\n    - fill(\"not-an-email\")\n  - attempting fill action\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n      - waiting 100ms\n    16 × waiting for element to be visible, enabled and editable\n       - element is not editable\n     - retrying fill action\n       - waiting 500ms\n\n\n  76 |   await settle(page);\n  77 |   const email = page.locator('input[type=\"email\"]');\n> 78 |   await email.fill(\"not-an-email\");\n     |               ^\n  79 |   await page.getByRole(\"button\", { name: \"Join the waitlist\" }).click();\n  80 |   await page.waitForTimeout(1_000);\n  81 |   await expect(email).toHaveValue(\"not-an-email\");\n    at pw/production.spec.ts:78:15"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:58:06.399Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 15,
+                    "line": 78
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-6219dfa8f761d0d5864b",
+          "file": "production.spec.ts",
+          "line": 74,
+          "column": 1
+        },
+        {
+          "title": "J6a caption demo asks for a name when it is blank and sends nothing",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 1,
+                  "status": "failed",
+                  "duration": 11403,
+                  "error": {
+                    "message": "Error: expect(locator).toBeEditable() failed\n\nLocator:  locator('#demo-business-name')\nExpected: editable\nReceived: readOnly\nTimeout:  10000ms\n\nCall log:\n  - Expect \"toBeEditable\" locator('#demo-business-name') with timeout 10000ms\n  - waiting for locator('#demo-business-name')\n    24 × locator resolved to <input value=\"\" readonly type=\"text\" required=\"\" maxlength=\"80\" id=\"demo-business-name\" placeholder=\"Your business name, e.g. Bondi Beach Cafe\" class=\"flex-1 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-white placeholder:text-gray-500 focus:border-orange-500/50 focus:outline-none\"/>\n       - unexpected value \"readOnly\"\n",
+                    "stack": "Error: expect(locator).toBeEditable() failed\n\nLocator:  locator('#demo-business-name')\nExpected: editable\nReceived: readOnly\nTimeout:  10000ms\n\nCall log:\n  - Expect \"toBeEditable\" locator('#demo-business-name') with timeout 10000ms\n  - waiting for locator('#demo-business-name')\n    24 × locator resolved to <input value=\"\" readonly type=\"text\" required=\"\" maxlength=\"80\" id=\"demo-business-name\" placeholder=\"Your business name, e.g. Bondi Beach Cafe\" class=\"flex-1 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-white placeholder:text-gray-500 focus:border-orange-500/50 focus:outline-none\"/>\n       - unexpected value \"readOnly\"\n\n    at pw/production.spec.ts:92:22",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 22,
+                      "line": 92
+                    },
+                    "snippet": "  90 |   await page.goto(\"/demo\");\n  91 |   const name = page.locator(\"#demo-business-name\");\n> 92 |   await expect(name).toBeEditable();\n     |                      ^\n  93 |   const go = page.getByRole(\"button\", { name: \"Generate caption\" });\n  94 |   if (await go.isEnabled()) await go.click();\n  95 |   await page.waitForTimeout(1_000);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 22,
+                        "line": 92
+                      },
+                      "message": "Error: expect(locator).toBeEditable() failed\n\nLocator:  locator('#demo-business-name')\nExpected: editable\nReceived: readOnly\nTimeout:  10000ms\n\nCall log:\n  - Expect \"toBeEditable\" locator('#demo-business-name') with timeout 10000ms\n  - waiting for locator('#demo-business-name')\n    24 × locator resolved to <input value=\"\" readonly type=\"text\" required=\"\" maxlength=\"80\" id=\"demo-business-name\" placeholder=\"Your business name, e.g. Bondi Beach Cafe\" class=\"flex-1 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-white placeholder:text-gray-500 focus:border-orange-500/50 focus:outline-none\"/>\n       - unexpected value \"readOnly\"\n\n\n  90 |   await page.goto(\"/demo\");\n  91 |   const name = page.locator(\"#demo-business-name\");\n> 92 |   await expect(name).toBeEditable();\n     |                      ^\n  93 |   const go = page.getByRole(\"button\", { name: \"Generate caption\" });\n  94 |   if (await go.isEnabled()) await go.click();\n  95 |   await page.waitForTimeout(1_000);\n    at pw/production.spec.ts:92:22"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:58:18.126Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL2pubi1wYS5nb29nbGVhcGlzLmNvbS8kcnBjL2dvb2dsZS5pbnRlcm5hbC53YWEudjEuV2FhL0dlbmVyYXRlSVQiLCJQT1NUIGh0dHBzOi8vc3ludGhleC5zb2NpYWwvYXBpL2FuYWx5dGljcy9wZXJmb3JtYW5jZSIsIlBPU1QgaHR0cHM6Ly9qbm4tcGEuZ29vZ2xlYXBpcy5jb20vJHJwYy9nb29nbGUuaW50ZXJuYWwud2FhLnYxLldhYS9HZW5lcmF0ZUlUIiwiUE9TVCBodHRwczovL2pubi1wYS5nb29nbGVhcGlzLmNvbS8kcnBjL2dvb2dsZS5pbnRlcm5hbC53YWEudjEuV2FhL0dlbmVyYXRlSVQiLCJQT1NUIGh0dHBzOi8vam5uLXBhLmdvb2dsZWFwaXMuY29tLyRycGMvZ29vZ2xlLmludGVybmFsLndhYS52MS5XYWEvR2VuZXJhdGVJVCIsIlBPU1QgaHR0cHM6Ly93d3cueW91dHViZS5jb20veW91dHViZWkvdjEvbG9nX2V2ZW50IiwiUE9TVCBodHRwczovL2pubi1wYS5nb29nbGVhcGlzLmNvbS8kcnBjL2dvb2dsZS5pbnRlcm5hbC53YWEudjEuV2FhL0dlbmVyYXRlSVQiLCJQT1NUIGh0dHBzOi8vam5uLXBhLmdvb2dsZWFwaXMuY29tLyRycGMvZ29vZ2xlLmludGVybmFsLndhYS52MS5XYWEvR2VuZXJhdGVJVCJdLCJjb25zb2xlRXJyb3JzIjpbXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 22,
+                    "line": 92
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-fbcc28d3d99a5ff04dd6",
+          "file": "production.spec.ts",
+          "line": 89,
+          "column": 1
+        },
+        {
+          "title": "J7a signed-out operators are sent to sign in from every work area, and the page is remembered",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "failed",
+                  "duration": 10522,
+                  "error": {
+                    "message": "Error: expect(locator).toBeEditable() failed\n\nLocator:  locator('input[type=\"email\"]')\nExpected: editable\nReceived: readOnly\nTimeout:  10000ms\n\nCall log:\n  - Expect \"toBeEditable\" locator('input[type=\"email\"]') with timeout 10000ms\n  - waiting for locator('input[type=\"email\"]')\n    24 × locator resolved to <input value=\"\" readonly id=\"email\" required=\"\" type=\"email\" aria-required=\"true\" aria-invalid=\"false\" placeholder=\"you@example.com\" class=\"w-full rounded-input border bg-sx-bg-panel/80 py-2.5 pl-9 pr-3 text-sm text-sx-text-primary placeholder:text-sx-text-muted focus:border-sx-accent/40 focus:outline-none focus:ring-1 focus:ring-sx-accent/20 border-white/[0.08]\"/>\n       - unexpected value \"readOnly\"\n",
+                    "stack": "Error: expect(locator).toBeEditable() failed\n\nLocator:  locator('input[type=\"email\"]')\nExpected: editable\nReceived: readOnly\nTimeout:  10000ms\n\nCall log:\n  - Expect \"toBeEditable\" locator('input[type=\"email\"]') with timeout 10000ms\n  - waiting for locator('input[type=\"email\"]')\n    24 × locator resolved to <input value=\"\" readonly id=\"email\" required=\"\" type=\"email\" aria-required=\"true\" aria-invalid=\"false\" placeholder=\"you@example.com\" class=\"w-full rounded-input border bg-sx-bg-panel/80 py-2.5 pl-9 pr-3 text-sm text-sx-text-primary placeholder:text-sx-text-muted focus:border-sx-accent/40 focus:outline-none focus:ring-1 focus:ring-sx-accent/20 border-white/[0.08]\"/>\n       - unexpected value \"readOnly\"\n\n    at pw/production.spec.ts:105:55",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 55,
+                      "line": 105
+                    },
+                    "snippet": "  103 |     await page.goto(path);\n  104 |     await expect(page).toHaveURL(new RegExp(`/login\\\\?redirect=${encodeURIComponent(path)}`));\n> 105 |     await expect(page.locator('input[type=\"email\"]')).toBeEditable();\n      |                                                       ^\n  106 |   }\n  107 |   await noSidewaysScroll(page);\n  108 |   await shot(page, \"J7a\", info.project.name);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 55,
+                        "line": 105
+                      },
+                      "message": "Error: expect(locator).toBeEditable() failed\n\nLocator:  locator('input[type=\"email\"]')\nExpected: editable\nReceived: readOnly\nTimeout:  10000ms\n\nCall log:\n  - Expect \"toBeEditable\" locator('input[type=\"email\"]') with timeout 10000ms\n  - waiting for locator('input[type=\"email\"]')\n    24 × locator resolved to <input value=\"\" readonly id=\"email\" required=\"\" type=\"email\" aria-required=\"true\" aria-invalid=\"false\" placeholder=\"you@example.com\" class=\"w-full rounded-input border bg-sx-bg-panel/80 py-2.5 pl-9 pr-3 text-sm text-sx-text-primary placeholder:text-sx-text-muted focus:border-sx-accent/40 focus:outline-none focus:ring-1 focus:ring-sx-accent/20 border-white/[0.08]\"/>\n       - unexpected value \"readOnly\"\n\n\n  103 |     await page.goto(path);\n  104 |     await expect(page).toHaveURL(new RegExp(`/login\\\\?redirect=${encodeURIComponent(path)}`));\n> 105 |     await expect(page.locator('input[type=\"email\"]')).toBeEditable();\n      |                                                       ^\n  106 |   }\n  107 |   await noSidewaysScroll(page);\n  108 |   await shot(page, \"J7a\", info.project.name);\n    at pw/production.spec.ts:105:55"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:58:06.451Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 55,
+                    "line": 105
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-3de621996a4d0fedc818",
+          "file": "production.spec.ts",
+          "line": 101,
+          "column": 1
+        },
+        {
+          "title": "J7b sign-in refuses a bad email and an empty password, sends nothing",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 2,
+                  "status": "failed",
+                  "duration": 10891,
+                  "error": {
+                    "message": "TimeoutError: locator.fill: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('input[type=\"email\"]')\n    - locator resolved to <input value=\"\" readonly id=\"email\" required=\"\" type=\"email\" aria-required=\"true\" aria-invalid=\"false\" placeholder=\"you@example.com\" class=\"w-full rounded-input border bg-sx-bg-panel/80 py-2.5 pl-9 pr-3 text-sm text-sx-text-primary placeholder:text-sx-text-muted focus:border-sx-accent/40 focus:outline-none focus:ring-1 focus:ring-sx-accent/20 border-white/[0.08]\"/>\n    - fill(\"not-an-email\")\n  - attempting fill action\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n      - waiting 100ms\n    16 × waiting for element to be visible, enabled and editable\n       - element is not editable\n     - retrying fill action\n       - waiting 500ms\n",
+                    "stack": "TimeoutError: locator.fill: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('input[type=\"email\"]')\n    - locator resolved to <input value=\"\" readonly id=\"email\" required=\"\" type=\"email\" aria-required=\"true\" aria-invalid=\"false\" placeholder=\"you@example.com\" class=\"w-full rounded-input border bg-sx-bg-panel/80 py-2.5 pl-9 pr-3 text-sm text-sx-text-primary placeholder:text-sx-text-muted focus:border-sx-accent/40 focus:outline-none focus:ring-1 focus:ring-sx-accent/20 border-white/[0.08]\"/>\n    - fill(\"not-an-email\")\n  - attempting fill action\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n      - waiting 100ms\n    16 × waiting for element to be visible, enabled and editable\n       - element is not editable\n     - retrying fill action\n       - waiting 500ms\n\n    at pw/production.spec.ts:117:15",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 15,
+                      "line": 117
+                    },
+                    "snippet": "  115 |   const email = page.locator('input[type=\"email\"]');\n  116 |   const password = page.locator(\"#password\");\n> 117 |   await email.fill(\"not-an-email\");\n      |               ^\n  118 |   await password.fill(\"a long enough audit sentence\");\n  119 |   await page.getByRole(\"button\", { name: \"Sign in\", exact: true }).click();\n  120 |   await page.waitForTimeout(1_000);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 15,
+                        "line": 117
+                      },
+                      "message": "TimeoutError: locator.fill: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('input[type=\"email\"]')\n    - locator resolved to <input value=\"\" readonly id=\"email\" required=\"\" type=\"email\" aria-required=\"true\" aria-invalid=\"false\" placeholder=\"you@example.com\" class=\"w-full rounded-input border bg-sx-bg-panel/80 py-2.5 pl-9 pr-3 text-sm text-sx-text-primary placeholder:text-sx-text-muted focus:border-sx-accent/40 focus:outline-none focus:ring-1 focus:ring-sx-accent/20 border-white/[0.08]\"/>\n    - fill(\"not-an-email\")\n  - attempting fill action\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n      - waiting 100ms\n    16 × waiting for element to be visible, enabled and editable\n       - element is not editable\n     - retrying fill action\n       - waiting 500ms\n\n\n  115 |   const email = page.locator('input[type=\"email\"]');\n  116 |   const password = page.locator(\"#password\");\n> 117 |   await email.fill(\"not-an-email\");\n      |               ^\n  118 |   await password.fill(\"a long enough audit sentence\");\n  119 |   await page.getByRole(\"button\", { name: \"Sign in\", exact: true }).click();\n  120 |   await page.waitForTimeout(1_000);\n    at pw/production.spec.ts:117:15"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:58:18.822Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 15,
+                    "line": 117
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-01e9f588bb3dafbc3dda",
+          "file": "production.spec.ts",
+          "line": 112,
+          "column": 1
+        },
+        {
+          "title": "J8a password reset refuses a bad email, and a reset link that was never issued",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "failed",
+                  "duration": 10918,
+                  "error": {
+                    "message": "TimeoutError: locator.fill: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('input[type=\"email\"], input[name=\"email\"]').first()\n    - locator resolved to <input value=\"\" readonly id=\"email\" required=\"\" type=\"email\" placeholder=\"name@example.com\" class=\"flex w-full rounded-md px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 transition-all duration-200 backdrop-blur-sm border focus:bg-white/[0.08] focus:ring-2 focus:shadow-[0_0_12px_rgba(255,107,53,0.2)] h-10 pl-10 bg-surface-dark/50 border-orange-500/20 focus:border-orange-…/>\n    - fill(\"not-an-email\")\n  - attempting fill action\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n      - waiting 100ms\n    16 × waiting for element to be visible, enabled and editable\n       - element is not editable\n     - retrying fill action\n       - waiting 500ms\n",
+                    "stack": "TimeoutError: locator.fill: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('input[type=\"email\"], input[name=\"email\"]').first()\n    - locator resolved to <input value=\"\" readonly id=\"email\" required=\"\" type=\"email\" placeholder=\"name@example.com\" class=\"flex w-full rounded-md px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 transition-all duration-200 backdrop-blur-sm border focus:bg-white/[0.08] focus:ring-2 focus:shadow-[0_0_12px_rgba(255,107,53,0.2)] h-10 pl-10 bg-surface-dark/50 border-orange-500/20 focus:border-orange-…/>\n    - fill(\"not-an-email\")\n  - attempting fill action\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n      - waiting 100ms\n    16 × waiting for element to be visible, enabled and editable\n       - element is not editable\n     - retrying fill action\n       - waiting 500ms\n\n    at pw/production.spec.ts:135:15",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 15,
+                      "line": 135
+                    },
+                    "snippet": "  133 |   await settle(page);\n  134 |   const email = page.locator('input[type=\"email\"], input[name=\"email\"]').first();\n> 135 |   await email.fill(\"not-an-email\");\n      |               ^\n  136 |   await page.getByRole(\"button\", { name: /Send Reset/i }).click();\n  137 |   await page.waitForTimeout(1_000);\n  138 |   await expect(email).toHaveValue(\"not-an-email\");"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 15,
+                        "line": 135
+                      },
+                      "message": "TimeoutError: locator.fill: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('input[type=\"email\"], input[name=\"email\"]').first()\n    - locator resolved to <input value=\"\" readonly id=\"email\" required=\"\" type=\"email\" placeholder=\"name@example.com\" class=\"flex w-full rounded-md px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 transition-all duration-200 backdrop-blur-sm border focus:bg-white/[0.08] focus:ring-2 focus:shadow-[0_0_12px_rgba(255,107,53,0.2)] h-10 pl-10 bg-surface-dark/50 border-orange-500/20 focus:border-orange-…/>\n    - fill(\"not-an-email\")\n  - attempting fill action\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and editable\n      - element is not editable\n    - retrying fill action\n      - waiting 100ms\n    16 × waiting for element to be visible, enabled and editable\n       - element is not editable\n     - retrying fill action\n       - waiting 500ms\n\n\n  133 |   await settle(page);\n  134 |   const email = page.locator('input[type=\"email\"], input[name=\"email\"]').first();\n> 135 |   await email.fill(\"not-an-email\");\n      |               ^\n  136 |   await page.getByRole(\"button\", { name: /Send Reset/i }).click();\n  137 |   await page.waitForTimeout(1_000);\n  138 |   await expect(email).toHaveValue(\"not-an-email\");\n    at pw/production.spec.ts:135:15"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:58:06.441Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 15,
+                    "line": 135
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-c130bfe600f2f51025a4",
+          "file": "production.spec.ts",
+          "line": 131,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-21T17:58:06.120Z",
+    "duration": 24881.652,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 7,
+    "flaky": 0
+  }
+}

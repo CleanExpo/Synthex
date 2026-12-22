@@ -4,10 +4,10 @@ import { Resend } from 'resend';
 import { writeDefault } from '@/lib/rate-limit';
 
 const ContactSchema = z.object({
-  name: z.string().min(1).max(100),
+  name: z.string().trim().min(1).max(100),
   email: z.string().email(),
   subject: z.string().max(200).optional(),
-  message: z.string().min(1).max(5000),
+  message: z.string().trim().min(1).max(5000),
 });
 
 const CONTACT_EMAIL = 'phill.m@carsi.com.au';
@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
     const safeSubject = escapeHtml(subjectLabel);
     const safeMessage = escapeHtml(message).replace(/\n/g, '<br />');
 
-    const { error } = await getResend().emails.send({
+    const { data, error } = await getResend().emails.send({
       from: FROM,
       to: CONTACT_EMAIL,
       replyTo: email,
@@ -68,8 +68,9 @@ export async function POST(req: NextRequest) {
       `,
     });
 
-    if (error) {
-      console.error('[contact] Resend error:', error);
+    // Only the provider's own message id proves that it took the message.
+    if (error || !data?.id?.trim()) {
+      console.error('[contact] Resend error:', error ?? 'no message id');
       return NextResponse.json(
         { error: 'Failed to send message. Please try again.' },
         { status: 500 }

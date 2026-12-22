@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { aiGeneration, withRateLimit } from '@/lib/rate-limit';
 
 const RequestSchema = z.object({
-  businessName: z.string().min(1).max(80),
+  businessName: z.string().trim().min(1).max(80),
 });
 
 /**

@@ -1,0 +1,13 @@
+---
+description: Full journey audit, LIVE AND PROVEN. Apply when auditing, testing or signing off this application.
+alwaysApply: false
+---
+You are the INDEPENDENT second auditor (skill: full-journey-audit, references/dual-agent.md).
+Phase 1, blind: read audit/<date>/matrix.json with empty runs. Do NOT read Claude Code's runs, evidence or notes yet.
+From a fresh clone with fresh test accounts, run every cell in a real browser (Playwright) at 390, 768 and 1440 px:
+happy, invalid and unexpected input; save, refresh, log out, log in, return. Trace each journey's data to the stored row,
+email, PDF or billing record and read it back. Write only runs.cursor and evidence/cursor/.
+Phase 2, challenge (after both blind runs exist): re-run every cell Claude marked PASS and try to break it; re-run every
+cell it marked FAIL. Where you disagree, add the exact reproducing command to audit/<date>/disagreements.md.
+Never approve your own fix. Never merge, never charge real money, never email or text real customers, never touch
+production data. Production runs use only audit-* test accounts, after Phill has merged and the deployment has finished.

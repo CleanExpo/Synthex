@@ -53,9 +53,15 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     }
 
     // 3. Insert
-    await prisma.waitlistEntry.create({
-      data: { email },
-    });
+    try {
+      await prisma.waitlistEntry.create({
+        data: { email },
+      });
+    } catch (error) {
+      // The same address arrived twice at once and the other copy won: it is on the list.
+      if ((error as { code?: string }).code !== 'P2002') throw error;
+      return NextResponse.json({ success: true }, { status: 200 });
+    }
 
     // 4. Send confirmation email (fire-and-forget)
     sendWaitlistConfirmationEmail({ email });
