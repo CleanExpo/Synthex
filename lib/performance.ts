@@ -82,7 +82,8 @@ async function sendMetricToAnalytics(metric: WebVitalsMetric) {
       metrics: {
         [metric.name.toLowerCase()]: metric.value,
       },
-      url: window.location.href,
+      // No query or fragment: they can carry private link tokens
+      url: window.location.origin + window.location.pathname,
       timestamp: new Date().toISOString(),
       userAgent: navigator.userAgent,
       rating: metric.rating,
@@ -114,10 +115,12 @@ export function analyzeResourceTiming(): SlowResourceInfo[] | undefined {
     return;
   }
 
-  const resources = window.performance.getEntriesByType('resource') as PerformanceResourceTiming[];
+  const resources = window.performance.getEntriesByType(
+    'resource'
+  ) as PerformanceResourceTiming[];
   const slowResources: SlowResourceInfo[] = resources
-    .filter((resource) => resource.duration > 1000)
-    .map((resource) => ({
+    .filter(resource => resource.duration > 1000)
+    .map(resource => ({
       name: resource.name,
       duration: resource.duration,
       size: resource.transferSize,
@@ -130,7 +133,11 @@ export function analyzeResourceTiming(): SlowResourceInfo[] | undefined {
 }
 
 // Memory usage monitoring
-export function monitorMemoryUsage(): { usedJSHeapSize: string; totalJSHeapSize: string; jsHeapSizeLimit: string } | null {
+export function monitorMemoryUsage(): {
+  usedJSHeapSize: string;
+  totalJSHeapSize: string;
+  jsHeapSizeLimit: string;
+} | null {
   const extendedPerf = performance as ExtendedPerformance;
   if (extendedPerf.memory) {
     const memory = extendedPerf.memory;
@@ -139,7 +146,6 @@ export function monitorMemoryUsage(): { usedJSHeapSize: string; totalJSHeapSize:
       totalJSHeapSize: (memory.totalJSHeapSize / 1048576).toFixed(2) + ' MB',
       jsHeapSizeLimit: (memory.jsHeapSizeLimit / 1048576).toFixed(2) + ' MB',
     };
-
 
     // Memory usage is returned to caller for handling
 
@@ -151,9 +157,7 @@ export function monitorMemoryUsage(): { usedJSHeapSize: string; totalJSHeapSize:
 // Lazy loading helper
 // Note: Dynamic imports with variable paths require specific handling
 // Use React.lazy() or next/dynamic for component lazy loading instead
-export async function lazyLoad(
-  componentPath: string
-): Promise<null> {
+export async function lazyLoad(componentPath: string): Promise<null> {
   // This is a placeholder - in practice, use next/dynamic or React.lazy
   // Dynamic imports with variables are not supported in webpack
   return Promise.resolve(null);
@@ -218,8 +222,8 @@ export function observeElement(
   callback: () => void,
   options?: IntersectionObserverInit
 ) {
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
       if (entry.isIntersecting) {
         callback();
         observer.unobserve(element);
@@ -245,14 +249,14 @@ export class PerformanceTracker {
   measure(name: string, startMark: string, endMark?: string) {
     const start = this.marks.get(startMark);
     const end = endMark ? this.marks.get(endMark) : performance.now();
-    
+
     if (start && end) {
       const duration = end - (typeof start === 'number' ? start : 0);
-      
+
       if (window.performance && window.performance.measure) {
         window.performance.measure(name, startMark, endMark);
       }
-      
+
       return duration;
     }
     return 0;
