@@ -240,7 +240,7 @@
     "redis": "^5.11.0",
     "remotion": "^4.0.435",
     "resend": "^6.9.1",
-    "sanitize-html": "2.18.1",
+    "sanitize-html": "2.18.2",
     "server-only": "^0.0.1",
     "sonner": "^2.0.8",
     "stripe": "^18.4.0",
