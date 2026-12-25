@@ -27,6 +27,7 @@ import { routeTask, type RoutingTier } from '@/lib/ai/model-router';
 import { getAIProvider } from '@/lib/ai/providers';
 import { generationProvider } from '@/lib/ai/governed-generation';
 import { TIER_ESCALATION, TIER_MODELS } from '@/lib/ai/routing-config';
+import { UsageMeter, receiptUsage } from '@/lib/ai/usage-meter';
 import { governedCall, GOVERNOR_MODE } from '@/lib/ai/governor';
 import {
   estimateTextTokens,
@@ -322,15 +323,11 @@ async function callAI(
   // provider failure, but the Governor writes the single ledger receipt
   // (routedCall's own ledger write is not used, so there is one row per call).
   const call = governedRouteResult(async ctx => {
-    const client = clientFor(ctx.apiKey);
+    // Counts every attempt, including one that gave no usable answer.
+    const meter = new UsageMeter();
+    const client = meter.watch(clientFor(ctx.apiKey));
     let tierName: RoutingTier | null = routed.tier;
     let lastError: unknown;
-    // An attempt that gave no usable answer was still paid for.
-    const unusable: Array<{
-      modelId: string;
-      inputTokens: number;
-      outputTokens: number;
-    }> = [];
     while (tierName !== null) {
       const modelId = modelFor(tierName);
       try {
@@ -343,19 +340,10 @@ async function callAI(
           ],
         });
         const text = response.choices[0]?.message?.content;
-        const spent = {
-          modelId,
-          inputTokens: response.usage?.prompt_tokens ?? 0,
-          outputTokens: response.usage?.completion_tokens ?? 0,
-        };
-        if (!text?.trim()) {
-          unusable.push(spent);
-          throw new Error('AI returned an empty answer');
-        }
+        if (!text?.trim()) throw new Error('AI returned an empty answer');
         return {
           data: { answer: text, tier: tierName },
-          ...spent,
-          otherUsage: unusable,
+          ...receiptUsage(meter.byModel(), modelId),
         };
       } catch (err) {
         lastError = err;

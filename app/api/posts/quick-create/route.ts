@@ -39,6 +39,7 @@ import {
 } from '@/lib/ai/governed-generation';
 import { resolveOrgBrandSlug } from '@/lib/ai/governor-route-support';
 import { hasPlatformAIKey, NO_AI_KEY_MESSAGE } from '@/lib/ai/platform-keys';
+import { UsageMeter, receiptUsage } from '@/lib/ai/usage-meter';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60; // Prevent 504s on long-running LLM calls
@@ -126,6 +127,8 @@ export async function POST(request: NextRequest) {
         ): Promise<
           ProviderCallResult<{ content: string; variations: string[] }>
         > => {
+          // Shared, so a branded attempt that failed is still on the receipt.
+          const meter = new UsageMeter();
           try {
             const branded = await ClientBrandedContentService.generate({
               orgId,
@@ -135,16 +138,14 @@ export async function POST(request: NextRequest) {
               contentType: 'post',
               tone: 'professional',
               credential: governorCredentials(governor, userCreds),
+              meter,
             });
             return {
               data: {
                 content: branded.content,
                 variations: branded.variations,
               },
-              inputTokens: branded.metadata.inputTokens,
-              outputTokens: branded.metadata.outputTokens,
-              modelId: branded.model,
-              provider: branded.metadata.provider,
+              ...receiptUsage(branded.metadata.usageByModel, branded.model),
             };
           } catch (brandedError) {
             logger.warn(
@@ -175,7 +176,7 @@ export async function POST(request: NextRequest) {
               },
               governorCredentials(governor, userCreds),
               // The Governor receipt is this generation's only ledger row.
-              { costLedger: 'caller' }
+              { costLedger: 'caller', meter }
             );
             const receipt = generatorCallResult(generated);
             return {

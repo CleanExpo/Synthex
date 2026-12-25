@@ -16,6 +16,7 @@ import { logger } from '@/lib/logger';
 import { getAIProvider } from '@/lib/ai/providers';
 import type { AIProvider } from '@/lib/ai/providers';
 import { hasPlatformAIKey } from '@/lib/ai/platform-keys';
+import { getEffectiveOrganizationId } from '@/lib/multi-business/business-scope';
 
 /**
  * Maps our credential provider names to the provider factory names.
@@ -37,22 +38,37 @@ const PROVIDER_MAP: Record<string, string> = {
  *
  * @param userId - Authenticated user ID
  * @param provider - Provider name ('openrouter', 'anthropic', 'google', 'openai')
+ * @param organizationId - The business the work is for. Left out, it is the one
+ *   the user is working in now. A key saved for another business is never used:
+ *   that business would pay, and would see, work that is not its own. A key
+ *   saved with no business is the user's own and always allowed.
  * @returns Decrypted API key string, or null if no valid key is stored
  */
 export async function getUserProviderApiKey(
   userId: string,
-  provider: string
+  provider: string,
+  organizationId?: string | null
 ): Promise<string | null> {
   try {
-    const credential = await prisma.aPICredential.findFirst({
+    const business =
+      organizationId === undefined
+        ? await getEffectiveOrganizationId(userId)
+        : organizationId;
+    const rows = await prisma.aPICredential.findMany({
       where: {
         userId,
         provider,
         isActive: true,
         revokedAt: null,
+        OR: [
+          { organizationId: null },
+          ...(business ? [{ organizationId: business }] : []),
+        ],
       },
       orderBy: { createdAt: 'desc' }, // Most recently added key wins
     });
+    // The business's key before the person's own.
+    const credential = rows.find(r => r.organizationId !== null) ?? rows[0];
 
     if (!credential) {
       return null;
@@ -96,13 +112,18 @@ export function resolveProviderName(userProvider: string): string {
  * Falls through providers in preference order if the primary has no key.
  */
 export async function getUserAICredentials(
-  userId: string
+  userId: string,
+  organizationId?: string | null
 ): Promise<{ provider: string; apiKey: string } | null> {
+  const business =
+    organizationId === undefined
+      ? await getEffectiveOrganizationId(userId)
+      : organizationId;
   // Try providers in order of preference
   const providerOrder = ['openrouter', 'anthropic', 'google', 'openai'];
 
   for (const provider of providerOrder) {
-    const key = await getUserProviderApiKey(userId, provider);
+    const key = await getUserProviderApiKey(userId, provider, business);
     if (key) {
       return {
         provider: resolveProviderName(provider),

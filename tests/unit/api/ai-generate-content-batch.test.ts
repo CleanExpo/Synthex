@@ -110,7 +110,7 @@ describe('POST /api/ai/generate-content — SYN-MCP-002 batch containment', () =
       content: 'branded',
       variations: [],
       model: 'm',
-      metadata: { tokensUsed: 1 },
+      metadata: { tokensUsed: 1, usageByModel: [] },
     });
   });
 

@@ -56,7 +56,10 @@ export async function runLaunchPipeline(
 ): Promise<LaunchPipelineResult> {
   const startTime = Date.now();
   const generator = new AIContentGenerator();
-  const userCredentials = await getUserAICredentials(input.userId);
+  const userCredentials = await getUserAICredentials(
+    input.userId,
+    input.organizationId
+  );
 
   logger.info('[autopilot:launch] Starting launch pipeline', {
     userId: input.userId,

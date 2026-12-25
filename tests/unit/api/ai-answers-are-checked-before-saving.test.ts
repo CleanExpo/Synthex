@@ -14,7 +14,7 @@ jest.mock('@/lib/ai/platform-text', () => ({
 const mockPrisma = {
   sentimentAnalysis: { createMany: jest.fn() },
   contentComment: { update: jest.fn() },
-  awardListing: { findFirst: jest.fn(), update: jest.fn() },
+  awardListing: { findFirst: jest.fn(), updateMany: jest.fn() },
 };
 jest.mock('@/lib/prisma', () => ({
   __esModule: true,
@@ -50,7 +50,6 @@ beforeEach(() => {
   // The Jest config resets implementations between tests.
   mockPrisma.sentimentAnalysis.createMany.mockResolvedValue({ count: 2 });
   mockPrisma.contentComment.update.mockResolvedValue({});
-  mockPrisma.awardListing.update.mockResolvedValue({});
   process.env.ANTHROPIC_API_KEY = 'fixture';
   jest.spyOn(console, 'error').mockImplementation(() => undefined);
 });
@@ -117,14 +116,32 @@ it.each([
   expect(Number.isFinite(out.body.summary.avgScore)).toBe(true);
 });
 
-const nominateWith = async (existing: string | null, answer: string) => {
-  mockPrisma.awardListing.findFirst.mockResolvedValue({
+/** One award row. `during` runs while the AI is still answering. */
+const nominateWith = async (
+  existing: string | null,
+  answer: string,
+  during?: (award: { nominationDraft: string | null }) => void
+) => {
+  const award = { id: 'a1', userId: 'u', nominationDraft: existing };
+  mockPrisma.awardListing.findFirst.mockImplementation(async () => ({
     name: 'A',
     category: 'C',
     organizer: 'O',
-    nominationDraft: existing,
+    ...award,
+  }));
+  mockPrisma.awardListing.updateMany.mockImplementation(
+    async ({ where, data }) => {
+      const same = Object.entries(where).every(
+        ([k, v]) => award[k as keyof typeof award] === v
+      );
+      if (same) Object.assign(award, data);
+      return { count: same ? 1 : 0 };
+    }
+  );
+  mockAnswer.mockImplementation(async () => {
+    during?.(award);
+    return answer;
   });
-  mockAnswer.mockResolvedValue(answer);
   const res = await nominate(
     createMockNextRequest({
       method: 'POST',
@@ -133,20 +150,31 @@ const nominateWith = async (existing: string | null, answer: string) => {
     { params: Promise.resolve({ id: 'a1' }) }
   );
   return {
-    body: await res.json(),
-    writes: mockPrisma.awardListing.update.mock.calls.length,
+    saved: (await res.json()).saved,
+    draft: award.nominationDraft,
   };
 };
 
 it('keeps the saved nomination when AI gives nothing usable', async () => {
   const out = await nominateWith('My careful draft', '{"title":"T","body":""}');
-  expect(out.writes).toBe(0);
-  expect(out.body.saved).toBe(false);
+  expect(out).toEqual({ saved: false, draft: 'My careful draft' });
 });
 
 it('saves a real answer, and the template when there was no draft', async () => {
   const real = '{"title":"T","body":"New words"}';
-  expect((await nominateWith('My careful draft', real)).writes).toBe(1);
-  mockPrisma.awardListing.update.mockClear();
-  expect((await nominateWith(null, 'nothing')).writes).toBe(1);
+  expect(await nominateWith('My careful draft', real)).toEqual({
+    saved: true,
+    draft: 'New words',
+  });
+  expect((await nominateWith(null, 'nothing')).draft).toContain('B is proud');
 });
+
+it.each(['nothing', '{"title":"T","body":"Slow words"}'])(
+  'a slow answer never replaces a draft saved while it was being written',
+  async answer => {
+    const out = await nominateWith(null, answer, award => {
+      award.nominationDraft = 'Saved from another tab';
+    });
+    expect(out).toEqual({ saved: false, draft: 'Saved from another tab' });
+  }
+);

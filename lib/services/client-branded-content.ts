@@ -12,7 +12,8 @@
 import { VaultService } from '@/lib/vault/vault-service';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
-import { getAIProvider } from '@/lib/ai/providers';
+import { getAIProvider, type AIProvider } from '@/lib/ai/providers';
+import { UsageMeter, totalUsage, type ModelUsage } from '@/lib/ai/usage-meter';
 import type { GovernorProvider } from '@/lib/ai/governor';
 import type { UserProviderCredentials } from '@/lib/ai/content-generator';
 import { generationProvider } from '@/lib/ai/governed-generation';
@@ -73,6 +74,8 @@ export interface BrandedContentRequest {
   customInstructions?: string;
   /** The key the caller already resolved. Used when the Vault has none. */
   credential?: UserProviderCredentials;
+  /** The caller's meter, when it writes the receipt. */
+  meter?: UsageMeter;
 }
 
 /** Branded content output */
@@ -88,9 +91,8 @@ export interface BrandedContentResult {
     personaApplied: boolean;
     colourPaletteAvailable: boolean;
     tokensUsed?: number;
-    inputTokens: number;
-    outputTokens: number;
-    provider: GovernorProvider;
+    /** Every paid answer this post needed, by model. */
+    usageByModel: ModelUsage[];
   };
 }
 // =============================================================================
@@ -274,23 +276,13 @@ function buildBrandSystemPrompt(brand: ClientBrand, platform: string): string {
 // A key is never sent to another company.
 // =============================================================================
 
-interface Completion {
-  content: string;
-  model: string;
-  inputTokens: number;
-  outputTokens: number;
-}
-
 async function callAI(
-  payer: ResolvedPayer,
+  client: AIProvider,
+  model: string,
   systemPrompt: string,
   userPrompt: string,
   maxTokens: number = 600
-): Promise<Completion> {
-  const client = payer.key
-    ? getAIProvider({ apiKey: payer.key.apiKey, provider: payer.provider })
-    : getAIProvider();
-  const model = payer.model ?? client.models.balanced;
+): Promise<string> {
   const response = await client.complete({
     model,
     messages: [
@@ -307,12 +299,7 @@ async function callAI(
       'AI returned empty content. Try a different prompt or model.'
     );
   }
-  return {
-    content,
-    model,
-    inputTokens: response.usage?.prompt_tokens ?? 0,
-    outputTokens: response.usage?.completion_tokens ?? 0,
-  };
+  return content;
 }
 // =============================================================================
 // Main Service — The public API
@@ -369,18 +356,31 @@ export const ClientBrandedContentService = {
     }
 
     // 5. Generate primary content.
-    const primary = await callAI(payer, systemPrompt, userPrompt);
-    let { inputTokens, outputTokens } = primary;
+    const meter = request.meter ?? new UsageMeter();
+    const client = meter.watch(
+      payer.key
+        ? getAIProvider({
+            apiKey: payer.key.apiKey,
+            provider: payer.provider,
+          })
+        : getAIProvider()
+    );
+    const model = payer.model ?? client.models.balanced;
+    const primary = await callAI(client, model, systemPrompt, userPrompt);
 
     // 6. Generate variations (only if client has their own key — don't burn Synthex quota)
     const variations: string[] = [];
     if (payer.key) {
-      const varPrompt = `Create 2 alternative versions of this content with different angles. Keep the same brand voice. Return each separated by ---\n\nOriginal: ${primary.content}`;
+      const varPrompt = `Create 2 alternative versions of this content with different angles. Keep the same brand voice. Return each separated by ---\n\nOriginal: ${primary}`;
       try {
-        const varResult = await callAI(payer, systemPrompt, varPrompt, 800);
-        inputTokens += varResult.inputTokens;
-        outputTokens += varResult.outputTokens;
-        const parts = varResult.content
+        const varResult = await callAI(
+          client,
+          model,
+          systemPrompt,
+          varPrompt,
+          800
+        );
+        const parts = varResult
           .split('---')
           .map(s => s.trim())
           .filter(Boolean);
@@ -392,21 +392,21 @@ export const ClientBrandedContentService = {
         });
       }
     }
+    const usageByModel = meter.byModel();
+    const usage = totalUsage(usageByModel);
     return {
-      content: sanitizeSocialPost(primary.content),
+      content: sanitizeSocialPost(primary),
       variations: variations.map(sanitizeSocialPost),
       brandApplied: !!brand,
       credentialSource: payer.source,
-      model: primary.model,
+      model,
       metadata: {
         platform: request.platform,
         brandVoiceApplied: !!brand?.brandVoice.tone,
         personaApplied: !!brand?.persona.description,
         colourPaletteAvailable: !!brand?.primaryColour,
-        tokensUsed: inputTokens + outputTokens,
-        inputTokens,
-        outputTokens,
-        provider: payer.provider,
+        tokensUsed: usage.inputTokens + usage.outputTokens,
+        usageByModel,
       },
     };
   },

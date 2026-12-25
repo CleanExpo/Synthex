@@ -5,6 +5,12 @@
  */
 
 import { getAIProvider } from '@/lib/ai/providers';
+import {
+  UsageMeter,
+  totalUsage,
+  usageCostUsd,
+  type ModelUsage,
+} from '@/lib/ai/usage-meter';
 import type { AIProvider } from '@/lib/ai/providers';
 import { withAntiSlop } from '@/lib/ai/prompts/anti-slop-directive';
 import { withSocialPostVoice } from '@/lib/ai/prompts/social-post-voice';
@@ -40,11 +46,12 @@ export interface UserProviderCredentials {
  * pipeline_cost_ledger row for the same provider calls — one row per call.
  */
 export interface GenerateContentOptions {
+  /** The caller's meter, when this is one part of a larger governed call. */
+  meter?: UsageMeter;
   costLedger?: 'self' | 'caller';
 }
 
 /** Provider-reported token usage, summed over every call one generation made. */
-type UsageMeter = Map<string, { inputTokens: number; outputTokens: number }>;
 
 // Business context used to personalise the AI system prompt
 interface OrgContext {
@@ -144,11 +151,7 @@ export interface GeneratedContent {
     /** Provider-reported usage summed over the generation's calls. */
     usage?: { inputTokens: number; outputTokens: number };
     /** The same usage split by the model that spent it. */
-    usageByModel?: Array<{
-      modelId: string;
-      inputTokens: number;
-      outputTokens: number;
-    }>;
+    usageByModel?: ModelUsage[];
   };
 }
 
@@ -308,7 +311,7 @@ export class AIContentGenerator {
 
     // Resolve which AI provider to use for this request.
     // User credentials take priority over the platform singleton.
-    const aiClient: AIProvider = userCredentials
+    const chosenClient: AIProvider = userCredentials
       ? getAIProvider({
           apiKey: userCredentials.apiKey,
           provider: userCredentials.provider as
@@ -318,6 +321,10 @@ export class AIContentGenerator {
             | 'google',
         })
       : this.client;
+
+    // Counts every paid answer, including any the caller's meter already holds.
+    const meter = options.meter ?? new UsageMeter();
+    const aiClient = meter.watch(chosenClient);
 
     // The model name comes from the client that is called. One vendor's model
     // name means nothing to another vendor.
@@ -330,8 +337,6 @@ export class AIContentGenerator {
         : THINKING_EFFORTS.medium
       : undefined;
 
-    const usage: UsageMeter = new Map();
-
     try {
       // Generate main content
       let mainContent = await this.callAI(
@@ -341,8 +346,7 @@ export class AIContentGenerator {
         thinkingEffort,
         orgContext,
         request.orgId ?? null,
-        request.type,
-        usage
+        request.type
       );
 
       // Inject E-E-A-T layout signals for SEO articles (SYN-478)
@@ -378,8 +382,7 @@ export class AIContentGenerator {
         mainContent,
         request,
         aiClient,
-        orgContext,
-        usage
+        orgContext
       );
 
       // Extract hashtags and emojis
@@ -415,12 +418,21 @@ export class AIContentGenerator {
       // Org-attributed cost ledger row (SYN-MCP-003) — fire-and-forget,
       // never blocks or fails the generation. Skipped when the caller's
       // Governor receipt is this generation's ledger row.
+      const usageByModel = meter.byModel();
+      const usage = totalUsage(usageByModel);
       if (options.costLedger !== 'caller') {
+        // Measured when the provider reported it; a word count only when not.
+        const measured = usage.inputTokens + usage.outputTokens > 0;
         recordGenerationCost(ctx, {
           pipelineName: 'content-generation',
           model,
-          inputTokens: Math.round(estimatedTokens * 0.4),
-          outputTokens: Math.round(estimatedTokens * 0.6),
+          inputTokens: measured
+            ? usage.inputTokens
+            : Math.round(estimatedTokens * 0.4),
+          outputTokens: measured
+            ? usage.outputTokens
+            : Math.round(estimatedTokens * 0.6),
+          costUsd: measured ? usageCostUsd(usageByModel) : undefined,
         }).catch(() => {});
       }
 
@@ -448,14 +460,8 @@ export class AIContentGenerator {
           model,
           tokens: estimatedTokens,
           processingTime,
-          usage: [...usage.values()].reduce(
-            (sum, u) => ({
-              inputTokens: sum.inputTokens + u.inputTokens,
-              outputTokens: sum.outputTokens + u.outputTokens,
-            }),
-            { inputTokens: 0, outputTokens: 0 }
-          ),
-          usageByModel: [...usage].map(([modelId, u]) => ({ modelId, ...u })),
+          usage,
+          usageByModel,
         },
       };
     } catch (error) {
@@ -714,8 +720,7 @@ Generate content that will maximize engagement and shares.
     thinking?: 'low' | 'medium' | 'high' | 'max',
     orgContext?: OrgContext | null,
     orgId?: string | null,
-    taskType?: string,
-    usage?: UsageMeter
+    taskType?: string
   ): Promise<string> {
     // 3-layer prompt system (SYN-515): prefer the layered Core+Client prompt when
     // the org has opted in (BrandOperatingSystem / ClientProfile). When it yields
@@ -762,15 +767,6 @@ Generate content that will maximize engagement and shares.
           : {}),
       });
 
-      if (usage && response.usage) {
-        const spent = usage.get(model) ?? { inputTokens: 0, outputTokens: 0 };
-        usage.set(model, {
-          inputTokens: spent.inputTokens + (response.usage.prompt_tokens ?? 0),
-          outputTokens:
-            spent.outputTokens + (response.usage.completion_tokens ?? 0),
-        });
-      }
-
       const content = response.choices[0]?.message?.content;
       if (!content) {
         throw new Error('No content generated');
@@ -798,8 +794,7 @@ Generate content that will maximize engagement and shares.
     originalContent: string,
     request: ContentRequest,
     aiClient: AIProvider,
-    orgContext?: OrgContext | null,
-    usage?: UsageMeter
+    orgContext?: OrgContext | null
   ): Promise<ContentVariation[]> {
     const variations: ContentVariation[] = [];
 
@@ -828,8 +823,7 @@ Keep the same message but change the style and tone.
           undefined,
           orgContext ?? null,
           request.orgId ?? null,
-          request.type,
-          usage
+          request.type
         );
         variations.push({
           id: `var-${crypto.randomUUID()}`,

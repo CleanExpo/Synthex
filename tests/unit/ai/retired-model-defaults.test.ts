@@ -105,17 +105,18 @@ describe('campaign concept studio image default', () => {
 });
 
 describe('client-branded-content provider defaults', () => {
-  // OpenAI's preset is a wire id the registry does not list (see MISSES).
-  it.each(['openrouter', 'anthropic'] as const)(
+  // OpenAI's names are spelled gpt-4o; the registry writes gpt-4-o (see MISSES).
+  const registryId = (id: string) => id.replace(/^gpt-4o/, 'gpt-4-o');
+  it.each(['openrouter', 'anthropic', 'openai'] as const)(
     '%s default is a registered, non-deprecated text model',
     provider => {
       const row = PROVIDER_PRIORITY.find(r => r.provider === provider);
       expect(row).toBeDefined();
-      assertUsableTextModel(
-        provider,
+      const called =
         row!.defaultModel ??
-          getAIProvider({ apiKey: 'fixture', provider }).models.balanced
-      );
+        getAIProvider({ apiKey: 'fixture', provider }).models.balanced;
+      expect(RETIRED_IDS.has(called)).toBe(false);
+      assertUsableTextModel(provider, registryId(called));
     }
   );
 });

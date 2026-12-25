@@ -85,6 +85,7 @@ const receiptFor = (
 
 beforeEach(() => {
   mockCalls.length = 0;
+  mockLedger.mockReset();
   jest.spyOn(console, 'info').mockImplementation(() => undefined);
 });
 
@@ -123,6 +124,21 @@ it('prices the main text and its variations at their own rates', async () => {
   });
   // Sonnet 0.0028 + two Haiku calls at 0.0014
   expect(receipt.costUsd).toBeCloseTo(0.0056, 6);
+});
+
+it('a generation that keeps its own ledger row records what was measured', async () => {
+  await aiContentGenerator.generateContent({ ...post }, context);
+  await new Promise(resolve => setImmediate(resolve));
+  const rows = mockLedger.mock.calls as unknown as [
+    { data: Record<string, unknown> },
+  ][];
+  expect(rows).toHaveLength(1);
+  expect(rows[0][0].data).toMatchObject({
+    model: 'claude-sonnet-5',
+    inputTokens: 2700,
+    outputTokens: 300,
+  });
+  expect(Number(rows[0][0].data.costUsd)).toBeCloseTo(0.0056, 6);
 });
 
 it('the receipt names the vendor that was really called', async () => {

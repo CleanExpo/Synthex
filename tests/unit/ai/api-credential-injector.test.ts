@@ -10,12 +10,13 @@
 
 import { describe, it, expect, beforeEach, jest } from '@jest/globals';
 
-const mockFindFirst = jest.fn();
+const mockFindMany = jest.fn<(a: unknown) => Promise<unknown[]>>();
+const mockBusiness = jest.fn<() => Promise<string | null>>();
 const mockDecrypt = jest.fn();
 
 jest.mock('@/lib/prisma', () => ({
   prisma: {
-    aPICredential: { findFirst: (...a: unknown[]) => mockFindFirst(...a) },
+    aPICredential: { findMany: (a: unknown) => mockFindMany(a) },
   },
 }));
 jest.mock('@/lib/encryption/api-key-encryption', () => ({
@@ -25,11 +26,15 @@ jest.mock('@/lib/logger', () => ({
   logger: { warn: jest.fn(), error: jest.fn() },
 }));
 jest.mock('@/lib/ai/providers', () => ({ getAIProvider: jest.fn() }));
+jest.mock('@/lib/multi-business/business-scope', () => ({
+  getEffectiveOrganizationId: () => mockBusiness(),
+}));
 jest.mock('@/lib/ai/platform-keys', () => ({ hasPlatformAIKey: jest.fn() }));
 
 import {
   resolveProviderName,
   getUserProviderApiKey,
+  getUserAICredentials,
 } from '@/lib/ai/api-credential-injector';
 
 describe('api-credential-injector — provider mapping never leaks keys cross-provider', () => {
@@ -49,12 +54,14 @@ describe('api-credential-injector — invalid keys are refused, not used', () =>
   beforeEach(() => jest.clearAllMocks());
 
   it('returns null (does not decrypt) when the stored key was marked invalid', async () => {
-    mockFindFirst.mockResolvedValue({
-      id: 'cred-1',
-      encryptedKey: 'enc',
-      isValid: false,
-      lastValidatedAt: new Date(),
-    });
+    mockFindMany.mockResolvedValue([
+      {
+        id: 'cred-1',
+        encryptedKey: 'enc',
+        isValid: false,
+        lastValidatedAt: new Date(),
+      },
+    ]);
 
     const key = await getUserProviderApiKey('user-1', 'openai');
 
@@ -63,16 +70,59 @@ describe('api-credential-injector — invalid keys are refused, not used', () =>
   });
 
   it('decrypts and returns a valid key', async () => {
-    mockFindFirst.mockResolvedValue({
-      id: 'cred-2',
-      encryptedKey: 'enc',
-      isValid: true,
-      lastValidatedAt: new Date(),
-    });
+    mockFindMany.mockResolvedValue([
+      {
+        id: 'cred-2',
+        encryptedKey: 'enc',
+        isValid: true,
+        lastValidatedAt: new Date(),
+      },
+    ]);
     mockDecrypt.mockReturnValue('sk-real');
 
     const key = await getUserProviderApiKey('user-1', 'openai');
 
     expect(key).toBe('sk-real');
+  });
+});
+
+describe('api-credential-injector — a key only pays for its own business', () => {
+  type Row = { organizationId: string | null; encryptedKey: string };
+  const stored: Row[] = [
+    { organizationId: 'A', encryptedKey: 'key-of-A' },
+    { organizationId: 'B', encryptedKey: 'key-of-B' },
+    { organizationId: null, encryptedKey: 'own-key' },
+  ];
+  /** Applies the query's own OR filter, so a missing filter shows up. */
+  const store = (rows: Row[]) =>
+    mockFindMany.mockImplementation(async (query: unknown) => {
+      const { OR } = (
+        query as { where: { OR?: { organizationId: string | null }[] } }
+      ).where;
+      return rows
+        .filter(r => !OR || OR.some(o => o.organizationId === r.organizationId))
+        .map(r => ({ id: r.encryptedKey, isValid: true, ...r }));
+    });
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockDecrypt.mockImplementation((k: unknown) => k);
+    mockBusiness.mockResolvedValue('B');
+  });
+  const keyFor = async (...a: [string | null] | []) =>
+    (await getUserAICredentials('u', ...a))?.apiKey ?? null;
+
+  it("never uses another business's key, even when it is the only one", async () => {
+    store([stored[0]]);
+    expect(await keyFor()).toBeNull();
+    expect(await keyFor('B')).toBeNull();
+  });
+
+  it("uses the current business's key, then the person's own", async () => {
+    store(stored);
+    expect(await keyFor()).toBe('key-of-B');
+    expect(await keyFor('A')).toBe('key-of-A');
+    expect(await keyFor(null)).toBe('own-key');
+    store([stored[0], stored[2]]);
+    expect(await keyFor()).toBe('own-key');
   });
 });

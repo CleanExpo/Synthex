@@ -58,6 +58,7 @@ import {
 } from '@/lib/ai/governed-generation';
 import { resolveOrgBrandSlug } from '@/lib/ai/governor-route-support';
 import { hasPlatformAIKey, NO_AI_KEY_MESSAGE } from '@/lib/ai/platform-keys';
+import { UsageMeter, receiptUsage } from '@/lib/ai/usage-meter';
 
 /** Tenant-scoped idempotency namespace for this route. */
 const IDEMPOTENCY_SCOPE = 'generate-content';
@@ -236,8 +237,36 @@ export async function POST(request: NextRequest) {
       // budget reservation after a FAILED generation (no spend happened).
       let orgBudgetReservation: OrgBudgetReservation | null = null;
       try {
+        // Resolve the user's organisation FIRST — both the batch and single
+        // paths need it for brand context. (SYN-MCP-002: the batch branch
+        // previously returned early, BEFORE org resolution and usage
+        // tracking, so batch children got no brand context and were never
+        // counted against subscription limits.)
+        let organizationId: string | undefined;
+        try {
+          const userRecord = userId
+            ? await prisma.user.findUnique({
+                where: { id: userId },
+                select: { organizationId: true },
+              })
+            : null;
+          organizationId = userRecord?.organizationId ?? undefined;
+        } catch (orgLookupError) {
+          // Best-effort: generation still works without org context (matches
+          // the pre-existing fallback behaviour when the lookup failed).
+          logger.warn('generate-content: organisation lookup failed', {
+            error:
+              orgLookupError instanceof Error
+                ? orgLookupError.message
+                : String(orgLookupError),
+          });
+        }
+
         // Resolve user's own API credentials (falls back to platform key when null)
-        const userCreds = await getUserAICredentials(userId);
+        const userCreds = await getUserAICredentials(
+          userId,
+          organizationId ?? null
+        );
 
         // Validate that an AI provider key is available.
         const platformKeyConfigured = hasPlatformAIKey();
@@ -340,31 +369,6 @@ export async function POST(request: NextRequest) {
             );
           }
           acquiredIdempotencyKey = idempotencyKey;
-        }
-
-        // Resolve the user's organisation FIRST — both the batch and single
-        // paths need it for brand context. (SYN-MCP-002: the batch branch
-        // previously returned early, BEFORE org resolution and usage
-        // tracking, so batch children got no brand context and were never
-        // counted against subscription limits.)
-        let organizationId: string | undefined;
-        try {
-          const userRecord = userId
-            ? await prisma.user.findUnique({
-                where: { id: userId },
-                select: { organizationId: true },
-              })
-            : null;
-          organizationId = userRecord?.organizationId ?? undefined;
-        } catch (orgLookupError) {
-          // Best-effort: generation still works without org context (matches
-          // the pre-existing fallback behaviour when the lookup failed).
-          logger.warn('generate-content: organisation lookup failed', {
-            error:
-              orgLookupError instanceof Error
-                ? orgLookupError.message
-                : String(orgLookupError),
-          });
         }
 
         // SYN-MCP-003: server-built GenerationContext — derived ONLY from the
@@ -494,6 +498,8 @@ export async function POST(request: NextRequest) {
           userCreds,
           type,
           async governor => {
+            // Shared, so a branded attempt that failed is still on the receipt.
+            const meter = new UsageMeter();
             try {
               // When the user explicitly selected a trained persona, use the
               // persona-aware generator: ClientBrandedContentService applies the
@@ -513,6 +519,7 @@ export async function POST(request: NextRequest) {
                     includeEmojis,
                     customInstructions: keywords?.join(', '),
                     credential: governorCredentials(governor, userCreds),
+                    meter,
                   });
 
                 // Convert to expected format. Scores come from the real content
@@ -556,10 +563,10 @@ export async function POST(request: NextRequest) {
                 // This receipt is the path's only ledger row.
                 return {
                   data: brandedContent,
-                  inputTokens: brandedResult.metadata.inputTokens,
-                  outputTokens: brandedResult.metadata.outputTokens,
-                  modelId: brandedResult.model,
-                  provider: brandedResult.metadata.provider,
+                  ...receiptUsage(
+                    brandedResult.metadata.usageByModel,
+                    brandedResult.model
+                  ),
                 };
               }
               // Persona-aware / fallback generator (supports personaId + orgId)
@@ -568,7 +575,7 @@ export async function POST(request: NextRequest) {
                   singleRequest,
                   generationContext,
                   governorCredentials(governor, userCreds),
-                  { costLedger: 'caller' }
+                  { costLedger: 'caller', meter }
                 )
               );
             } catch (brandedContentError) {
@@ -587,7 +594,7 @@ export async function POST(request: NextRequest) {
                   singleRequest,
                   generationContext,
                   governorCredentials(governor, userCreds),
-                  { costLedger: 'caller' }
+                  { costLedger: 'caller', meter }
                 )
               );
             }

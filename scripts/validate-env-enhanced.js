@@ -69,7 +69,7 @@ const definitions = [
   },
   {
     name: 'OPENROUTER_API_KEY',
-    required: false,
+    required: true,
     level: 'SECRET',
     description: 'OpenRouter API key',
     validator: /^sk-or-/,

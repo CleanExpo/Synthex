@@ -98,7 +98,7 @@ beforeEach(() => {
     content: 'Generated post body',
     variations: ['v1', 'v2'],
     model: 'm',
-    metadata: { inputTokens: 9, outputTokens: 1, provider: 'openai' },
+    metadata: { usageByModel: [] },
   });
   baseGenerate.mockResolvedValue({
     content: 'fallback body',

@@ -241,7 +241,7 @@ export async function governedCall<T>(
     // Record and price each model that actually ran. An id the registry does
     // not list adds cost 0 and marks the receipt 'unpriced_model', never guessed.
     for (const part of [
-      { ...result, modelId: usedModelId },
+      { ...result, provider: usedProvider, modelId: usedModelId },
       ...(result.otherUsage ?? []),
     ]) {
       const partIn = isUsableTokenCount(part.inputTokens)
@@ -253,7 +253,7 @@ export async function governedCall<T>(
       if (partIn !== part.inputTokens || partOut !== part.outputTokens) {
         tokensWereUsable = false;
       }
-      const priced = getModel(usedProvider, part.modelId);
+      const priced = getModel(part.provider ?? usedProvider, part.modelId);
       if (priced) costUsd += estimateCostUsd(priced, partIn, partOut);
       else everyModelPriced = false;
       inputTokens += partIn;

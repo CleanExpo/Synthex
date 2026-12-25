@@ -189,11 +189,14 @@ describe('ClientBrandedContentService — whoever pays, the key goes to its own 
     expect(result.credentialSource).toBe('client_vault');
     expect(result.variations).toEqual(['One', 'Two']);
     // Measured, both calls, not a guessed split of a total.
-    expect(result.metadata).toMatchObject({
-      inputTokens: 950,
-      outputTokens: 120,
-      provider,
-    });
+    expect(result.metadata.usageByModel).toEqual([
+      {
+        provider: 'openai',
+        modelId: model,
+        inputTokens: 950,
+        outputTokens: 120,
+      },
+    ]);
   });
 
   it("uses the caller's key before the platform's when the Vault is empty", async () => {
@@ -206,6 +209,20 @@ describe('ClientBrandedContentService — whoever pays, the key goes to its own 
       expect(options).toEqual({ apiKey: 'users-own', provider: 'openai' });
     }
     expect(result.credentialSource).toBe('user_key');
-    expect(result.metadata.provider).toBe('openai');
+  });
+
+  it('counts an optional variation that came back blank', async () => {
+    getSecretMock.mockImplementation(async (_org: string, asked: string) =>
+      asked === 'openai-api-key' ? 'client-own' : null
+    );
+    completeMock.mockReset();
+    completeMock
+      .mockResolvedValueOnce(answer('Client copy.', [100, 10]))
+      .mockResolvedValueOnce(answer('   ', [100, 10]));
+    const result = await ClientBrandedContentService.generate(baseRequest);
+    expect(result.variations).toEqual([]);
+    expect(result.metadata.usageByModel).toEqual([
+      expect.objectContaining({ inputTokens: 200, outputTokens: 20 }),
+    ]);
   });
 });

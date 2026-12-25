@@ -127,7 +127,7 @@ describe('POST /api/ai/generate-content — persona forwarding', () => {
       content: 'branded',
       variations: [],
       model: 'm',
-      metadata: { tokensUsed: 1 },
+      metadata: { tokensUsed: 1, usageByModel: [] },
     });
   });
 
@@ -190,7 +190,7 @@ describe('POST /api/ai/generate-content — persona forwarding', () => {
         'Stuff happens. Things are good. Very nice. Really.',
       ],
       model: 'm',
-      metadata: { tokensUsed: 1 },
+      metadata: { tokensUsed: 1, usageByModel: [] },
     });
 
     const body = {
@@ -240,7 +240,7 @@ describe('POST /api/ai/generate-content — persona forwarding', () => {
         'Stuff happens. Things are good. Very nice. Really.',
       ],
       model: 'm',
-      metadata: { tokensUsed: 1 },
+      metadata: { tokensUsed: 1, usageByModel: [] },
     });
 
     const res = await POST(

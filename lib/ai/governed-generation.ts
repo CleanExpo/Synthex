@@ -11,6 +11,7 @@
 
 import { NextResponse } from 'next/server';
 import { resolvePlatformProviderName } from '@/lib/ai/providers';
+import { receiptUsage } from '@/lib/ai/usage-meter';
 import type {
   GeneratedContent,
   UserProviderCredentials,
@@ -61,15 +62,8 @@ export function generationEstimate(type?: string): {
 export function generatorCallResult(
   generated: GeneratedContent
 ): ProviderCallResult<GeneratedContent> {
-  const { model, usage, usageByModel } = generated.metadata ?? {};
-  const main = usageByModel?.find(u => u.modelId === model) ?? usage;
-  return {
-    data: generated,
-    inputTokens: main?.inputTokens ?? 0,
-    outputTokens: main?.outputTokens ?? 0,
-    modelId: model,
-    otherUsage: usageByModel?.filter(u => u !== main),
-  };
+  const { model, usageByModel } = generated.metadata ?? {};
+  return { data: generated, ...receiptUsage(usageByModel ?? [], model) };
 }
 
 /**
