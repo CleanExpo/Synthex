@@ -75,14 +75,16 @@ export function claudeModelFor(
   requested: string,
   models: ModelPresets
 ): string {
-  const id = requested.trim().toLowerCase();
+  // A missing name is treated like "auto"; ":nitro" and the like are OpenRouter's.
+  const id = (requested ?? '').trim().toLowerCase().replace(/:.*$/, '');
   const own = id.replace(/^anthropic\//, '').replace(/\.(?=\d)/g, '-');
   if (/^claude-.*\d/.test(own)) {
     // "claude-haiku-4-5" is the dated snapshot we price and test against.
     const dated = Object.values(models).find(m => m.startsWith(`${own}-20`));
     return dated ?? own;
   }
-  return /haiku|mini|nano|flash|lite|turbo/.test(id)
+  // Whole words only: "gemini" is not "mini".
+  return /\b(haiku|mini|nano|flash|lite|turbo)\b/.test(id)
     ? models.fast
     : models.balanced;
 }
