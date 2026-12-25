@@ -116,6 +116,7 @@ export class GoogleProvider implements AIProvider {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(body),
+        ...(request.signal ? { signal: request.signal } : {}),
       });
 
       if (!res.ok) {

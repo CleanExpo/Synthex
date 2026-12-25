@@ -134,16 +134,17 @@ export async function POST(request: NextRequest) {
               prompt,
               contentType: 'post',
               tone: 'professional',
+              credential: governorCredentials(governor, userCreds),
             });
-            const tokens = branded.metadata?.tokensUsed ?? 0;
             return {
               data: {
                 content: branded.content,
                 variations: branded.variations,
               },
-              inputTokens: Math.round(tokens * 0.4),
-              outputTokens: Math.round(tokens * 0.6),
+              inputTokens: branded.metadata.inputTokens,
+              outputTokens: branded.metadata.outputTokens,
               modelId: branded.model,
+              provider: branded.metadata.provider,
             };
           } catch (brandedError) {
             logger.warn(

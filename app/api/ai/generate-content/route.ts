@@ -512,6 +512,7 @@ export async function POST(request: NextRequest) {
                     includeHashtags,
                     includeEmojis,
                     customInstructions: keywords?.join(', '),
+                    credential: governorCredentials(governor, userCreds),
                   });
 
                 // Convert to expected format. Scores come from the real content
@@ -552,14 +553,13 @@ export async function POST(request: NextRequest) {
                   },
                 };
 
-                // The service reports one total; split it as the branded ledger
-                // row always has. This receipt is the path's only ledger row.
-                const brandedTokens = brandedResult.metadata.tokensUsed ?? 0;
+                // This receipt is the path's only ledger row.
                 return {
                   data: brandedContent,
-                  inputTokens: Math.round(brandedTokens * 0.4),
-                  outputTokens: Math.round(brandedTokens * 0.6),
+                  inputTokens: brandedResult.metadata.inputTokens,
+                  outputTokens: brandedResult.metadata.outputTokens,
                   modelId: brandedResult.model,
+                  provider: brandedResult.metadata.provider,
                 };
               }
               // Persona-aware / fallback generator (supports personaId + orgId)

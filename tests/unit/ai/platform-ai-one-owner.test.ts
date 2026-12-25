@@ -38,8 +38,6 @@ const ALLOWED = new Set([
   'lib/services/ai/image-generation.ts',
   // The public demo keeps its own list of fallbacks
   'app/api/demo/caption/route.ts',
-  // A client's own key (SYN-1237)
-  'lib/services/client-branded-content.ts',
   // Old client, no longer used by any feature
   'lib/ai/openrouter-client.ts',
   // MiniMax, a separate vendor with its own key and credit guard

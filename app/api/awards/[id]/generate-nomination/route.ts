@@ -71,13 +71,17 @@ export async function POST(
       byokApiKey
     );
 
-    // Save nomination draft back to the award record
-    await prisma.awardListing.update({
-      where: { id },
-      data: { nominationDraft: draft.body },
-    });
+    // The template is only a stand-in for when AI is unavailable. It never
+    // replaces a draft the user already has.
+    const saved = draft.isAiGenerated || !award.nominationDraft?.trim();
+    if (saved) {
+      await prisma.awardListing.update({
+        where: { id },
+        data: { nominationDraft: draft.body },
+      });
+    }
 
-    return NextResponse.json({ draft });
+    return NextResponse.json({ draft, saved });
   } catch (err) {
     console.error('[POST /api/awards/[id]/generate-nomination]', err);
     return NextResponse.json(

@@ -1888,6 +1888,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "anthropic claude-sonnet-4-6",
+      "file": "lib/services/client-branded-content.ts",
+      "firstSeen": "base"
+    },
+    {
       "text": "App-store review by Anthropic and OpenAI typically adds 2–4 weeks.",
       "file": "app/add-ons/mcp-app-development/page.tsx",
       "firstSeen": "base"
@@ -2410,6 +2415,11 @@
     {
       "text": "claude-sonnet-4-6 claude-haiku-4-5",
       "file": "lib/pipelines/track-cost.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "claude-sonnet-4-6 openai-api-key",
+      "file": "lib/services/client-branded-content.ts",
       "firstSeen": "base"
     },
     {
@@ -5488,6 +5498,16 @@
       "firstSeen": "base"
     },
     {
+      "text": "SYNTHEX Branded Content",
+      "file": "lib/services/client-branded-content.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "SYNTHEX Branded Content system",
+      "file": "lib/services/client-branded-content.ts",
+      "firstSeen": "base"
+    },
+    {
       "text": "Synthex can generate a month of on-brand content",
       "file": "lib/remotion/educational-content.ts",
       "firstSeen": "base"
@@ -6480,6 +6500,11 @@
     {
       "text": "written from hard-won personal experience.",
       "file": "lib/remotion/educational-content.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "X-Title SYNTHEX Branded Content",
+      "file": "lib/services/client-branded-content.ts",
       "firstSeen": "base"
     },
     {

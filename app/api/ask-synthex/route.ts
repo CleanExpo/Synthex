@@ -127,11 +127,11 @@ function tierToTaskType(tier: ConversationTier) {
   return 'conversation_query_simple' as const;
 }
 
-function tierToModelTier(tier: ConversationTier): 'haiku' | 'sonnet' | 'opus' {
-  if (tier === 'strategy') return 'opus';
-  if (tier === 'synthesis') return 'sonnet';
-  return 'haiku';
-}
+const ROUTING_TIER_NAMES = {
+  simple: 'haiku',
+  standard: 'sonnet',
+  complex: 'opus',
+} as const satisfies Record<RoutingTier, string>;
 
 // ── Context retrieval ─────────────────────────────────────────────────────────
 
@@ -279,7 +279,7 @@ async function callAI(
   contextBlock: string,
   tier: ConversationTier,
   postCount: number
-): Promise<string> {
+): Promise<{ answer: string; tier: RoutingTier }> {
   const provider = generationProvider();
   const clientFor = (apiKey?: string | null) =>
     apiKey ? getAIProvider({ apiKey, provider }) : getAIProvider();
@@ -325,6 +325,12 @@ async function callAI(
     const client = clientFor(ctx.apiKey);
     let tierName: RoutingTier | null = routed.tier;
     let lastError: unknown;
+    // An attempt that gave no usable answer was still paid for.
+    const unusable: Array<{
+      modelId: string;
+      inputTokens: number;
+      outputTokens: number;
+    }> = [];
     while (tierName !== null) {
       const modelId = modelFor(tierName);
       try {
@@ -337,12 +343,19 @@ async function callAI(
           ],
         });
         const text = response.choices[0]?.message?.content;
-        if (!text) throw new Error('AI returned an empty answer');
-        return {
-          data: text,
+        const spent = {
           modelId,
           inputTokens: response.usage?.prompt_tokens ?? 0,
           outputTokens: response.usage?.completion_tokens ?? 0,
+        };
+        if (!text?.trim()) {
+          unusable.push(spent);
+          throw new Error('AI returned an empty answer');
+        }
+        return {
+          data: { answer: text, tier: tierName },
+          ...spent,
+          otherUsage: unusable,
         };
       } catch (err) {
         lastError = err;
@@ -417,7 +430,6 @@ const _postHandler = withAuth(
 
     // Classify question complexity
     const tier = classifyQuestion(question);
-    const modelTier = tierToModelTier(tier);
 
     // Retrieve structured context. A failed read is not "no data": answering
     // from an empty context would misreport the client's history.
@@ -444,15 +456,16 @@ const _postHandler = withAuth(
         : context;
 
     let answer: string;
+    let answeredBy: RoutingTier;
 
     try {
-      answer = await callAI(
+      ({ answer, tier: answeredBy } = await callAI(
         organizationId,
         question,
         effectiveContext,
         tier,
         postCount
-      );
+      ));
     } catch (err) {
       const refusal = governorRefusalResponse(err);
       if (refusal) return refusal;
@@ -490,7 +503,7 @@ const _postHandler = withAuth(
     return NextResponse.json({
       answer,
       answered: true,
-      model: modelTier,
+      model: ROUTING_TIER_NAMES[answeredBy],
       latencyMs,
       sources: sources.map(s => ({
         table: s.table,

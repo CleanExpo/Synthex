@@ -44,10 +44,7 @@ export interface GenerateContentOptions {
 }
 
 /** Provider-reported token usage, summed over every call one generation made. */
-interface UsageMeter {
-  inputTokens: number;
-  outputTokens: number;
-}
+type UsageMeter = Map<string, { inputTokens: number; outputTokens: number }>;
 
 // Business context used to personalise the AI system prompt
 interface OrgContext {
@@ -146,6 +143,12 @@ export interface GeneratedContent {
     processingTime: number;
     /** Provider-reported usage summed over the generation's calls. */
     usage?: { inputTokens: number; outputTokens: number };
+    /** The same usage split by the model that spent it. */
+    usageByModel?: Array<{
+      modelId: string;
+      inputTokens: number;
+      outputTokens: number;
+    }>;
   };
 }
 
@@ -187,10 +190,6 @@ export async function mapWithConcurrency<T, R>(
 export class AIContentGenerator {
   private get client(): AIProvider {
     return getAIProvider();
-  }
-
-  private get models() {
-    return this.client.models;
   }
 
   constructor() {
@@ -307,16 +306,6 @@ export class AIContentGenerator {
       this.buildPrompt(request, persona) +
       researchContext;
 
-    // Select appropriate model based on content type
-    const model = this.selectModel(request);
-
-    // Determine thinking effort (Anthropic direct only; ignored on other providers)
-    const thinkingEffort = request.thinkingEnabled
-      ? model.includes('opus')
-        ? THINKING_EFFORTS.max
-        : THINKING_EFFORTS.medium
-      : undefined;
-
     // Resolve which AI provider to use for this request.
     // User credentials take priority over the platform singleton.
     const aiClient: AIProvider = userCredentials
@@ -330,7 +319,18 @@ export class AIContentGenerator {
         })
       : this.client;
 
-    const usage: UsageMeter = { inputTokens: 0, outputTokens: 0 };
+    // The model name comes from the client that is called. One vendor's model
+    // name means nothing to another vendor.
+    const model = this.selectModel(request, aiClient.models);
+
+    // Determine thinking effort (Anthropic direct only; ignored on other providers)
+    const thinkingEffort = request.thinkingEnabled
+      ? model.includes('opus')
+        ? THINKING_EFFORTS.max
+        : THINKING_EFFORTS.medium
+      : undefined;
+
+    const usage: UsageMeter = new Map();
 
     try {
       // Generate main content
@@ -448,7 +448,14 @@ export class AIContentGenerator {
           model,
           tokens: estimatedTokens,
           processingTime,
-          usage: { ...usage },
+          usage: [...usage.values()].reduce(
+            (sum, u) => ({
+              inputTokens: sum.inputTokens + u.inputTokens,
+              outputTokens: sum.outputTokens + u.outputTokens,
+            }),
+            { inputTokens: 0, outputTokens: 0 }
+          ),
+          usageByModel: [...usage].map(([modelId, u]) => ({ modelId, ...u })),
         },
       };
     } catch (error) {
@@ -756,8 +763,12 @@ Generate content that will maximize engagement and shares.
       });
 
       if (usage && response.usage) {
-        usage.inputTokens += response.usage.prompt_tokens ?? 0;
-        usage.outputTokens += response.usage.completion_tokens ?? 0;
+        const spent = usage.get(model) ?? { inputTokens: 0, outputTokens: 0 };
+        usage.set(model, {
+          inputTokens: spent.inputTokens + (response.usage.prompt_tokens ?? 0),
+          outputTokens:
+            spent.outputTokens + (response.usage.completion_tokens ?? 0),
+        });
       }
 
       const content = response.choices[0]?.message?.content;
@@ -812,7 +823,7 @@ Keep the same message but change the style and tone.
       try {
         const variation = await this.callAI(
           variationPrompt,
-          this.models.fast,
+          aiClient.models.fast,
           aiClient,
           undefined,
           orgContext ?? null,
@@ -1017,14 +1028,17 @@ Keep the same message but change the style and tone.
   /**
    * Select appropriate AI model
    */
-  private selectModel(request: ContentRequest): string {
+  private selectModel(
+    request: ContentRequest,
+    models: AIProvider['models']
+  ): string {
     if (request.type === 'article' || request.length === 'long') {
-      return this.models.creative;
+      return models.creative;
     }
     if (request.platform === 'twitter' || request.length === 'short') {
-      return this.models.fast;
+      return models.fast;
     }
-    return this.models.balanced;
+    return models.balanced;
   }
 
   /**

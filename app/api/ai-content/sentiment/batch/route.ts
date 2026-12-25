@@ -24,6 +24,7 @@ import { requireApiKey } from '@/lib/middleware/require-api-key';
 import { logger } from '@/lib/logger';
 import { hasPlatformAIKey } from '@/lib/ai/platform-keys';
 import { completePlatformText } from '@/lib/ai/platform-text';
+import { parseModelJson } from '@/lib/ai/parse-model-json';
 
 // ============================================================================
 // VALIDATION SCHEMAS
@@ -89,6 +90,18 @@ interface PrismaWithSentiment {
 // SENTIMENT ANALYSIS (Simplified for batch)
 // ============================================================================
 
+const BATCH_SHAPE = z.array(
+  z.object({
+    index: z.number().int().min(0),
+    sentiment: z.enum(['positive', 'neutral', 'negative', 'mixed']),
+    score: z.number().min(-100).max(100),
+    confidence: z.number().min(0).max(1),
+    emotions: z
+      .array(z.object({ emotion: z.string(), intensity: z.number() }))
+      .default([]),
+  })
+);
+
 /** `model` names what actually scored the texts, so a fallback is not stored as AI. */
 async function analyzeBatch(
   texts: string[]
@@ -106,6 +119,7 @@ async function analyzeBatch(
     // Batch request to AI
     const { content, model } = await completePlatformText({
       system: `Analyze sentiment for multiple texts. For each text, return:
+- index: the index given with that text
 - sentiment: "positive", "neutral", "negative", or "mixed"
 - score: -100 to 100
 - confidence: 0 to 1
@@ -119,25 +133,18 @@ Return a JSON array with one result per input text. Return ONLY valid JSON array
       maxTokens: 2000,
     });
 
-    // Parse JSON array
-    const jsonMatch = content.match(/\[[\s\S]*\]/);
-    if (jsonMatch) {
-      const results = JSON.parse(jsonMatch[0]) as Array<{
-        sentiment?: string;
-        score?: number;
-        confidence?: number;
-        emotions?: EmotionResult[];
-      }>;
-      const scored = results.map(r => ({
-        sentiment: r.sentiment || 'neutral',
-        score: Math.max(-100, Math.min(100, r.score || 0)),
-        confidence: Math.max(0, Math.min(1, r.confidence || 0.5)),
-        emotions: r.emotions || [],
-      }));
-      return { results: scored, model };
+    const rows = parseModelJson(content, BATCH_SHAPE);
+    const byIndex = new Map(rows.map(row => [row.index, row]));
+    if (rows.length !== texts.length || byIndex.size !== texts.length) {
+      throw new Error('AI did not answer once for each text');
     }
-
-    throw new Error('Failed to parse batch response');
+    const results = texts.map((_, i) => {
+      const row = byIndex.get(i);
+      if (!row) throw new Error(`AI gave no answer for text ${i}`);
+      const { index: _index, ...result } = row;
+      return result;
+    });
+    return { results, model };
   } catch (error) {
     logger.error('Batch AI analysis failed:', error);
     return byRules();

@@ -37,12 +37,15 @@ export async function completePlatformText(
   const model = provider === 'openrouter' ? OPENROUTER_HAIKU : ai.models.fast;
 
   const timeoutMs = request.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  // Aborting stops the request and its retries, so nobody pays for an answer
+  // that has already been given up on.
+  const deadline = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(
-      () => reject(new Error(`AI did not answer within ${timeoutMs} ms`)),
-      timeoutMs
-    );
+    timer = setTimeout(() => {
+      reject(new Error(`AI did not answer within ${timeoutMs} ms`));
+      deadline.abort();
+    }, timeoutMs);
   });
 
   try {
@@ -59,6 +62,7 @@ export async function completePlatformText(
         ...(request.temperature !== undefined
           ? { temperature: request.temperature }
           : {}),
+        signal: deadline.signal,
       }),
       timeout,
     ]);

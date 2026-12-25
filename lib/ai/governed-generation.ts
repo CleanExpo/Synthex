@@ -61,12 +61,14 @@ export function generationEstimate(type?: string): {
 export function generatorCallResult(
   generated: GeneratedContent
 ): ProviderCallResult<GeneratedContent> {
-  const usage = generated.metadata?.usage;
+  const { model, usage, usageByModel } = generated.metadata ?? {};
+  const main = usageByModel?.find(u => u.modelId === model) ?? usage;
   return {
     data: generated,
-    inputTokens: usage?.inputTokens ?? 0,
-    outputTokens: usage?.outputTokens ?? 0,
-    modelId: generated.metadata?.model,
+    inputTokens: main?.inputTokens ?? 0,
+    outputTokens: main?.outputTokens ?? 0,
+    modelId: model,
+    otherUsage: usageByModel?.filter(u => u !== main),
   };
 }
 

@@ -134,6 +134,28 @@ describe('POST /api/ask-synthex — not-provisioned stores', () => {
   });
 });
 
+describe('POST /api/ask-synthex — an empty answer moves up a tier', () => {
+  it('names the tier that answered and bills both attempts at their own rate', async () => {
+    const used = (text: string) => ({
+      choices: [{ message: { content: text } }],
+      usage: { prompt_tokens: 900, completion_tokens: 100 },
+    });
+    mockRoutedCall
+      .mockResolvedValueOnce(used(''))
+      .mockResolvedValueOnce(used('Post on Tuesdays.'));
+    const res = await ask('My post count?');
+    expect((await res.json()).model).toBe('sonnet');
+    const { data } = mockPrisma.pipelineCostLedger.create.mock.calls[0][0];
+    expect(data).toMatchObject({
+      model: 'claude-sonnet-5',
+      inputTokens: 1800,
+      outputTokens: 200,
+    });
+    // Haiku 0.0014 + Sonnet 0.0028
+    expect(Number(data.costUsd)).toBeCloseTo(0.0042, 6);
+  });
+});
+
 describe('POST /api/ask-synthex — failures are not answers', () => {
   it('a failed data read is an error, not "0 posts / limited data"', async () => {
     mockPrisma.platformPost.findMany.mockRejectedValue(new Error('db down'));

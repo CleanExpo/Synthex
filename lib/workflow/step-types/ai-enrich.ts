@@ -1,6 +1,13 @@
 import type { WorkflowStepDefinition, StepContext, StepResult } from '../types';
 import { logger } from '@/lib/logger';
+import { z } from 'zod';
 import { completePlatformText } from '@/lib/ai/platform-text';
+import { parseModelJson } from '@/lib/ai/parse-model-json';
+
+const ENRICHED_SHAPE = z.object({
+  enrichedContent: z.string().trim().min(1),
+  additions: z.unknown().optional(),
+});
 
 export async function execute(
   stepDef: WorkflowStepDefinition,
@@ -16,18 +23,13 @@ export async function execute(
       prompt,
       maxTokens: 1024,
     });
-    let parsed: { enrichedContent?: string; additions?: unknown } = {};
-    try {
-      parsed = JSON.parse(rawContent);
-    } catch {
-      parsed = { enrichedContent: rawContent, additions: {} };
-    }
+    // Plain prose is itself the enriched text. Broken JSON is a failed step.
+    const { enrichedContent, additions } = rawContent.includes('{')
+      ? parseModelJson(rawContent, ENRICHED_SHAPE)
+      : { enrichedContent: rawContent, additions: {} };
     return {
       success: true,
-      output: {
-        enrichedContent: parsed.enrichedContent ?? rawContent,
-        additions: parsed.additions ?? {},
-      },
+      output: { enrichedContent, additions: additions ?? {} },
       confidenceScore: 0.88,
     };
   } catch (err) {

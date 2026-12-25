@@ -61,6 +61,8 @@ export interface AICompletionRequest {
    * but still populate `parsed`.
    */
   outputFormat?: StructuredOutputFormat;
+  /** Cancels the request, and any retry of it, when aborted. */
+  signal?: AbortSignal;
 }
 
 export interface AICompletionResponse {

@@ -57,6 +57,7 @@ const claudeSays = (text: string) =>
   });
 
 beforeEach(() => {
+  claudeCreate.mockReset();
   for (const n of NAMES) delete process.env[n];
   claudeKeys.length = 0;
   global.fetch = fetchSpy as unknown as typeof fetch;
@@ -98,6 +99,59 @@ describe('with only a Claude key', () => {
     await expect(
       completePlatformText({ prompt: 'Hi', maxTokens: 50, timeoutMs: 20 })
     ).rejects.toThrow('20 ms');
+    // The SDK is told to stop, so it cannot retry an answer nobody wants.
+    const [, options] = claudeCreate.mock.calls[0];
+    expect(options.signal.aborted).toBe(true);
+  });
+
+  it('a nomination with an empty body is not accepted as written by AI', async () => {
+    claudeSays('{"title":"T","body":" "}');
+    const nomination = await generateNomination({
+      award: { name: 'A', category: 'C', organizer: 'O' },
+      brand: { canonicalName: 'B', description: 'D' },
+    } as unknown as Parameters<typeof generateNomination>[0]);
+    expect(nomination.isAiGenerated).toBe(false);
+    expect(nomination.body).toContain('B is proud');
+  });
+
+  it('workflow analysis reads a fenced score, and fails instead of inventing one', async () => {
+    const ctx = { priorOutputs: [] } as unknown as Parameters<
+      typeof analyse
+    >[1];
+    const def = { name: 's' } as unknown as Parameters<typeof analyse>[0];
+    claudeSays('```json\n{"analysis":"OK","score":9,"reasoning":"yes"}\n```');
+    const good = await analyse(def, ctx);
+    expect(good.output).toEqual({
+      analysis: 'OK',
+      score: 9,
+      reasoning: 'yes',
+    });
+    expect(good.confidenceScore).toBeCloseTo(0.915);
+    for (const bad of [
+      '{"analysis":"OK","score":-100}',
+      '{"analysis":"OK"}',
+      'I would say nine.',
+    ]) {
+      claudeSays(bad);
+      expect((await analyse(def, ctx)).success).toBe(false);
+    }
+  });
+
+  it('workflow enrichment keeps plain prose and unwraps fenced JSON', async () => {
+    const ctx = { priorOutputs: [] } as unknown as Parameters<typeof enrich>[1];
+    const def = { name: 's' } as unknown as Parameters<typeof enrich>[0];
+    claudeSays('Better words');
+    expect((await enrich(def, ctx)).output).toEqual({
+      enrichedContent: 'Better words',
+      additions: {},
+    });
+    claudeSays('```json\n{"enrichedContent":"X","additions":{"a":1}}\n```');
+    expect((await enrich(def, ctx)).output).toEqual({
+      enrichedContent: 'X',
+      additions: { a: 1 },
+    });
+    claudeSays('{"enrichedContent":');
+    expect((await enrich(def, ctx)).success).toBe(false);
   });
 
   it('press release, nomination, workflow steps, optimiser and variations all write', async () => {
@@ -119,7 +173,9 @@ describe('with only a Claude key', () => {
 
     const ctx = { priorOutputs: [] } as unknown as Parameters<typeof enrich>[1];
     const def = { name: 's' } as unknown as Parameters<typeof enrich>[0];
+    claudeSays('{"enrichedContent":"E"}');
     expect((await enrich(def, ctx)).success).toBe(true);
+    claudeSays('{"analysis":"A","score":7}');
     expect((await analyse(def, ctx)).success).toBe(true);
 
     claudeSays('{"suggestedPrompt":"better","rationale":"r"}');

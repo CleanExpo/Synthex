@@ -81,26 +81,29 @@ export class OpenAIProvider implements AIProvider {
         ? withJsonInstruction(request.messages, request.outputFormat)
         : request.messages;
 
-      const completion = await this.client.chat.completions.create({
-        model: request.model,
-        messages: outMessages.map(m => ({
-          role: m.role,
-          content: m.content,
-        })),
-        ...(request.temperature !== undefined
-          ? { temperature: request.temperature }
-          : {}),
-        ...(request.max_tokens !== undefined
-          ? { max_tokens: request.max_tokens }
-          : {}),
-        ...(request.top_p !== undefined ? { top_p: request.top_p } : {}),
-        ...(request.frequency_penalty !== undefined
-          ? { frequency_penalty: request.frequency_penalty }
-          : {}),
-        ...(request.presence_penalty !== undefined
-          ? { presence_penalty: request.presence_penalty }
-          : {}),
-      });
+      const completion = await this.client.chat.completions.create(
+        {
+          model: request.model,
+          messages: outMessages.map(m => ({
+            role: m.role,
+            content: m.content,
+          })),
+          ...(request.temperature !== undefined
+            ? { temperature: request.temperature }
+            : {}),
+          ...(request.max_tokens !== undefined
+            ? { max_tokens: request.max_tokens }
+            : {}),
+          ...(request.top_p !== undefined ? { top_p: request.top_p } : {}),
+          ...(request.frequency_penalty !== undefined
+            ? { frequency_penalty: request.frequency_penalty }
+            : {}),
+          ...(request.presence_penalty !== undefined
+            ? { presence_penalty: request.presence_penalty }
+            : {}),
+        },
+        ...(request.signal ? [{ signal: request.signal }] : [])
+      );
 
       const choice = completion.choices[0];
       const result: AICompletionResponse = {

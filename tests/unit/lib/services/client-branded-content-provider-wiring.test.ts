@@ -15,8 +15,7 @@
  *  - When the provider rejects, the service throws (so the route's existing
  *    graceful fallback to aiContentGenerator still fires) — it does NOT
  *    silently return canned content.
- *  - The client-Vault (BYOK) path is untouched: a Vault key still drives a
- *    direct OpenRouter fetch.
+ *  - A client's or user's own key is only ever used with the vendor it is for.
  */
 
 const ORIGINAL_ENV = { ...process.env };
@@ -39,6 +38,7 @@ jest.mock('@/lib/ai/providers', () => {
     __esModule: true,
     __completeMock: complete,
     getAIProvider,
+    resolvePlatformProviderName: () => 'openai',
   };
 });
 
@@ -86,6 +86,7 @@ beforeEach(() => {
 afterEach(() => {
   process.env = { ...ORIGINAL_ENV };
   jest.clearAllMocks();
+  completeMock.mockReset();
 });
 
 describe('ClientBrandedContentService — platform fallback (OpenAI-only)', () => {
@@ -150,39 +151,61 @@ describe('ClientBrandedContentService — platform fallback (OpenAI-only)', () =
   });
 });
 
-describe('ClientBrandedContentService — client Vault (BYOK) path unchanged', () => {
-  beforeEach(() => {
-    delete process.env.OPENROUTER_API_KEY;
-    process.env.OPENAI_API_KEY = 'sk-test-openai';
-    // First PROVIDER_PRIORITY slug (openrouter-api-key) returns a client key.
-    getSecretMock.mockImplementation((_org: string, slug: string) =>
-      Promise.resolve(slug === 'openrouter-api-key' ? 'sk-client-or' : null)
-    );
+describe('ClientBrandedContentService — whoever pays, the key goes to its own vendor', () => {
+  const answer = (content: string, usage: [number, number]) => ({
+    choices: [{ message: { content } }],
+    usage: { prompt_tokens: usage[0], completion_tokens: usage[1] },
   });
+  let fetchSpy: jest.SpyInstance;
+  beforeEach(() => {
+    process.env.ANTHROPIC_API_KEY = 'platform-claude';
+    fetchSpy = jest.spyOn(global, 'fetch').mockRejectedValue(new Error('no'));
+    completeMock
+      .mockResolvedValueOnce(answer('Client copy.', [900, 100]))
+      .mockResolvedValueOnce(answer('One --- Two', [50, 20]));
+  });
+  afterEach(() => fetchSpy.mockRestore());
 
-  it('sends the client key directly to OpenRouter and never touches the provider factory', async () => {
-    const fetchSpy = jest.spyOn(global, 'fetch').mockResolvedValue({
-      ok: true,
-      status: 200,
-      json: async () => ({
-        choices: [{ message: { content: 'Client-branded copy.' } }],
-        usage: { total_tokens: 42 },
-      }),
-      text: async () => '',
-    } as unknown as Response);
-
+  it.each([
+    ['openrouter-api-key', 'openrouter', 'anthropic/claude-sonnet-4-6'],
+    ['anthropic-api-key', 'anthropic', 'gpt-4o-mini'],
+    ['openai-api-key', 'openai', 'gpt-4o-mini'],
+  ])('a Vault %s is used with %s only', async (slug, provider, model) => {
+    getSecretMock.mockImplementation(async (_org: string, asked: string) =>
+      asked === slug ? 'client-own' : null
+    );
     const result = await ClientBrandedContentService.generate(baseRequest);
 
-    // BYOK path uses the raw OpenRouter fetch...
-    const openRouterCalls = fetchSpy.mock.calls.filter(([url]) =>
-      String(url).includes('openrouter.ai')
-    );
-    expect(openRouterCalls.length).toBeGreaterThanOrEqual(1);
-    // ...and does NOT use the platform provider factory.
-    expect(completeMock).not.toHaveBeenCalled();
+    const calls = (getAIProvider as jest.Mock).mock.calls;
+    expect(calls.length).toBeGreaterThan(0);
+    for (const [options] of calls) {
+      expect(options).toEqual({ apiKey: 'client-own', provider });
+    }
+    expect(completeMock.mock.calls.map(([r]) => r.model)).toEqual([
+      model,
+      model,
+    ]);
+    expect(fetchSpy).not.toHaveBeenCalled();
     expect(result.credentialSource).toBe('client_vault');
-    expect(result.content).toBe('Client-branded copy.');
+    expect(result.variations).toEqual(['One', 'Two']);
+    // Measured, both calls, not a guessed split of a total.
+    expect(result.metadata).toMatchObject({
+      inputTokens: 950,
+      outputTokens: 120,
+      provider,
+    });
+  });
 
-    fetchSpy.mockRestore();
+  it("uses the caller's key before the platform's when the Vault is empty", async () => {
+    getSecretMock.mockResolvedValue(null);
+    const result = await ClientBrandedContentService.generate({
+      ...baseRequest,
+      credential: { apiKey: 'users-own', provider: 'openai' },
+    });
+    for (const [options] of (getAIProvider as jest.Mock).mock.calls) {
+      expect(options).toEqual({ apiKey: 'users-own', provider: 'openai' });
+    }
+    expect(result.credentialSource).toBe('user_key');
+    expect(result.metadata.provider).toBe('openai');
   });
 });

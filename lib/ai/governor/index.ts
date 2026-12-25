@@ -231,22 +231,35 @@ export async function governedCall<T>(
     // every budget SUM that reads it — a receipt that corrupts the ledger is
     // worse than one that is merely imprecise. Fall back to 0 and say so in
     // provenance rather than storing a number nobody can add up.
-    const inputTokens = isUsableTokenCount(result.inputTokens)
-      ? result.inputTokens
-      : 0;
-    const outputTokens = isUsableTokenCount(result.outputTokens)
-      ? result.outputTokens
-      : 0;
-    const tokensWereUsable =
-      inputTokens === result.inputTokens &&
-      outputTokens === result.outputTokens;
-
-    // Record and price the model that actually ran. An id the registry does
-    // not list is recorded at cost 0 as 'unpriced_model', never guessed.
+    const usedProvider = result.provider ?? provider;
     const usedModelId = result.modelId ?? model?.id ?? UNRESOLVED_MODEL;
-    const priced =
-      result.modelId === undefined ? model : getModel(provider, result.modelId);
-    const errorClass = !priced
+    let inputTokens = 0;
+    let outputTokens = 0;
+    let costUsd = 0;
+    let tokensWereUsable = true;
+    let everyModelPriced = true;
+    // Record and price each model that actually ran. An id the registry does
+    // not list adds cost 0 and marks the receipt 'unpriced_model', never guessed.
+    for (const part of [
+      { ...result, modelId: usedModelId },
+      ...(result.otherUsage ?? []),
+    ]) {
+      const partIn = isUsableTokenCount(part.inputTokens)
+        ? part.inputTokens
+        : 0;
+      const partOut = isUsableTokenCount(part.outputTokens)
+        ? part.outputTokens
+        : 0;
+      if (partIn !== part.inputTokens || partOut !== part.outputTokens) {
+        tokensWereUsable = false;
+      }
+      const priced = getModel(usedProvider, part.modelId);
+      if (priced) costUsd += estimateCostUsd(priced, partIn, partOut);
+      else everyModelPriced = false;
+      inputTokens += partIn;
+      outputTokens += partOut;
+    }
+    const errorClass = !everyModelPriced
       ? 'unpriced_model'
       : tokensWereUsable
         ? undefined
@@ -259,22 +272,27 @@ export async function governedCall<T>(
           tokenCountVerdict: 'provider_returned_unusable_token_counts' as const,
         };
 
+    const ranOn = {
+      ...provenance,
+      provider: usedProvider,
+      modelId: usedModelId,
+    };
     const outcome: GovernorOutcome = 'completed';
     const receipt = await writeReceipt({
       pipelineName,
       clientId: organizationId,
       runId,
       model: usedModelId,
-      provider,
+      provider: usedProvider,
       brandSlug,
       runner,
       inputTokens,
       outputTokens,
-      costUsd: priced ? estimateCostUsd(priced, inputTokens, outputTokens) : 0,
+      costUsd,
       outcome,
       provenance: errorClass
-        ? { ...provenance, modelId: usedModelId, errorClass, ...tokenVerdict }
-        : { ...provenance, modelId: usedModelId, ...tokenVerdict },
+        ? { ...ranOn, errorClass, ...tokenVerdict }
+        : { ...ranOn, ...tokenVerdict },
     });
 
     return { ok: true, outcome, data: result.data, receipt };

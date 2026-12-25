@@ -11,7 +11,9 @@
  */
 
 import { hasPlatformAIKey } from '@/lib/ai/platform-keys';
+import { z } from 'zod';
 import { completePlatformText } from '@/lib/ai/platform-text';
+import { parseModelJson } from '@/lib/ai/parse-model-json';
 import { withAntiSlop } from '@/lib/ai/prompts/anti-slop-directive';
 import type { NominationDraft } from './types';
 
@@ -91,6 +93,12 @@ export async function generateNomination(
 // AI generation path
 // ---------------------------------------------------------------------------
 
+const NOMINATION_SHAPE = z.object({
+  title: z.string().trim().min(1),
+  body: z.string().trim().min(1),
+  keyPoints: z.array(z.string()).default([]),
+});
+
 async function generateWithAI(
   input: NominationInput,
   openRouterKey?: string
@@ -105,16 +113,12 @@ async function generateWithAI(
     openRouterKey,
   });
 
-  const parsed = JSON.parse(content) as {
-    title: string;
-    body: string;
-    keyPoints: string[];
-  };
+  const parsed = parseModelJson(content, NOMINATION_SHAPE);
 
   return {
     title: parsed.title,
     body: parsed.body,
-    keyPoints: parsed.keyPoints || [],
+    keyPoints: parsed.keyPoints,
     wordCount: parsed.body.split(/\s+/).length,
     isAiGenerated: true,
   };

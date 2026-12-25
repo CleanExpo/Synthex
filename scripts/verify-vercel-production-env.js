@@ -24,7 +24,6 @@ const REQUIRED_ENV = [
   'JOURNEY_PIXEL_SIGNING_KEY_PRIMARY',
   'OWNER_EMAILS',
   'MARKETING_LEADS_ORG_ID',
-  'OPENROUTER_API_KEY',
   'STRIPE_SECRET_KEY',
   'STRIPE_WEBHOOK_SECRET',
   'NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY',
@@ -32,9 +31,14 @@ const REQUIRED_ENV = [
 
 const RECOMMENDED_GROUPS = [
   {
-    name: 'AI provider fallbacks',
-    keys: ['OPENAI_API_KEY', 'ANTHROPIC_API_KEY'],
-    description: 'fallback/direct AI provider coverage beyond OpenRouter',
+    name: 'AI provider',
+    anyOf: [
+      'ANTHROPIC_API_KEY',
+      'OPENAI_API_KEY',
+      'OPENROUTER_API_KEY',
+      'GOOGLE_AI_API_KEY',
+    ],
+    description: 'at least one platform AI provider (Claude first)',
   },
   {
     name: 'Email delivery',

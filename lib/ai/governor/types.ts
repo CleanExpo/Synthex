@@ -168,6 +168,17 @@ export interface ProviderCallResult<T> {
    * at cost 0 with errorClass 'unpriced_model', never guessed.
    */
   modelId?: string;
+  /** The vendor that was actually called, when it is not the governed one. */
+  provider?: GovernorProvider;
+  /**
+   * Tokens the same call spent on other models of that vendor. Each is priced
+   * at its own rate; `inputTokens`/`outputTokens` above exclude them.
+   */
+  otherUsage?: ReadonlyArray<{
+    modelId: string;
+    inputTokens: number;
+    outputTokens: number;
+  }>;
 }
 
 /**

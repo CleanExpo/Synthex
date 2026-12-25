@@ -28,7 +28,6 @@ const REQUIRED_VARS = ['DATABASE_URL', 'JWT_SECRET'] as const;
  * product but does not prevent the app from starting.
  */
 const RECOMMENDED_VARS = [
-  'OPENROUTER_API_KEY',
   'FIELD_ENCRYPTION_KEY',
   'NEXTAUTH_SECRET',
   'NEXTAUTH_URL',

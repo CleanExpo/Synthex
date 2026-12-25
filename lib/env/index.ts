@@ -37,6 +37,7 @@
  */
 
 import { z } from 'zod';
+import { hasPlatformAIKey } from '@/lib/ai/platform-keys';
 
 /** Security classification — mirrors lib/security/env-validator.ts. */
 export enum SecurityLevel {
@@ -170,6 +171,9 @@ interface EnvMeta {
   defaultValue?: string;
 }
 
+/** Listed in `missingRequired` when no platform AI provider has a key. */
+export const AI_KEY_REQUIREMENT = 'PLATFORM_AI_KEY';
+
 export const ENV_META: readonly EnvMeta[] = [
   // server — required
   {
@@ -210,7 +214,7 @@ export const ENV_META: readonly EnvMeta[] = [
   },
   {
     key: 'OPENROUTER_API_KEY',
-    required: true,
+    required: false,
     securityLevel: SecurityLevel.SECRET,
     scope: 'server',
   },
@@ -414,6 +418,17 @@ export function validateEnv(): EnvValidationResult {
     }
 
     configured.push(meta.key);
+  }
+
+  // Any one platform AI provider is enough; none means AI is switched off.
+  if (!hasPlatformAIKey()) {
+    missingRequired.push(AI_KEY_REQUIREMENT);
+    errors.push({
+      key: AI_KEY_REQUIREMENT,
+      message: 'No platform AI provider has a key',
+      securityLevel: SecurityLevel.SECRET,
+      suggestion: 'Connect the platform AI account',
+    });
   }
 
   return {

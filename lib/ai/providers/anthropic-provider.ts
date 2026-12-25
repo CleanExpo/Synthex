@@ -160,16 +160,22 @@ export class AnthropicProvider implements AIProvider {
       // validates the response against the schema and surfaces `parsed_output`.
       let parsed: unknown;
       let data: Anthropic.Message;
+      const cancelOption: [] | [{ signal: AbortSignal }] = request.signal
+        ? [{ signal: request.signal }]
+        : [];
 
       if (request.outputFormat) {
-        const message = await this.client.messages.parse({
-          ...params,
-          output_config: { format: request.outputFormat },
-        });
+        const message = await this.client.messages.parse(
+          {
+            ...params,
+            output_config: { format: request.outputFormat },
+          },
+          ...cancelOption
+        );
         parsed = message.parsed_output;
         data = message;
       } else {
-        data = await this.client.messages.create(params);
+        data = await this.client.messages.create(params, ...cancelOption);
       }
 
       // Map Anthropic response to the unified format — extract only text blocks
