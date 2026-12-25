@@ -19,11 +19,46 @@ import type { AlgorithmUpdateInfo } from './types';
 // ============================================================================
 // VERIFIED FALLBACK FEED
 // Every named update on the dashboard's Ranking history from March 2024, with
-// begin/end converted from US/Pacific to UTC. Verified 2026-10-16 against
+// begin/end converted from US/Pacific to UTC. A preannounced update is announced at
+// the dashboard's begin time and starts on its stated release date (day precision).
+// Entries to September 2026 verified 2026-10-16, later ones 2026-12-25, against
 // https://status.search.google.com/products/rGHU1u87FJnkP6W2GwMi/history
 // ============================================================================
 
 export const KNOWN_ALGORITHM_UPDATES: AlgorithmUpdateInfo[] = [
+  {
+    name: 'December 2026 spam update',
+    updateType: 'spam',
+    announcedAt: new Date('2026-12-08T08:29:00Z'),
+    rolloutStart: new Date('2026-12-08T08:29:00Z'),
+    rolloutEnd: new Date('2026-12-09T12:45:00Z'),
+    impactLevel: 'medium',
+    description: 'The rollout was complete as of December 9, 2026.',
+    sourceUrl:
+      'https://status.search.google.com/incidents/heo3hA3QQ3rnMjqxFW5z',
+  },
+  {
+    name: 'December 2026 core update',
+    updateType: 'core',
+    announcedAt: new Date('2026-11-24T15:02:00Z'),
+    rolloutStart: new Date('2026-12-02T00:00:00Z'),
+    rolloutEnd: new Date('2026-12-18T10:10:00Z'),
+    impactLevel: 'high',
+    description: 'The rollout was complete as of December 18, 2026.',
+    sourceUrl:
+      'https://status.search.google.com/incidents/AXrqxXXdtSjj3672ux7X',
+  },
+  {
+    name: 'November 2026 core update',
+    updateType: 'core',
+    announcedAt: new Date('2026-11-10T18:06:00Z'),
+    rolloutStart: new Date('2026-11-10T18:06:00Z'),
+    rolloutEnd: new Date('2026-11-24T14:03:00Z'),
+    impactLevel: 'high',
+    description: 'The rollout was complete as of November 24, 2026.',
+    sourceUrl:
+      'https://status.search.google.com/incidents/WLxcJyC6jMWMfryxsKMc',
+  },
   {
     name: 'September 2026 spam update',
     updateType: 'spam',
@@ -296,6 +331,7 @@ interface StatusIncident {
   service_name?: string;
   uri?: string;
   most_recent_update?: { text?: string };
+  updates?: { when?: string; text?: string }[];
 }
 
 let feedStatus: AlgorithmFeedStatus = {
@@ -315,6 +351,32 @@ function classifyUpdate(name: string): AlgorithmUpdateInfo['updateType'] {
   if (n.includes('helpful content')) return 'helpful-content';
   if (n.includes('reviews')) return 'product-reviews';
   return 'other';
+}
+
+/**
+ * When the rollout really began. Since November 2026 Google preannounces some
+ * updates: the incident opens at the announcement, and a later note reads
+ * "Released the <name> on <Month D, YYYY>". Returns null while an update is only
+ * preannounced, so nothing treats it as an active rollout. That note's own
+ * timestamp is not used: Google posted December 2026's two weeks late.
+ */
+function rolloutStartOf(incident: StatusIncident, begin: Date): Date | null {
+  const texts = [
+    incident.most_recent_update?.text,
+    ...(Array.isArray(incident.updates)
+      ? incident.updates.map(u => u?.text)
+      : []),
+  ].filter((t): t is string => typeof t === 'string');
+  if (!texts.some(t => /\bpre-?announced\b/i.test(t))) return begin;
+
+  for (const text of texts) {
+    const released = text.match(
+      /\breleased the\b.*?\bon ([A-Z][a-z]+ \d{1,2}, \d{4})/i
+    );
+    const date = released ? new Date(`${released[1]} UTC`) : null;
+    if (date && !Number.isNaN(date.getTime())) return date;
+  }
+  return null;
 }
 
 /**
@@ -348,7 +410,7 @@ export function mapStatusIncident(
       name,
       updateType,
       announcedAt: begin,
-      rolloutStart: begin,
+      rolloutStart: rolloutStartOf(incident, begin),
       rolloutEnd: end && !Number.isNaN(end.getTime()) ? end : null,
       impactLevel,
       description: incident.most_recent_update?.text?.trim() || name,
@@ -450,7 +512,8 @@ export async function seedAlgorithmUpdates(): Promise<void> {
 // ============================================================================
 
 /**
- * Fetch algorithm updates announced within the last N days.
+ * Fetch algorithm updates announced or released within the last N days. Both dates
+ * count: a preannounced update can start weeks after its announcement.
  */
 export async function getRecentUpdates(
   days: number = 90
@@ -463,7 +526,7 @@ export async function getRecentUpdates(
   return prisma.algorithmUpdate.findMany({
     where: {
       id: { notIn: RETRACTED_SEED_IDS },
-      announcedAt: { gte: since },
+      OR: [{ announcedAt: { gte: since } }, { rolloutStart: { gte: since } }],
     },
     orderBy: { announcedAt: 'desc' },
   });

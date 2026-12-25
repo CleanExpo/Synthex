@@ -28,7 +28,8 @@ function percentChange(previous: number, current: number): number {
 }
 
 function cwvFromJson(raw: unknown): CoreWebVitals {
-  if (!raw || typeof raw !== 'object') return { lcp: null, inp: null, cls: null, fid: null };
+  if (!raw || typeof raw !== 'object')
+    return { lcp: null, inp: null, cls: null, fid: null };
   const obj = raw as Record<string, unknown>;
   return {
     lcp: typeof obj.lcp === 'number' ? obj.lcp : null,
@@ -85,7 +86,10 @@ export async function runAlertEngine(
     });
   } else {
     // ── Ranking drop detection ────────────────────────────────────────────
-    const posChange = percentChange(previousSnapshot.avgPosition, currentSnapshot.avgPosition);
+    const posChange = percentChange(
+      previousSnapshot.avgPosition,
+      currentSnapshot.avgPosition
+    );
     // Position: higher number = worse ranking
     if (
       previousSnapshot.avgPosition > 0 &&
@@ -121,8 +125,14 @@ export async function runAlertEngine(
     }
 
     // ── Traffic drop detection ────────────────────────────────────────────
-    const clickChange = percentChange(previousSnapshot.totalClicks, currentSnapshot.totalClicks);
-    if (previousSnapshot.totalClicks > 0 && currentSnapshot.totalClicks < previousSnapshot.totalClicks) {
+    const clickChange = percentChange(
+      previousSnapshot.totalClicks,
+      currentSnapshot.totalClicks
+    );
+    if (
+      previousSnapshot.totalClicks > 0 &&
+      currentSnapshot.totalClicks < previousSnapshot.totalClicks
+    ) {
       const dropPercent = Math.abs(clickChange);
       if (dropPercent >= thresholds.trafficDropCritical) {
         alerts.push({
@@ -154,8 +164,14 @@ export async function runAlertEngine(
     }
 
     // ── Crawl error spike detection ───────────────────────────────────────
-    if (previousSnapshot.coverageErrors > 0 && currentSnapshot.coverageErrors > previousSnapshot.coverageErrors) {
-      const errorChange = percentChange(previousSnapshot.coverageErrors, currentSnapshot.coverageErrors);
+    if (
+      previousSnapshot.coverageErrors > 0 &&
+      currentSnapshot.coverageErrors > previousSnapshot.coverageErrors
+    ) {
+      const errorChange = percentChange(
+        previousSnapshot.coverageErrors,
+        currentSnapshot.coverageErrors
+      );
       if (errorChange >= thresholds.crawlErrorSpikeWarning) {
         alerts.push({
           userId,
@@ -170,7 +186,10 @@ export async function runAlertEngine(
           changePercent: errorChange,
         });
       }
-    } else if (previousSnapshot.coverageErrors === 0 && currentSnapshot.coverageErrors > 10) {
+    } else if (
+      previousSnapshot.coverageErrors === 0 &&
+      currentSnapshot.coverageErrors > 10
+    ) {
       alerts.push({
         userId,
         orgId,
@@ -226,14 +245,20 @@ export async function runAlertEngine(
     }
 
     // ── Algorithm update correlation ──────────────────────────────────────
+    // An update Google has only preannounced (no start date yet) cannot have moved traffic.
+    const now = new Date();
     const activeHighImpact = recentUpdates.filter(
-      (u) => u.impactLevel === 'high' && (u.rolloutEnd === null || u.rolloutEnd > new Date())
+      u =>
+        u.impactLevel === 'high' &&
+        u.rolloutStart !== null &&
+        u.rolloutStart <= now &&
+        (u.rolloutEnd === null || u.rolloutEnd > now)
     );
 
     if (
       activeHighImpact.length > 0 &&
       previousSnapshot.totalClicks > 0 &&
-      Math.abs(clickChange) >= thresholds.trafficDropWarning
+      clickChange <= -thresholds.trafficDropWarning
     ) {
       const update = activeHighImpact[0];
       alerts.push({
@@ -242,7 +267,7 @@ export async function runAlertEngine(
         alertType: 'algorithm-update',
         severity: 'critical',
         title: `Traffic drop correlates with ${update.name}`,
-        description: `Your site has lost ${Math.abs(clickChange).toFixed(0)}% of clicks during the ${update.name} rollout. This pattern suggests your site may be affected by the algorithm change. Review content quality, E-E-A-T signals, and Google's update guidance.`,
+        description: `Your site has lost ${Math.abs(clickChange).toFixed(0)}% of clicks during the ${update.name} rollout. The timing matches, which does not prove the cause. Check for manual actions and technical faults first, and wait a full week after the rollout ends before judging the change.`,
         metric: 'totalClicks',
         previousValue: previousSnapshot.totalClicks,
         currentValue: currentSnapshot.totalClicks,
@@ -256,7 +281,7 @@ export async function runAlertEngine(
   if (alerts.length > 0) {
     try {
       await prisma.sentinelAlert.createMany({
-        data: alerts.map((a) => ({
+        data: alerts.map(a => ({
           userId: a.userId,
           orgId: a.orgId,
           alertType: a.alertType,
@@ -281,7 +306,9 @@ export async function runAlertEngine(
         data: { alertsTriggered: alerts.length },
       });
 
-      logger.info(`[AlertEngine] Created ${alerts.length} alerts for user ${userId}`);
+      logger.info(
+        `[AlertEngine] Created ${alerts.length} alerts for user ${userId}`
+      );
     } catch (err) {
       logger.error('[AlertEngine] Failed to persist alerts:', err);
     }
