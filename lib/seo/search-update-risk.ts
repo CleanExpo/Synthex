@@ -145,6 +145,8 @@ export async function checkSearchUpdateRisk(
   const signal = AbortSignal.timeout(TIMEOUT_MS);
   const read = (url: string) => readText(url, signal).catch(() => null);
   let urls: string[] = [];
+  let filesInIndex = 0;
+  let filesRead = 0;
 
   try {
     const { origin } = new URL(siteUrl);
@@ -153,10 +155,12 @@ export async function checkSearchUpdateRisk(
       robots?.match(/^\s*sitemap:\s*(\S+)/im)?.[1] ?? `${origin}/sitemap.xml`;
     const xml = await read(new URL(sitemapUrl, origin).href);
     if (xml) {
-      const children = parseSitemapIndex(xml).slice(0, MAX_CHILD_SITEMAPS);
+      const children = parseSitemapIndex(xml);
       const files = children.length
-        ? await Promise.all(children.map(read))
+        ? await Promise.all(children.slice(0, MAX_CHILD_SITEMAPS).map(read))
         : [xml];
+      filesInIndex = children.length;
+      filesRead = files.filter(file => file?.includes('<urlset')).length;
       urls = files.flatMap(file =>
         file ? [...parseSitemap(file).keys()] : []
       );
@@ -176,9 +180,12 @@ export async function checkSearchUpdateRisk(
       ],
     };
   }
-  return {
-    status: 'read',
-    pagesRead: urls.length,
-    findings: assessPagePatterns(urls),
-  };
+  const findings = assessPagePatterns(urls);
+  if (filesRead < filesInIndex) {
+    // First, because the review page shows only the first five lines.
+    findings.unshift(
+      `We read ${filesRead} of ${filesInIndex} sitemap files, so some pages were not checked.`
+    );
+  }
+  return { status: 'read', pagesRead: urls.length, findings };
 }
