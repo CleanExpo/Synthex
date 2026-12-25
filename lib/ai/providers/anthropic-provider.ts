@@ -61,6 +61,32 @@ function thinkingOffParam(
     : {};
 }
 
+/**
+ * The Claude model that answers a request for `requested`.
+ *
+ * Callers name models in three ways: Claude's own id, OpenRouter's id for the
+ * same model ("anthropic/claude-opus-4.8"), or another vendor's model left from
+ * when that vendor was the default ("gpt-4", "google/gemini-2.5-flash", "auto").
+ * Claude's API refuses the last two with "not found", so every caller would
+ * otherwise have to know which client it was given. This is the one place that
+ * knows. A substitute is never dearer than the balanced model.
+ */
+export function claudeModelFor(
+  requested: string,
+  models: ModelPresets
+): string {
+  const id = requested.trim().toLowerCase();
+  const own = id.replace(/^anthropic\//, '').replace(/\.(?=\d)/g, '-');
+  if (/^claude-.*\d/.test(own)) {
+    // "claude-haiku-4-5" is the dated snapshot we price and test against.
+    const dated = Object.values(models).find(m => m.startsWith(`${own}-20`));
+    return dated ?? own;
+  }
+  return /haiku|mini|nano|flash|lite|turbo/.test(id)
+    ? models.fast
+    : models.balanced;
+}
+
 export class AnthropicProvider implements AIProvider {
   readonly name = 'Anthropic';
 
@@ -83,7 +109,14 @@ export class AnthropicProvider implements AIProvider {
     this.client = new Anthropic({ apiKey });
   }
 
-  async complete(request: AICompletionRequest): Promise<AICompletionResponse> {
+  private withClaudeModel(request: AICompletionRequest): AICompletionRequest {
+    return { ...request, model: claudeModelFor(request.model, this.models) };
+  }
+
+  async complete(
+    requested: AICompletionRequest
+  ): Promise<AICompletionResponse> {
+    const request = this.withClaudeModel(requested);
     if (!this.client.apiKey) {
       throw new Error('Anthropic API key not configured');
     }
@@ -218,8 +251,9 @@ export class AnthropicProvider implements AIProvider {
   }
 
   async *stream(
-    request: AICompletionRequest
+    requested: AICompletionRequest
   ): AsyncGenerator<string, void, unknown> {
+    const request = this.withClaudeModel(requested);
     if (!this.client.apiKey) {
       throw new Error('Anthropic API key not configured');
     }

@@ -81,6 +81,42 @@ describe('AnthropicProvider request body', () => {
     expect(stream.mock.calls[0][0].thinking).toEqual({ type: 'disabled' });
   });
 
+  it.each([
+    // Claude's own names go through untouched, new ones included.
+    ['claude-sonnet-5', 'claude-sonnet-5'],
+    ['claude-opus-5-6', 'claude-opus-5-6'],
+    ['claude-haiku-4-5-20251001', 'claude-haiku-4-5-20251001'],
+    // OpenRouter's names for the same models.
+    ['anthropic/claude-sonnet-5', 'claude-sonnet-5'],
+    ['anthropic/claude-opus-4.8', 'claude-opus-4-8'],
+    ['anthropic/claude-haiku-4-5', 'claude-haiku-4-5-20251001'],
+    // Another vendor's model, or a label: the nearest one we use, never dearer.
+    ['google/gemini-2.5-flash', 'claude-haiku-4-5-20251001'],
+    ['gpt-4o-mini', 'claude-haiku-4-5-20251001'],
+    ['gpt-3.5-turbo', 'claude-haiku-4-5-20251001'],
+    ['claude-haiku', 'claude-haiku-4-5-20251001'],
+    ['gpt-4', 'claude-sonnet-5'],
+    ['moonshotai/kimi-k2', 'claude-sonnet-5'],
+    ['claude-opus', 'claude-sonnet-5'],
+    ['auto', 'claude-sonnet-5'],
+  ])('asked for %s, sends %s', async (requested, used) => {
+    const provider = new AnthropicProvider('test-key');
+    await provider.complete({ model: requested, messages });
+    expect(sent().model).toBe(used);
+    for await (const _ of provider.stream({ model: requested, messages }));
+    expect(stream.mock.calls[0][0].model).toBe(used);
+  });
+
+  it('applies the rules of the model it sends, not the one it was asked for', async () => {
+    await new AnthropicProvider('test-key').complete({
+      model: 'auto',
+      messages,
+      temperature: 0.7,
+    });
+    expect(sent().thinking).toEqual({ type: 'disabled' });
+    expect(sent()).not.toHaveProperty('temperature');
+  });
+
   it('Haiku 4.5 is never sent temperature and top_p together', async () => {
     await new AnthropicProvider('test-key').complete({
       model: 'claude-haiku-4-5-20251001',
