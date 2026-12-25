@@ -79,7 +79,28 @@ describe('checkSearchUpdateRisk', () => {
     const risk = await checkSearchUpdateRisk(`${SITE}/home`);
     expect(risk.status).toBe('read');
     expect(risk.pagesRead).toBe(9);
-    expect(risk.findings).toHaveLength(1);
+    expect(risk.findings).toHaveLength(2);
+    expect(risk.findings[1]).toContain('1 of 2 sitemap files');
+  });
+
+  it('says so when the index holds more files than it reads', async () => {
+    const file = (i: number) => `${SITE}/s${i}.xml`;
+    serve({
+      [`${SITE}/sitemap.xml`]: `<sitemapindex>${Array.from({ length: 7 }, (_, i) => `<sitemap><loc>${file(i)}</loc></sitemap>`).join('')}</sitemapindex>`,
+      ...Object.fromEntries(
+        Array.from({ length: 7 }, (_, i) => [
+          file(i),
+          sitemap(pages([`/page${i}`])),
+        ])
+      ),
+    });
+    expect(await checkSearchUpdateRisk(SITE)).toEqual({
+      status: 'read',
+      pagesRead: 5,
+      findings: [
+        'We read 5 of 7 sitemap files, so some pages were not checked.',
+      ],
+    });
   });
 
   it('falls back to /sitemap.xml and reports a clean read as clean', async () => {
