@@ -1,9 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import {
-  getUserIdFromRequestOrCookies,
-  isOwnerEmail,
-} from '@/lib/auth/jwt-utils';
+import { getUserIdFromRequestOrCookies } from '@/lib/auth/jwt-utils';
+import { isOrganizationAdmin } from '@/lib/auth/org-admin';
 import { prisma } from '@/lib/prisma';
 import {
   CREDENTIAL_INTAKE_PROVIDERS,
@@ -30,18 +28,35 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorised' }, { status: 401 });
   }
 
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { email: true },
-  });
-  if (!user?.email || !isOwnerEmail(user.email)) {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+  }
+
+  // Org-scoped RBAC before validation: must be an owner/admin of the TARGET
+  // organisation. A caller with no target org, or not an admin of it, is
+  // refused without seeing schema details.
+  const claimedOrgId =
+    body && typeof body === 'object' && !Array.isArray(body)
+      ? (body as { organizationId?: unknown }).organizationId
+      : undefined;
+  if (
+    typeof claimedOrgId !== 'string' ||
+    claimedOrgId.length === 0 ||
+    !(await isOrganizationAdmin(userId, claimedOrgId))
+  ) {
     return NextResponse.json(
-      { error: 'Forbidden', message: 'Owner access required' },
+      {
+        error: 'Forbidden',
+        message: 'Organisation owner or admin access required',
+      },
       { status: 403 }
     );
   }
 
-  const parsed = createLinkSchema.safeParse(await request.json());
+  const parsed = createLinkSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
       { error: 'Validation failed', details: parsed.error.flatten() },

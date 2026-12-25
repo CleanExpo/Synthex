@@ -66,6 +66,7 @@ jest.mock('next/server', () => {
 const mockTeamInvitationFindUnique = jest.fn();
 const mockTeamInvitationUpdate = jest.fn();
 const mockTeamMemberUpsert = jest.fn();
+const mockTeamMemberFindUnique = jest.fn();
 const mockUserFindUnique = jest.fn();
 const mockUserUpdate = jest.fn();
 // SYN-1108: resolveIssuerRole reads BusinessOwnership to confirm the inviter
@@ -80,7 +81,10 @@ const prismaMock = {
     findUnique: mockTeamInvitationFindUnique,
     update: mockTeamInvitationUpdate,
   },
-  teamMember: { upsert: mockTeamMemberUpsert },
+  teamMember: {
+    upsert: mockTeamMemberUpsert,
+    findUnique: mockTeamMemberFindUnique,
+  },
   user: { findUnique: mockUserFindUnique, update: mockUserUpdate },
   businessOwnership: { findFirst: mockBusinessOwnershipFindFirst },
   $transaction: async (cb: (tx: unknown) => Promise<unknown>) => cb(prismaMock),
@@ -139,7 +143,8 @@ function makeInvitation(overrides: Record<string, unknown> = {}) {
   return {
     id: INVITATION_ID,
     email: 'collab@example.com',
-    status: 'pending',
+    status: 'sent',
+    sentAt: new Date(),
     organizationId: ORG_ID,
     userId: OWNER_USER_ID,
     organization: {
@@ -159,6 +164,7 @@ beforeEach(() => {
   jest.resetModules();
   jest.clearAllMocks();
   mockTeamMemberUpsert.mockResolvedValue({ id: 'tm-new-001' });
+  mockTeamMemberFindUnique.mockResolvedValue(null);
   mockTeamInvitationUpdate.mockResolvedValue({ id: INVITATION_ID });
   // Default: accepting user has NO org yet (normal collaborator case) and
   // their email matches the invitation addressee (identity binding).
@@ -256,6 +262,78 @@ describe('POST /api/invite/accept — already accepted', () => {
     expect(res.status).toBe(409);
     const json = await res.json();
     expect(json.error).toBe('Invitation already accepted');
+  });
+});
+
+// ── Status / expiry ───────────────────────────────────────────────────────────
+
+describe('POST /api/invite/accept — status and expiry', () => {
+  beforeEach(() => {
+    mockGetUserId.mockResolvedValue(USER_ID);
+  });
+
+  it.each(['revoked', 'declined', 'cancelled', 'pending'])(
+    'rejects a %s invitation with 410 and writes nothing',
+    async status => {
+      mockTeamInvitationFindUnique.mockResolvedValue(
+        makeInvitation({ status })
+      );
+      const { POST } = await import('@/app/api/invite/accept/route');
+      const res = await POST(makeRequest() as never);
+      expect(res.status).toBe(410);
+      expect(mockUserUpdate).not.toHaveBeenCalled();
+      expect(mockTeamMemberUpsert).not.toHaveBeenCalled();
+      expect(mockTeamInvitationUpdate).not.toHaveBeenCalled();
+    }
+  );
+
+  it('rejects an invitation older than INVITE_TTL_DAYS with 410 "Invitation expired"', async () => {
+    const { INVITE_TTL_DAYS } = await import('@/app/api/invite/accept/route');
+    const sentAt = new Date(Date.now() - (INVITE_TTL_DAYS + 1) * 86_400_000);
+    mockTeamInvitationFindUnique.mockResolvedValue(makeInvitation({ sentAt }));
+    const { POST } = await import('@/app/api/invite/accept/route');
+    const res = await POST(makeRequest() as never);
+    expect(res.status).toBe(410);
+    expect((await res.json()).error).toBe('Invitation expired');
+    expect(mockTeamMemberUpsert).not.toHaveBeenCalled();
+  });
+
+  it('accepts a fresh invitation just inside the TTL', async () => {
+    const { INVITE_TTL_DAYS } = await import('@/app/api/invite/accept/route');
+    const sentAt = new Date(Date.now() - (INVITE_TTL_DAYS - 1) * 86_400_000);
+    mockTeamInvitationFindUnique.mockResolvedValue(makeInvitation({ sentAt }));
+    const { POST } = await import('@/app/api/invite/accept/route');
+    const res = await POST(makeRequest() as never);
+    expect(res.status).toBe(200);
+  });
+});
+
+// ── Role is only raised, never lowered ────────────────────────────────────────
+
+describe('POST /api/invite/accept — existing member role', () => {
+  beforeEach(() => {
+    mockGetUserId.mockResolvedValue(USER_ID);
+    mockTeamInvitationFindUnique.mockResolvedValue(makeInvitation());
+  });
+
+  it('does not downgrade an existing admin', async () => {
+    mockTeamMemberFindUnique.mockResolvedValue({ role: 'admin' });
+    const { POST } = await import('@/app/api/invite/accept/route');
+    const res = await POST(makeRequest() as never);
+    expect(res.status).toBe(200);
+    expect(mockTeamMemberUpsert.mock.calls[0][0].update.role).toBe('admin');
+    expect((res as any).cookies.get('synthex_role')).toBeUndefined();
+  });
+
+  it('upgrades an existing viewer to collaborator', async () => {
+    mockTeamMemberFindUnique.mockResolvedValue({ role: 'viewer' });
+    const { POST } = await import('@/app/api/invite/accept/route');
+    const res = await POST(makeRequest() as never);
+    expect(res.status).toBe(200);
+    expect(mockTeamMemberUpsert.mock.calls[0][0].update.role).toBe(
+      'collaborator'
+    );
+    expect((res as any).cookies.get('synthex_role').value).toBe('collaborator');
   });
 });
 
@@ -531,17 +609,20 @@ describe('POST /api/invite/accept — owner invitation (client provisioning)', (
     // Inviter is an admin, not an owner: no business ownership, and their only
     // org role is Admin (rank 2 < owner). resolveIssuerRole ⇒ 'admin'.
     mockBusinessOwnershipFindFirst.mockResolvedValue(null);
-    (prismaMock as unknown as {
-      userRole?: { findMany: jest.Mock };
-    }).userRole = {
-      findMany: jest.fn().mockImplementation(
-        (args: { where?: { userId?: string } }) =>
+    (
+      prismaMock as unknown as {
+        userRole?: { findMany: jest.Mock };
+      }
+    ).userRole = {
+      findMany: jest
+        .fn()
+        .mockImplementation((args: { where?: { userId?: string } }) =>
           Promise.resolve(
             args?.where?.userId === OWNER_USER_ID
               ? [{ role: { name: 'Admin', permissions: ['*'] } }]
               : []
           )
-      ),
+        ),
     };
 
     const { POST } = await import('@/app/api/invite/accept/route');

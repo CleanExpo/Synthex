@@ -23,6 +23,7 @@ import {
 import {
   resolveIssuerRole,
   requireIssuerOutranks,
+  rankOfRole,
 } from '@/lib/auth/rbac/issuer-rank';
 import { logger } from '@/lib/logger';
 
@@ -31,6 +32,20 @@ const BodySchema = z.object({
 });
 
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
+
+/** Invitations older than this (from sentAt) can no longer be accepted. */
+export const INVITE_TTL_DAYS = 14;
+const INVITE_TTL_MS = INVITE_TTL_DAYS * 24 * 60 * 60 * 1000;
+
+/**
+ * Rank of a stored TeamMember.role. 'collaborator' sits just above a bare
+ * viewer (it is the invite-seated tier) so an accepted invite can lift a
+ * viewer, but never lowers an editor/admin/owner.
+ */
+function memberRank(role: string | null | undefined): number {
+  if (role === 'collaborator') return rankOfRole('viewer') + 0.5;
+  return rankOfRole(role);
+}
 
 export async function POST(request: NextRequest) {
   const userId = await getUserIdFromRequestOrCookies(request);
@@ -57,6 +72,7 @@ export async function POST(request: NextRequest) {
       email: true,
       role: true,
       status: true,
+      sentAt: true,
       organizationId: true,
       userId: true,
       organization: {
@@ -84,6 +100,22 @@ export async function POST(request: NextRequest) {
       { error: 'Invitation already accepted' },
       { status: 409 }
     );
+  }
+
+  // Only a live 'sent' invitation is redeemable — revoked/declined/cancelled
+  // (or any unknown status) must not work.
+  if (invitation.status !== 'sent') {
+    return NextResponse.json(
+      { error: 'Invitation is no longer valid' },
+      { status: 410 }
+    );
+  }
+
+  const sentAtMs = invitation.sentAt
+    ? new Date(invitation.sentAt).getTime()
+    : NaN;
+  if (!Number.isFinite(sentAtMs) || Date.now() - sentAtMs > INVITE_TTL_MS) {
+    return NextResponse.json({ error: 'Invitation expired' }, { status: 410 });
   }
 
   const orgId = invitation.organizationId;
@@ -165,13 +197,16 @@ export async function POST(request: NextRequest) {
       ? await resolveIssuerRole(invitation.userId, orgId)
       : 'viewer';
     if (!requireIssuerOutranks(inviterRole, 'owner')) {
-      logger.warn('invite/accept: owner grant refused — inviter does not outrank owner', {
-        userId,
-        inviterId: invitation.userId,
-        invitationId: invitation.id,
-        orgId,
-        inviterRole,
-      });
+      logger.warn(
+        'invite/accept: owner grant refused — inviter does not outrank owner',
+        {
+          userId,
+          inviterId: invitation.userId,
+          invitationId: invitation.id,
+          orgId,
+          inviterRole,
+        }
+      );
       effectiveInviteRole = 'collaborator';
     }
   }
@@ -183,6 +218,7 @@ export async function POST(request: NextRequest) {
   // Atomically: link user → org, seed RBAC roles, grant default role,
   // create the TeamMember row, and mark the invitation accepted. This is
   // what unblocks withAuth() — it 403s any user without User.organizationId.
+  let finalRole = memberRole;
   await prisma.$transaction(async tx => {
     // 1. Set the FK the auth layer requires. Owner of this org is unaffected:
     //    their organizationId is already set, and we never overwrite a
@@ -210,6 +246,15 @@ export async function POST(request: NextRequest) {
     );
 
     // 4. Create/refresh the TeamMember row (drives withAuth role resolution).
+    //    An existing member's role is only ever raised, never lowered (an
+    //    admin accepting a collaborator invite keeps admin).
+    const existing = await tx.teamMember.findUnique({
+      where: { team_member_user_org: { userId, organizationId: orgId } },
+      select: { role: true },
+    });
+    if (existing?.role && memberRank(existing.role) >= memberRank(memberRole)) {
+      finalRole = existing.role;
+    }
     await tx.teamMember.upsert({
       where: { team_member_user_org: { userId, organizationId: orgId } },
       create: {
@@ -220,7 +265,7 @@ export async function POST(request: NextRequest) {
         invitationId: invitation.id,
         acceptedAt: new Date(),
       },
-      update: { acceptedAt: new Date(), role: memberRole },
+      update: { acceptedAt: new Date(), role: finalRole },
     });
 
     // 5. Mark invitation as accepted.
@@ -245,13 +290,17 @@ export async function POST(request: NextRequest) {
     redirectTo: '/welcome',
   });
 
-  response.cookies.set('synthex_role', memberRole, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    maxAge: COOKIE_MAX_AGE,
-    path: '/',
-  });
+  // Only seat the cookie for roles the middleware understands; never replace
+  // an existing higher-role member's cookie with a lower one.
+  if (finalRole === 'owner' || finalRole === 'collaborator') {
+    response.cookies.set('synthex_role', finalRole, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: COOKIE_MAX_AGE,
+      path: '/',
+    });
+  }
 
   return response;
 }
