@@ -11,16 +11,18 @@
  * - OPENAI_API_KEY: OpenAI API key (SECRET)
  * - OPENAI_BASE_URL: Optional override for the API base URL (PUBLIC, optional)
  *
- * Model presets are env-configurable (all optional, sensible OpenAI defaults):
- * - OPENAI_MODEL_FAST      (default: gpt-4o-mini)
- * - OPENAI_MODEL_BALANCED  (default: gpt-4o-mini)
- * - OPENAI_MODEL_CREATIVE  (default: gpt-4o)
- * - OPENAI_MODEL_PREMIUM   (default: gpt-4o)
- * - OPENAI_MODEL_CODE      (default: gpt-4o-mini)
- * - OPENAI_MODEL_FREE      (default: gpt-4o-mini)
+ * Model presets are env-configurable (all optional). Every tier defaults to
+ * OPENAI_DEFAULT_TEXT_MODEL (gpt-6-luna): OpenAI shuts gpt-4o, gpt-4o-mini,
+ * gpt-4.1 and gpt-4.1-mini on 14/01/2027 and names gpt-6-luna as the
+ * replacement (https://developers.openai.com/api/docs/deprecations, read
+ * 25/12/2026; SYN-1504).
+ * - OPENAI_MODEL_FAST, OPENAI_MODEL_BALANCED, OPENAI_MODEL_CREATIVE,
+ *   OPENAI_MODEL_PREMIUM, OPENAI_MODEL_CODE, OPENAI_MODEL_FREE
  */
 
 import OpenAI, { APIError } from 'openai';
+import type { ChatCompletionCreateParamsBase } from 'openai/resources/chat/completions/completions';
+import type { ResponseCreateParamsBase } from 'openai/resources/responses/responses';
 import { logger } from '@/lib/logger';
 import type {
   AIProvider,
@@ -30,24 +32,111 @@ import type {
 } from './base-provider';
 import { withJsonInstruction, attachParsed } from '../structured-output';
 
-/** Default OpenAI model used when no env override is provided. */
-const DEFAULT_FAST = 'gpt-4o-mini';
-const DEFAULT_BALANCED = 'gpt-4o-mini';
-const DEFAULT_CREATIVE = 'gpt-4o';
-const DEFAULT_PREMIUM = 'gpt-4o';
-const DEFAULT_CODE = 'gpt-4o-mini';
-const DEFAULT_FREE = 'gpt-4o-mini';
+/**
+ * The one home for Synthex's default OpenAI text model. Other direct OpenAI
+ * callers (demo caption route, campaign concept studio) import it.
+ */
+export const OPENAI_DEFAULT_TEXT_MODEL = 'gpt-6-luna';
+
+/**
+ * GPT-6 models that accept `reasoning_effort: "none"`. OpenAI's migration guide
+ * (https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra.md,
+ * read 25/12/2026): "GPT-6.1 Terra, GPT-6 Sol, and GPT-6 Luna do" support none;
+ * "GPT-6 Astra and GPT-6.1 Sol do not". Other models keep the body they had.
+ */
+const NO_REASONING_MODELS = new Set([
+  'gpt-6-luna',
+  'gpt-6-sol',
+  'gpt-6.1-terra',
+]);
+
+function isNoReasoningModel(model: string): boolean {
+  return NO_REASONING_MODELS.has(model);
+}
+
+/** The model-dependent fields of a Chat Completions body. */
+export type OpenAIChatParams = Pick<
+  ChatCompletionCreateParamsBase,
+  | 'reasoning_effort'
+  | 'max_completion_tokens'
+  | 'temperature'
+  | 'max_tokens'
+  | 'top_p'
+  | 'frequency_penalty'
+  | 'presence_penalty'
+>;
+
+/** Sampling and limit fields callers can set on a chat request. */
+export interface OpenAIChatOptions {
+  temperature?: number;
+  max_tokens?: number;
+  top_p?: number;
+  frequency_penalty?: number;
+  presence_penalty?: number;
+}
+
+/**
+ * The model-dependent part of a Chat Completions body.
+ *
+ * For a model in NO_REASONING_MODELS (SYN-1504):
+ * - `reasoning_effort: "none"` keeps the old non-reasoning behaviour; reasoning
+ *   tokens count inside `max_completion_tokens`, so a small cap could otherwise
+ *   be spent before any visible text.
+ * - `max_tokens` is sent as `max_completion_tokens` ("`max_tokens` is
+ *   deprecated", https://developers.openai.com/api/reference/resources/chat).
+ * - temperature, top_p and the penalties are not sent: OpenAI does not state
+ *   that gpt-6-luna accepts them, and a refused field fails the whole call.
+ * - stop is never sent ("Omit `stop` for ... `gpt-6-luna`", same page).
+ *
+ * Any other model keeps exactly the fields it was sent before.
+ */
+export function openAIChatParams(
+  model: string,
+  opts: OpenAIChatOptions
+): OpenAIChatParams {
+  if (isNoReasoningModel(model)) {
+    return {
+      reasoning_effort: 'none',
+      ...(opts.max_tokens !== undefined
+        ? { max_completion_tokens: opts.max_tokens }
+        : {}),
+    };
+  }
+  return {
+    ...(opts.temperature !== undefined
+      ? { temperature: opts.temperature }
+      : {}),
+    ...(opts.max_tokens !== undefined ? { max_tokens: opts.max_tokens } : {}),
+    ...(opts.top_p !== undefined ? { top_p: opts.top_p } : {}),
+    ...(opts.frequency_penalty !== undefined
+      ? { frequency_penalty: opts.frequency_penalty }
+      : {}),
+    ...(opts.presence_penalty !== undefined
+      ? { presence_penalty: opts.presence_penalty }
+      : {}),
+  };
+}
+
+/**
+ * The model-dependent part of a Responses API body: reasoning off for the same
+ * models, because `max_output_tokens` also counts reasoning tokens.
+ */
+export function openAIResponsesParams(
+  model: string
+): Pick<ResponseCreateParamsBase, 'reasoning'> {
+  return isNoReasoningModel(model) ? { reasoning: { effort: 'none' } } : {};
+}
 
 export class OpenAIProvider implements AIProvider {
   readonly name = 'OpenAI';
 
   readonly models: ModelPresets = {
-    fast: process.env.OPENAI_MODEL_FAST || DEFAULT_FAST,
-    balanced: process.env.OPENAI_MODEL_BALANCED || DEFAULT_BALANCED,
-    creative: process.env.OPENAI_MODEL_CREATIVE || DEFAULT_CREATIVE,
-    premium: process.env.OPENAI_MODEL_PREMIUM || DEFAULT_PREMIUM,
-    code: process.env.OPENAI_MODEL_CODE || DEFAULT_CODE,
-    free: process.env.OPENAI_MODEL_FREE || DEFAULT_FREE,
+    fast: process.env.OPENAI_MODEL_FAST || OPENAI_DEFAULT_TEXT_MODEL,
+    balanced: process.env.OPENAI_MODEL_BALANCED || OPENAI_DEFAULT_TEXT_MODEL,
+    creative: process.env.OPENAI_MODEL_CREATIVE || OPENAI_DEFAULT_TEXT_MODEL,
+    premium: process.env.OPENAI_MODEL_PREMIUM || OPENAI_DEFAULT_TEXT_MODEL,
+    code: process.env.OPENAI_MODEL_CODE || OPENAI_DEFAULT_TEXT_MODEL,
+    free: process.env.OPENAI_MODEL_FREE || OPENAI_DEFAULT_TEXT_MODEL,
   };
 
   private client: OpenAI;
@@ -87,19 +176,7 @@ export class OpenAIProvider implements AIProvider {
           role: m.role,
           content: m.content,
         })),
-        ...(request.temperature !== undefined
-          ? { temperature: request.temperature }
-          : {}),
-        ...(request.max_tokens !== undefined
-          ? { max_tokens: request.max_tokens }
-          : {}),
-        ...(request.top_p !== undefined ? { top_p: request.top_p } : {}),
-        ...(request.frequency_penalty !== undefined
-          ? { frequency_penalty: request.frequency_penalty }
-          : {}),
-        ...(request.presence_penalty !== undefined
-          ? { presence_penalty: request.presence_penalty }
-          : {}),
+        ...openAIChatParams(request.model, request),
       });
 
       const choice = completion.choices[0];
@@ -153,13 +230,11 @@ export class OpenAIProvider implements AIProvider {
           role: m.role,
           content: m.content,
         })),
-        ...(request.temperature !== undefined
-          ? { temperature: request.temperature }
-          : {}),
-        ...(request.max_tokens !== undefined
-          ? { max_tokens: request.max_tokens }
-          : {}),
-        ...(request.top_p !== undefined ? { top_p: request.top_p } : {}),
+        ...openAIChatParams(request.model, {
+          temperature: request.temperature,
+          max_tokens: request.max_tokens,
+          top_p: request.top_p,
+        }),
         stream: true,
       });
 

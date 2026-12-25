@@ -10,6 +10,10 @@ import {
   selectImageModel,
 } from '@/lib/services/ai/image/registry';
 import { systemGenerationContext } from '@/lib/ai/generation-context';
+import {
+  OPENAI_DEFAULT_TEXT_MODEL,
+  openAIResponsesParams,
+} from '@/lib/ai/providers/openai-provider';
 
 import {
   CAMPAIGN_STUDIO_CHANNELS,
@@ -23,7 +27,7 @@ import {
 const textModel =
   process.env.CAMPAIGN_CONCEPT_TEXT_MODEL ||
   process.env.OPENAI_TEXT_MODEL ||
-  'gpt-4o-mini';
+  OPENAI_DEFAULT_TEXT_MODEL;
 /**
  * The image model this workflow REPORTS. generateImage is called without a
  * model, so it grounds on owned references and the image registry picks the
@@ -257,6 +261,7 @@ export async function generateCampaignConceptStudio(
 
   const textResponse = await openai.responses.create({
     model: textModel,
+    ...openAIResponsesParams(textModel),
     input: buildPrompt(validated),
     instructions:
       'You are writing for a professional marketing workflow. Be concise, practical and production-ready.',
