@@ -109,7 +109,8 @@ async function generateViaOpenRouter(
             content: `Write a single Instagram caption (2-3 sentences, 1-2 hashtags) for a business called "${businessName}". Australian voice, no emojis, conversational. Return only the caption text, nothing else.`,
           },
         ],
-        ...openAIChatParams(model, { max_tokens: 200, temperature: 0.8 }),
+        max_tokens: 200,
+        temperature: 0.8,
       }),
     });
     if (!res.ok) return null;

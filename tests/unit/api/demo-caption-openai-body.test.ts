@@ -65,4 +65,30 @@ describe('SYN-1504 demo caption OpenAI body', () => {
     const json = await res.json();
     expect(json).toMatchObject({ caption: 'A caption.', model: 'gpt-6-luna' });
   });
+
+  it('leaves the OpenRouter fallback body unchanged (not an OpenAI call)', async () => {
+    delete process.env.OPENAI_API_KEY;
+    process.env.OPENROUTER_API_KEY = 'or-test-not-real';
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ choices: [{ message: { content: 'A caption.' } }] }),
+    });
+
+    await POST(
+      new NextRequest('http://localhost/api/demo/caption', {
+        method: 'POST',
+        body: JSON.stringify({ businessName: 'Harbour Cafe' }),
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('https://openrouter.ai/api/v1/chat/completions');
+    expect(JSON.parse(init.body)).toStrictEqual({
+      model: 'meta-llama/llama-3.3-70b-instruct:free',
+      messages: [expect.objectContaining({ role: 'user' })],
+      max_tokens: 200,
+      temperature: 0.8,
+    });
+  });
 });
