@@ -80,7 +80,7 @@ describe('checkSearchUpdateRisk', () => {
     expect(risk.status).toBe('read');
     expect(risk.pagesRead).toBe(9);
     expect(risk.findings).toHaveLength(2);
-    expect(risk.findings[1]).toContain('1 of 2 sitemap files');
+    expect(risk.findings[0]).toContain('1 of 2 sitemap files');
   });
 
   it('says so when the index holds more files than it reads', async () => {
@@ -101,6 +101,17 @@ describe('checkSearchUpdateRisk', () => {
         'We read 5 of 7 sitemap files, so some pages were not checked.',
       ],
     });
+  });
+
+  it('does not count a web page served in place of a sitemap file', async () => {
+    serve({
+      [`${SITE}/sitemap.xml`]: `<sitemapindex><sitemap><loc>${SITE}/a.xml</loc></sitemap><sitemap><loc>${SITE}/b.xml</loc></sitemap></sitemapindex>`,
+      [`${SITE}/a.xml`]: sitemap(pages(['/', '/about'])),
+      [`${SITE}/b.xml`]: '<html></html>',
+    });
+    expect((await checkSearchUpdateRisk(SITE)).findings).toEqual([
+      'We read 1 of 2 sitemap files, so some pages were not checked.',
+    ]);
   });
 
   it('falls back to /sitemap.xml and reports a clean read as clean', async () => {

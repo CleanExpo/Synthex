@@ -160,7 +160,7 @@ export async function checkSearchUpdateRisk(
         ? await Promise.all(children.slice(0, MAX_CHILD_SITEMAPS).map(read))
         : [xml];
       filesInIndex = children.length;
-      filesRead = files.filter(file => file !== null).length;
+      filesRead = files.filter(file => file?.includes('<urlset')).length;
       urls = files.flatMap(file =>
         file ? [...parseSitemap(file).keys()] : []
       );
@@ -182,7 +182,8 @@ export async function checkSearchUpdateRisk(
   }
   const findings = assessPagePatterns(urls);
   if (filesRead < filesInIndex) {
-    findings.push(
+    // First, because the review page shows only the first five lines.
+    findings.unshift(
       `We read ${filesRead} of ${filesInIndex} sitemap files, so some pages were not checked.`
     );
   }
