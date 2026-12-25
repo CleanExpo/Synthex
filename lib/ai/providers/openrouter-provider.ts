@@ -119,10 +119,11 @@ export class OpenRouterProvider implements AIProvider {
             );
             const { OpenAIProvider } = await import('./openai-provider');
             const openai = new OpenAIProvider();
-            return openai.complete({
-              ...request,
-              model: openai.models.balanced,
-            });
+            const model = openai.models.balanced;
+            return {
+              ...(await openai.complete({ ...request, model })),
+              servedBy: { provider: 'openai', model },
+            };
           }
           throw new Error(message);
         } else if (error.request) {

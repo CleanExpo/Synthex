@@ -16,8 +16,8 @@ import { contentScorer } from '@/lib/ai/content-scorer';
 import { authMonitor } from '@/lib/auth/monitoring';
 import { logger } from '@/lib/logger';
 import { getUserAICredentials } from '@/lib/ai/api-credential-injector';
+import { getEffectiveOrganizationId } from '@/lib/multi-business/business-scope';
 import { requireApiKey } from '@/lib/middleware/require-api-key';
-import { prisma } from '@/lib/prisma';
 import { withRateLimit, UsageTracker } from '@/lib/middleware/rate-limiter';
 import { getUserIdFromRequestOrCookies } from '@/lib/auth/jwt-utils';
 import { calculateVisibilityScore } from '@/lib/scoring/visibility-score';
@@ -237,30 +237,11 @@ export async function POST(request: NextRequest) {
       // budget reservation after a FAILED generation (no spend happened).
       let orgBudgetReservation: OrgBudgetReservation | null = null;
       try {
-        // Resolve the user's organisation FIRST — both the batch and single
-        // paths need it for brand context. (SYN-MCP-002: the batch branch
-        // previously returned early, BEFORE org resolution and usage
-        // tracking, so batch children got no brand context and were never
-        // counted against subscription limits.)
-        let organizationId: string | undefined;
-        try {
-          const userRecord = userId
-            ? await prisma.user.findUnique({
-                where: { id: userId },
-                select: { organizationId: true },
-              })
-            : null;
-          organizationId = userRecord?.organizationId ?? undefined;
-        } catch (orgLookupError) {
-          // Best-effort: generation still works without org context (matches
-          // the pre-existing fallback behaviour when the lookup failed).
-          logger.warn('generate-content: organisation lookup failed', {
-            error:
-              orgLookupError instanceof Error
-                ? orgLookupError.message
-                : String(orgLookupError),
-          });
-        }
+        // The business the user is working in now, settled once: it decides the
+        // brand, whose key pays, the budget and the receipt, for the single and
+        // the batch path alike (SYN-MCP-002).
+        const organizationId =
+          (await getEffectiveOrganizationId(userId)) ?? undefined;
 
         // Resolve user's own API credentials (falls back to platform key when null)
         const userCreds = await getUserAICredentials(
@@ -768,19 +749,9 @@ export async function GET(request: NextRequest) {
           : ['twitter', 'instagram', 'linkedin'];
 
       // Resolve org for brand context (best-effort, same as the POST path).
-      let organizationId: string | undefined;
-      try {
-        const userRecord = await prisma.user.findUnique({
-          where: { id: userId },
-          select: { organizationId: true },
-        });
-        organizationId = userRecord?.organizationId ?? undefined;
-      } catch {
-        // Calendar generation still works without org context.
-      }
+      const organizationId =
+        (await getEffectiveOrganizationId(userId)) ?? undefined;
 
-      // SYN-MCP-003: server-built context (org lookup above; system sentinel
-      // preserves the previous no-org behaviour for users without an org).
       const calendarContext: GenerationContext = organizationId
         ? {
             organizationId,

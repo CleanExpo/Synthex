@@ -28,6 +28,7 @@ jest.mock('@/lib/ai/providers', () => ({
   },
 }));
 const mockLedger = jest.fn(async () => ({}));
+const mockMetric = jest.fn(async () => ({}));
 jest.mock('@/lib/prisma', () => {
   const table = new Proxy(
     {},
@@ -44,7 +45,9 @@ jest.mock('@/lib/prisma', () => {
       get: (_t, name) =>
         name === 'pipelineCostLedger'
           ? { create: mockLedger, groupBy: async () => [] }
-          : table,
+          : name === 'modelMetric'
+            ? { upsert: mockMetric }
+            : table,
     }
   );
   return { __esModule: true, prisma, default: prisma };
@@ -59,6 +62,7 @@ jest.mock('@/lib/logger', () => ({
 import { aiContentGenerator } from '@/lib/ai/content-generator';
 import { generatorCallResult } from '@/lib/ai/governed-generation';
 import { governedCall } from '@/lib/ai/governor';
+import { UsageMeter } from '@/lib/ai/usage-meter';
 
 const context = {
   organizationId: 'org-1',
@@ -86,6 +90,7 @@ const receiptFor = (
 beforeEach(() => {
   mockCalls.length = 0;
   mockLedger.mockReset();
+  mockMetric.mockReset();
   jest.spyOn(console, 'info').mockImplementation(() => undefined);
 });
 
@@ -127,14 +132,26 @@ it('prices the main text and its variations at their own rates', async () => {
 });
 
 it('a generation that keeps its own ledger row records what was measured', async () => {
-  await aiContentGenerator.generateContent({ ...post }, context);
-  await new Promise(resolve => setImmediate(resolve));
+  const made = await aiContentGenerator.generateContent({ ...post }, context);
+  await new Promise(resolve => setTimeout(resolve, 20));
+  expect(made.metadata.tokens).toBe(3000);
+  // The model report gets each model's own share.
+  const metrics = mockMetric.mock.calls as unknown as [
+    { create: { modelId: string; totalTokens: number } },
+  ][];
+  expect(
+    metrics.map(([m]) => [m.create.modelId, m.create.totalTokens])
+  ).toEqual([
+    ['claude-sonnet-5', 1000],
+    ['claude-haiku-4-5-20251001', 2000],
+  ]);
   const rows = mockLedger.mock.calls as unknown as [
     { data: Record<string, unknown> },
   ][];
   expect(rows).toHaveLength(1);
   expect(rows[0][0].data).toMatchObject({
     model: 'claude-sonnet-5',
+    provider: 'anthropic',
     inputTokens: 2700,
     outputTokens: 300,
   });
@@ -154,4 +171,57 @@ it('the receipt names the vendor that was really called', async () => {
   );
   expect(receipt).toMatchObject({ provider: 'anthropic', costUsd: 0.0028 });
   expect(receipt.provenance.errorClass).toBeUndefined();
+});
+
+it('spend with a second vendor gets its own row, so each vendor total is right', async () => {
+  const receipt = await receiptFor(async () => ({
+    data: 'x',
+    inputTokens: 900,
+    outputTokens: 100,
+    modelId: 'claude-sonnet-5',
+    otherUsage: [
+      {
+        provider: 'openrouter',
+        modelId: 'anthropic/claude-sonnet-4-6',
+        inputTokens: 900,
+        outputTokens: 100,
+      },
+    ],
+  }));
+  expect(receipt).toMatchObject({ provider: 'anthropic', costUsd: 0.0028 });
+  const rows = (
+    mockLedger.mock.calls as unknown as [
+      { data: { provider: string; costUsd: number; runId: string } },
+    ][]
+  ).map(([r]) => r.data);
+  expect(rows.map(r => [r.provider, r.costUsd])).toEqual([
+    ['anthropic', 0.0028],
+    ['openrouter', 0.0042],
+  ]);
+  expect(rows[1].runId).toBe(rows[0].runId);
+});
+
+it('an answer another vendor gave instead is counted for that vendor', async () => {
+  const meter = new UsageMeter();
+  const client = meter.watch({
+    name: 'OpenRouter',
+    models: {} as never,
+    stream: undefined as never,
+    complete: async () => ({
+      id: '1',
+      model: 'gpt-4o-mini',
+      choices: [],
+      usage: { prompt_tokens: 9, completion_tokens: 1, total_tokens: 10 },
+      servedBy: { provider: 'openai', model: 'gpt-4o-mini' },
+    }),
+  });
+  await client.complete({ model: 'google/gemini-2.5-flash', messages: [] });
+  expect(meter.byModel()).toEqual([
+    {
+      provider: 'openai',
+      modelId: 'gpt-4o-mini',
+      inputTokens: 9,
+      outputTokens: 1,
+    },
+  ]);
 });

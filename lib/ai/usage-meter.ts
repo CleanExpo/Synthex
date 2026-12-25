@@ -28,18 +28,20 @@ export class UsageMeter {
   /** The same client, with every completed call counted. */
   watch(client: AIProvider): AIProvider {
     const vendor = client.name?.toLowerCase();
-    const provider = GOVERNOR_PROVIDERS.find(p => p === vendor);
+    const named = GOVERNOR_PROVIDERS.find(p => p === vendor);
     return {
       name: client.name,
       models: client.models,
       stream: request => client.stream(request),
       complete: async request => {
         const response = await client.complete(request);
-        const key = `${provider}/${request.model}`;
+        const provider = response.servedBy?.provider ?? named;
+        const modelId = response.servedBy?.model ?? request.model;
+        const key = `${provider}/${modelId}`;
         const before = this.spent.get(key);
         this.spent.set(key, {
           provider,
-          modelId: request.model,
+          modelId,
           inputTokens:
             (before?.inputTokens ?? 0) + (response.usage?.prompt_tokens ?? 0),
           outputTokens:

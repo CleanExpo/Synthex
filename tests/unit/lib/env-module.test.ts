@@ -94,12 +94,23 @@ describe('lib/env — typed Zod environment module', () => {
     });
   });
 
-  it.each(['ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'GOOGLE_AI_API_KEY'])(
+  it('a badly formed AI key does not count as having one', () => {
+    Object.assign(process.env, validEnv(), { OPENROUTER_API_KEY: 'bad' });
+    expect(loadEnvModule().validateEnv().missingRequired).toEqual([
+      'PLATFORM_AI_KEY',
+    ]);
+  });
+
+  it.each([
+    ['ANTHROPIC_API_KEY', 'sk-ant-fixture'],
+    ['OPENAI_API_KEY', `sk-${'x'.repeat(20)}`],
+    ['GOOGLE_AI_API_KEY', 'fixture'],
+  ])(
     '%s alone satisfies the AI requirement (no OpenRouter key needed)',
-    name => {
+    (name, value) => {
       const e = validEnv();
       delete e.OPENROUTER_API_KEY;
-      Object.assign(process.env, e, { [name]: 'fixture' });
+      Object.assign(process.env, e, { [name]: value });
       expect(loadEnvModule().validateEnv().missingRequired).toEqual([]);
     }
   );

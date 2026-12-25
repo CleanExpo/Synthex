@@ -91,15 +91,27 @@ interface PrismaWithSentiment {
 // ============================================================================
 
 const BATCH_SHAPE = z.array(
-  z.object({
-    index: z.number().int().min(0),
-    sentiment: z.enum(['positive', 'neutral', 'negative', 'mixed']),
-    score: z.number().min(-100).max(100),
-    confidence: z.number().min(0).max(1),
-    emotions: z
-      .array(z.object({ emotion: z.string(), intensity: z.number() }))
-      .default([]),
-  })
+  z
+    .object({
+      index: z.number().int().min(0),
+      sentiment: z.enum(['positive', 'neutral', 'negative', 'mixed']),
+      score: z.number().min(-100).max(100),
+      confidence: z.number().min(0).max(1),
+      emotions: z
+        .array(
+          z.object({
+            emotion: z.string().trim().min(1),
+            intensity: z.number().min(0).max(1),
+          })
+        )
+        .default([]),
+    })
+    .refine(
+      r =>
+        !(r.sentiment === 'positive' && r.score < 0) &&
+        !(r.sentiment === 'negative' && r.score > 0),
+      'label and score disagree'
+    )
 );
 
 /** `model` names what actually scored the texts, so a fallback is not stored as AI. */
@@ -123,7 +135,7 @@ async function analyzeBatch(
 - sentiment: "positive", "neutral", "negative", or "mixed"
 - score: -100 to 100
 - confidence: 0 to 1
-- emotions: array of { emotion, intensity }
+- emotions: array of { emotion, intensity }, intensity 0 to 1
 
 Return a JSON array with one result per input text. Return ONLY valid JSON array.`,
       prompt: JSON.stringify(

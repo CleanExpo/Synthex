@@ -62,6 +62,8 @@ import {
   type GovernedCallResult,
   type GovernorOutcome,
   type GovernorProvenance,
+  type GovernorProvider,
+  type GovernorReceipt,
   type GovernorRefusal,
   type ProviderCallResult,
 } from './types';
@@ -233,17 +235,34 @@ export async function governedCall<T>(
     // provenance rather than storing a number nobody can add up.
     const usedProvider = result.provider ?? provider;
     const usedModelId = result.modelId ?? model?.id ?? UNRESOLVED_MODEL;
-    let inputTokens = 0;
-    let outputTokens = 0;
-    let costUsd = 0;
-    let tokensWereUsable = true;
-    let everyModelPriced = true;
+    // One line per vendor: the vendor that answered, then any other this call
+    // also paid. Vendor budgets are summed from these rows.
+    const lines = new Map<
+      GovernorProvider,
+      {
+        modelId: string;
+        inputTokens: number;
+        outputTokens: number;
+        costUsd: number;
+        priced: boolean;
+        countsUsable: boolean;
+      }
+    >();
     // Record and price each model that actually ran. An id the registry does
     // not list adds cost 0 and marks the receipt 'unpriced_model', never guessed.
     for (const part of [
       { ...result, provider: usedProvider, modelId: usedModelId },
       ...(result.otherUsage ?? []),
     ]) {
+      const vendor = part.provider ?? usedProvider;
+      const line = lines.get(vendor) ?? {
+        modelId: part.modelId,
+        inputTokens: 0,
+        outputTokens: 0,
+        costUsd: 0,
+        priced: true,
+        countsUsable: true,
+      };
       const partIn = isUsableTokenCount(part.inputTokens)
         ? part.inputTokens
         : 0;
@@ -251,49 +270,57 @@ export async function governedCall<T>(
         ? part.outputTokens
         : 0;
       if (partIn !== part.inputTokens || partOut !== part.outputTokens) {
-        tokensWereUsable = false;
+        line.countsUsable = false;
       }
-      const priced = getModel(part.provider ?? usedProvider, part.modelId);
-      if (priced) costUsd += estimateCostUsd(priced, partIn, partOut);
-      else everyModelPriced = false;
-      inputTokens += partIn;
-      outputTokens += partOut;
+      const price = getModel(vendor, part.modelId);
+      if (price) line.costUsd += estimateCostUsd(price, partIn, partOut);
+      else line.priced = false;
+      line.inputTokens += partIn;
+      line.outputTokens += partOut;
+      lines.set(vendor, line);
     }
-    const errorClass = !everyModelPriced
-      ? 'unpriced_model'
-      : tokensWereUsable
-        ? undefined
-        : 'provider_returned_unusable_token_counts';
-    // Recorded on its own, so an unpriced model cannot hide the sanitised
-    // counts behind its errorClass.
-    const tokenVerdict = tokensWereUsable
-      ? {}
-      : {
-          tokenCountVerdict: 'provider_returned_unusable_token_counts' as const,
-        };
 
-    const ranOn = {
-      ...provenance,
-      provider: usedProvider,
-      modelId: usedModelId,
-    };
     const outcome: GovernorOutcome = 'completed';
-    const receipt = await writeReceipt({
-      pipelineName,
-      clientId: organizationId,
-      runId,
-      model: usedModelId,
-      provider: usedProvider,
-      brandSlug,
-      runner,
-      inputTokens,
-      outputTokens,
-      costUsd,
-      outcome,
-      provenance: errorClass
-        ? { ...ranOn, errorClass, ...tokenVerdict }
-        : { ...ranOn, ...tokenVerdict },
-    });
+    const record = (
+      vendor: GovernorProvider,
+      line: NonNullable<ReturnType<typeof lines.get>>
+    ): Promise<GovernorReceipt> => {
+      const errorClass = !line.priced
+        ? 'unpriced_model'
+        : line.countsUsable
+          ? undefined
+          : 'provider_returned_unusable_token_counts';
+      return writeReceipt({
+        pipelineName,
+        clientId: organizationId,
+        runId,
+        model: line.modelId,
+        provider: vendor,
+        brandSlug,
+        runner,
+        inputTokens: line.inputTokens,
+        outputTokens: line.outputTokens,
+        costUsd: line.costUsd,
+        outcome,
+        provenance: {
+          ...provenance,
+          provider: vendor,
+          modelId: line.modelId,
+          ...(errorClass ? { errorClass } : {}),
+          // Recorded on its own, so an unpriced model cannot hide the
+          // sanitised counts behind its errorClass.
+          ...(line.countsUsable
+            ? {}
+            : {
+                tokenCountVerdict:
+                  'provider_returned_unusable_token_counts' as const,
+              }),
+        },
+      });
+    };
+    const [[mainVendor, mainLine], ...others] = [...lines];
+    const receipt = await record(mainVendor, mainLine);
+    for (const [vendor, line] of others) await record(vendor, line);
 
     return { ok: true, outcome, data: result.data, receipt };
   };

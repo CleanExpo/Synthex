@@ -56,6 +56,10 @@ jest.mock('@/lib/prisma', () => ({
   },
 }));
 
+jest.mock('@/lib/multi-business/business-scope', () => ({
+  getEffectiveOrganizationId: async (id: string) =>
+    (await mockUserFindUnique({ where: { id } }))?.organizationId ?? null,
+}));
 jest.mock('@/lib/logger', () => ({
   logger: { error: jest.fn(), info: jest.fn(), warn: jest.fn() },
 }));

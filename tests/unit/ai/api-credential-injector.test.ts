@@ -94,7 +94,7 @@ describe('api-credential-injector — a key only pays for its own business', () 
     { organizationId: null, encryptedKey: 'own-key' },
   ];
   /** Applies the query's own OR filter, so a missing filter shows up. */
-  const store = (rows: Row[]) =>
+  const store = (rows: (Row & Record<string, unknown>)[]) =>
     mockFindMany.mockImplementation(async (query: unknown) => {
       const { OR } = (
         query as { where: { OR?: { organizationId: string | null }[] } }
@@ -115,6 +115,18 @@ describe('api-credential-injector — a key only pays for its own business', () 
     store([stored[0]]);
     expect(await keyFor()).toBeNull();
     expect(await keyFor('B')).toBeNull();
+  });
+
+  it('a bad or unreadable business key does not hide a good personal one', async () => {
+    const bad = { ...stored[1], isValid: false, lastValidatedAt: new Date() };
+    store([bad, stored[2]]);
+    expect(await keyFor()).toBe('own-key');
+    mockDecrypt.mockImplementation((k: unknown) => {
+      if (k === 'key-of-B') throw new Error('unreadable');
+      return k;
+    });
+    store([stored[1], stored[2]]);
+    expect(await keyFor()).toBe('own-key');
   });
 
   it("uses the current business's key, then the person's own", async () => {

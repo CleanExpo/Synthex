@@ -69,8 +69,12 @@ export async function POST(request: NextRequest) {
   return withRateLimit(request, async () => {
     return requireApiKey(request, async userId => {
       try {
-        // 1. AI-key gate (mirror /api/ai/generate-content)
-        const userCreds = await getUserAICredentials(userId);
+        // 1. The active brand, settled once: switching brand while this runs must
+        //    not put one brand's post on another brand's key.
+        const orgId = await getEffectiveOrganizationId(userId);
+
+        // AI-key gate (mirror /api/ai/generate-content)
+        const userCreds = await getUserAICredentials(userId, orgId);
         const platformKeyConfigured = hasPlatformAIKey();
         if (!userCreds?.apiKey && !platformKeyConfigured) {
           return NextResponse.json(
@@ -93,8 +97,7 @@ export async function POST(request: NextRequest) {
         }
         const intent = validation.data.intent?.trim() || undefined;
 
-        // 3. Resolve the active brand (multi-business aware)
-        const orgId = await getEffectiveOrganizationId(userId);
+        // 3. There must be an active brand
         if (!orgId) {
           return NextResponse.json(
             {

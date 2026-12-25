@@ -51,6 +51,11 @@ jest.mock('@/lib/vault/vault-service', () => ({
   },
 }));
 
+const mockOwnKey = jest.fn();
+jest.mock('@/lib/ai/api-credential-injector', () => ({
+  getUserAICredentials: (...args: unknown[]) => mockOwnKey(...args),
+}));
+
 // Mock prisma so brand-profile load doesn't hit a DB.
 jest.mock('@/lib/prisma', () => ({
   prisma: {
@@ -159,6 +164,14 @@ describe('ClientBrandedContentService — whoever pays, the key goes to its own 
   let fetchSpy: jest.SpyInstance;
   beforeEach(() => {
     process.env.ANTHROPIC_API_KEY = 'platform-claude';
+    // Each vendor answers under its own name, with its own preset.
+    (getAIProvider as jest.Mock).mockImplementation(
+      (own?: { provider: string }) => ({
+        name: own?.provider ?? 'anthropic',
+        models: { balanced: `${own?.provider ?? 'platform'}-preset` },
+        complete: completeMock,
+      })
+    );
     fetchSpy = jest.spyOn(global, 'fetch').mockRejectedValue(new Error('no'));
     completeMock
       .mockResolvedValueOnce(answer('Client copy.', [900, 100]))
@@ -168,8 +181,9 @@ describe('ClientBrandedContentService — whoever pays, the key goes to its own 
 
   it.each([
     ['openrouter-api-key', 'openrouter', 'anthropic/claude-sonnet-4-6'],
-    ['anthropic-api-key', 'anthropic', 'gpt-4o-mini'],
-    ['openai-api-key', 'openai', 'gpt-4o-mini'],
+    ['anthropic-api-key', 'anthropic', 'anthropic-preset'],
+    ['openai-api-key', 'openai', 'openai-preset'],
+    ['google-api-key', 'google', 'google-preset'],
   ])('a Vault %s is used with %s only', async (slug, provider, model) => {
     getSecretMock.mockImplementation(async (_org: string, asked: string) =>
       asked === slug ? 'client-own' : null
@@ -187,11 +201,12 @@ describe('ClientBrandedContentService — whoever pays, the key goes to its own 
     ]);
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(result.credentialSource).toBe('client_vault');
+    expect(result.content).toBe('Client copy.');
     expect(result.variations).toEqual(['One', 'Two']);
     // Measured, both calls, not a guessed split of a total.
     expect(result.metadata.usageByModel).toEqual([
       {
-        provider: 'openai',
+        provider,
         modelId: model,
         inputTokens: 950,
         outputTokens: 120,
@@ -209,6 +224,15 @@ describe('ClientBrandedContentService — whoever pays, the key goes to its own 
       expect(options).toEqual({ apiKey: 'users-own', provider: 'openai' });
     }
     expect(result.credentialSource).toBe('user_key');
+  });
+
+  it("looks up the user's own key for this business when the caller gives none", async () => {
+    getSecretMock.mockResolvedValue(null);
+    mockOwnKey.mockResolvedValue({ apiKey: 'users-own', provider: 'openai' });
+    const result = await ClientBrandedContentService.generate(baseRequest);
+    expect(mockOwnKey).toHaveBeenCalledWith('user-1', 'org-1');
+    expect(result.credentialSource).toBe('user_key');
+    expect(result.model).toBe('openai-preset');
   });
 
   it('counts an optional variation that came back blank', async () => {

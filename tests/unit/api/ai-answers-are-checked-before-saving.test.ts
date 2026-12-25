@@ -107,6 +107,10 @@ it.each([
   ['no rows', []],
   ['the same row twice', [ok, ok]],
   ['a made-up label', [ok, { ...ok, index: 1, sentiment: 'happy' }]],
+  [
+    'a label its score contradicts',
+    [ok, { ...ok, index: 1, sentiment: 'positive', score: -95 }],
+  ],
   ['a score that is not a number', [ok, { ...ok, index: 1, score: 'high' }]],
 ])('falls back to the rules, and says so, for %s', async (_name, rows) => {
   const out = await score(rows);

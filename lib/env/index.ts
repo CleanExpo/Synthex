@@ -37,7 +37,7 @@
  */
 
 import { z } from 'zod';
-import { hasPlatformAIKey } from '@/lib/ai/platform-keys';
+import { PLATFORM_AI_KEY_NAMES } from '@/lib/ai/platform-keys';
 
 /** Security classification — mirrors lib/security/env-validator.ts. */
 export enum SecurityLevel {
@@ -139,6 +139,7 @@ const serverSchema = z.object({
     .string()
     .regex(/^sk-ant-/, 'Must start with sk-ant-')
     .optional(),
+  GOOGLE_AI_API_KEY: z.string().trim().min(1).optional(),
 
   // ── Application config (INTERNAL) ──────────────────────────────────────
   NODE_ENV: z.enum(['development', 'test', 'production']).optional(),
@@ -233,6 +234,12 @@ export const ENV_META: readonly EnvMeta[] = [
   },
   {
     key: 'ANTHROPIC_API_KEY',
+    required: false,
+    securityLevel: SecurityLevel.SECRET,
+    scope: 'server',
+  },
+  {
+    key: 'GOOGLE_AI_API_KEY',
     required: false,
     securityLevel: SecurityLevel.SECRET,
     scope: 'server',
@@ -420,8 +427,8 @@ export function validateEnv(): EnvValidationResult {
     configured.push(meta.key);
   }
 
-  // Any one platform AI provider is enough; none means AI is switched off.
-  if (!hasPlatformAIKey()) {
+  // Any one well-formed platform AI key is enough; none means AI is off.
+  if (!PLATFORM_AI_KEY_NAMES.some(name => configured.includes(name))) {
     missingRequired.push(AI_KEY_REQUIREMENT);
     errors.push({
       key: AI_KEY_REQUIREMENT,

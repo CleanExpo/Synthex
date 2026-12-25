@@ -10,11 +10,11 @@
  * that is the persistence the GET reads from.
  */
 
+import { getEffectiveOrganizationId } from '@/lib/multi-business/business-scope';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getUserIdFromRequestOrCookies } from '@/lib/auth/jwt-utils';
 import { withRateLimit } from '@/lib/middleware/rate-limiter';
-import { prisma } from '@/lib/prisma';
 import { getJob, recoverJobsFromRedis } from '@/lib/queue';
 import {
   queueCalendarGeneration,
@@ -117,21 +117,8 @@ export async function POST(request: NextRequest) {
 
       // Resolve org for brand context (best-effort — generation still works
       // without it, matching the generate-content path).
-      let organizationId: string | undefined;
-      try {
-        const userRecord = await prisma.user.findUnique({
-          where: { id: userId },
-          select: { organizationId: true },
-        });
-        organizationId = userRecord?.organizationId ?? undefined;
-      } catch (orgLookupError) {
-        logger.warn('calendar-jobs: organisation lookup failed', {
-          error:
-            orgLookupError instanceof Error
-              ? orgLookupError.message
-              : String(orgLookupError),
-        });
-      }
+      const organizationId =
+        (await getEffectiveOrganizationId(userId)) ?? undefined;
 
       // BUDGET-ENFORCER: read-only fast-fail against the org's daily/monthly
       // ceilings BEFORE enqueuing an expensive days×platforms×postsPerDay

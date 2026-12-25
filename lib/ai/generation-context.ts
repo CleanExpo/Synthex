@@ -326,6 +326,8 @@ export interface RecordGenerationCostParams {
   outputTokens: number;
   /** Pre-computed cost; derived from MODEL_RATES when omitted. */
   costUsd?: number;
+  /** The vendor that was paid, so its daily total includes this row. */
+  provider?: string;
 }
 
 /**
@@ -360,6 +362,7 @@ export async function recordGenerationCost(
         inputTokens: Math.max(0, Math.round(params.inputTokens)),
         outputTokens: Math.max(0, Math.round(params.outputTokens)),
         costUsd,
+        ...(params.provider ? { provider: params.provider } : {}),
       },
     });
   } catch (error) {

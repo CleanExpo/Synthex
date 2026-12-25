@@ -112,7 +112,11 @@ describe('generateCampaignConceptStudio', () => {
       );
 
       expect(result.concept.concept).toBe('Work smarter, not harder every day');
+      expect(result.concept.positioning).toBe(
+        'The fastest way to launch campaigns at scale'
+      );
       expect(result.copyVariants).toHaveLength(3);
+      expect(result.launchChecklist.length).toBeGreaterThanOrEqual(4);
     });
 
     it('strips markdown code fences from AI JSON output', async () => {

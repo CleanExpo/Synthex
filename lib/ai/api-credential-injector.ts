@@ -67,28 +67,35 @@ export async function getUserProviderApiKey(
       },
       orderBy: { createdAt: 'desc' }, // Most recently added key wins
     });
-    // The business's key before the person's own.
-    const credential = rows.find(r => r.organizationId !== null) ?? rows[0];
-
-    if (!credential) {
-      return null;
+    // The business's keys before the person's own.
+    const candidates = [
+      ...rows.filter(r => r.organizationId !== null),
+      ...rows.filter(r => r.organizationId === null),
+    ];
+    for (const credential of candidates) {
+      // A key explicitly validated and found invalid must NOT be used: sending
+      // it wastes a call and (for mis-provider'd keys) risks transmitting the
+      // secret to the wrong endpoint. The next key may still be good.
+      if (credential.isValid === false && credential.lastValidatedAt) {
+        logger.warn('Skipping user API key previously marked invalid', {
+          userId,
+          provider,
+          credentialId: credential.id,
+        });
+        continue;
+      }
+      try {
+        return decryptApiKey(credential.encryptedKey);
+      } catch (error) {
+        logger.error('User API key cannot be decrypted; trying the next', {
+          userId,
+          provider,
+          credentialId: credential.id,
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
     }
-
-    // A key explicitly validated and found invalid must NOT be used: sending a
-    // known-bad key wastes provider calls and (for mis-provider'd keys) risks
-    // transmitting the secret to the wrong endpoint. Refuse and let the caller
-    // fall through / prompt the user to reconnect.
-    if (credential.isValid === false && credential.lastValidatedAt) {
-      logger.warn('Skipping user API key previously marked invalid', {
-        userId,
-        provider,
-        credentialId: credential.id,
-      });
-      return null;
-    }
-
-    const decryptedKey = decryptApiKey(credential.encryptedKey);
-    return decryptedKey;
+    return null;
   } catch (error) {
     logger.error('Failed to retrieve user API credential', {
       userId,

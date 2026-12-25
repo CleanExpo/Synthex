@@ -407,32 +407,42 @@ export class AIContentGenerator {
       const processingTime = Date.now() - startTime;
       const estimatedTokens = Math.round(mainContent.split(' ').length * 1.3);
 
+      // Measured when the provider reported it; a word count only when not.
+      const reported = meter.byModel();
+      const reportedTotal = totalUsage(reported);
+      const measured =
+        reportedTotal.inputTokens + reportedTotal.outputTokens > 0;
+      const usageByModel: ModelUsage[] = measured
+        ? reported
+        : [
+            {
+              provider: reported[0]?.provider,
+              modelId: model,
+              inputTokens: Math.round(estimatedTokens * 0.4),
+              outputTokens: Math.round(estimatedTokens * 0.6),
+            },
+          ];
+      const usage = totalUsage(usageByModel);
+
       // Instrument model metrics (SYN-486) — fire-and-forget
-      recordModelMetric({
-        modelId: model,
-        contentType: request.type,
-        tokens: estimatedTokens,
-        latencyMs: processingTime,
-      }).catch(() => {});
+      for (const part of usageByModel) {
+        recordModelMetric({
+          ...part,
+          contentType: request.type,
+          latencyMs: processingTime,
+        }).catch(() => {});
+      }
 
       // Org-attributed cost ledger row (SYN-MCP-003) — fire-and-forget,
       // never blocks or fails the generation. Skipped when the caller's
       // Governor receipt is this generation's ledger row.
-      const usageByModel = meter.byModel();
-      const usage = totalUsage(usageByModel);
       if (options.costLedger !== 'caller') {
-        // Measured when the provider reported it; a word count only when not.
-        const measured = usage.inputTokens + usage.outputTokens > 0;
         recordGenerationCost(ctx, {
           pipelineName: 'content-generation',
           model,
-          inputTokens: measured
-            ? usage.inputTokens
-            : Math.round(estimatedTokens * 0.4),
-          outputTokens: measured
-            ? usage.outputTokens
-            : Math.round(estimatedTokens * 0.6),
-          costUsd: measured ? usageCostUsd(usageByModel) : undefined,
+          ...usage,
+          costUsd: usageCostUsd(usageByModel),
+          provider: usageByModel[0]?.provider,
         }).catch(() => {});
       }
 
@@ -458,10 +468,10 @@ export class AIContentGenerator {
         metadata: {
           generatedAt: new Date(),
           model,
-          tokens: estimatedTokens,
+          tokens: usage.inputTokens + usage.outputTokens,
           processingTime,
-          usage,
-          usageByModel,
+          usage: reportedTotal,
+          usageByModel: reported,
         },
       };
     } catch (error) {
@@ -1272,9 +1282,11 @@ function inferProvider(modelId: string): string {
  * Upsert weekly model usage metrics. Called fire-and-forget after each generation.
  */
 async function recordModelMetric(params: {
+  provider?: string;
   modelId: string;
   contentType: string;
-  tokens: number;
+  inputTokens: number;
+  outputTokens: number;
   latencyMs: number;
 }): Promise<void> {
   const weekStart = new Date();
@@ -1283,7 +1295,8 @@ async function recordModelMetric(params: {
   const day = weekStart.getUTCDay();
   weekStart.setUTCDate(weekStart.getUTCDate() - (day === 0 ? 6 : day - 1));
 
-  const provider = inferProvider(params.modelId);
+  const provider = params.provider ?? inferProvider(params.modelId);
+  const tokens = params.inputTokens + params.outputTokens;
 
   // Fetch cost from registry if available
   let costUsd = 0;
@@ -1294,11 +1307,9 @@ async function recordModelMetric(params: {
       params.modelId
     );
     if (config) {
-      const inputTokens = Math.round(params.tokens * 0.4);
-      const outputTokens = Math.round(params.tokens * 0.6);
       costUsd =
-        (inputTokens / 1000) * config.costPer1kTokens.input +
-        (outputTokens / 1000) * config.costPer1kTokens.output;
+        (params.inputTokens / 1000) * config.costPer1kTokens.input +
+        (params.outputTokens / 1000) * config.costPer1kTokens.output;
     }
   } catch {
     // Non-fatal — proceed without cost data
@@ -1314,7 +1325,7 @@ async function recordModelMetric(params: {
     },
     update: {
       requestCount: { increment: 1 },
-      totalTokens: { increment: params.tokens },
+      totalTokens: { increment: tokens },
       totalCostUsd: { increment: costUsd },
       avgLatencyMs: params.latencyMs,
     },
@@ -1323,7 +1334,7 @@ async function recordModelMetric(params: {
       provider,
       contentType: params.contentType,
       requestCount: 1,
-      totalTokens: params.tokens,
+      totalTokens: tokens,
       totalCostUsd: costUsd,
       avgLatencyMs: params.latencyMs,
       weekStart,

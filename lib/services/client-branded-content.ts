@@ -22,6 +22,7 @@ import { withSocialPostVoice } from '@/lib/ai/prompts/social-post-voice';
 import { sanitizeSocialPost } from '@/lib/ai/sanitize-social-post';
 import type { VaultActor } from '@/lib/vault/types';
 import { hasPlatformAIKey } from '@/lib/ai/platform-keys';
+import { getUserAICredentials } from '@/lib/ai/api-credential-injector';
 // =============================================================================
 // Types
 // =============================================================================
@@ -72,7 +73,10 @@ export interface BrandedContentRequest {
   includeHashtags?: boolean;
   includeEmojis?: boolean;
   customInstructions?: string;
-  /** The key the caller already resolved. Used when the Vault has none. */
+  /**
+   * The key the caller already resolved. Used when the Vault has none; looked
+   * up for this user and business when left out.
+   */
   credential?: UserProviderCredentials;
   /** The caller's meter, when it writes the receipt. */
   meter?: UsageMeter;
@@ -152,7 +156,7 @@ async function loadClientBrand(orgId: string): Promise<ClientBrand | null> {
 export const PROVIDER_PRIORITY: Array<{
   slug: string;
   provider: GovernorProvider;
-  /** OpenRouter only: OpenAI and Anthropic keys use that vendor's own preset. */
+  /** OpenRouter only: every other key uses its own vendor's preset. */
   defaultModel?: string;
 }> = [
   {
@@ -167,6 +171,10 @@ export const PROVIDER_PRIORITY: Array<{
   {
     slug: 'openai-api-key',
     provider: 'openai',
+  },
+  {
+    slug: 'google-api-key',
+    provider: 'google',
   },
 ];
 
@@ -189,11 +197,14 @@ async function resolvePayer(
       };
     }
   }
-  if (request.credential?.apiKey) {
+  const own =
+    request.credential ??
+    (await getUserAICredentials(request.userId, request.orgId));
+  if (own?.apiKey) {
     return {
       source: 'user_key',
-      provider: generationProvider(request.credential),
-      key: request.credential,
+      provider: generationProvider(own),
+      key: own,
     };
   }
   if (hasPlatformAIKey()) {

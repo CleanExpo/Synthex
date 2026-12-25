@@ -160,7 +160,8 @@ async function checkCache(): Promise<HealthCheckResult> {
 function checkEnvironment(): HealthCheckResult {
   const result = validateEnv();
 
-  const totalRequired = ENV_META.filter(m => m.required).length;
+  // Plus one: at least one platform AI provider (AI_KEY_REQUIREMENT).
+  const totalRequired = ENV_META.filter(m => m.required).length + 1;
   const totalOptional = ENV_META.filter(m => !m.required).length;
   const totalDefined = totalRequired + totalOptional;
 

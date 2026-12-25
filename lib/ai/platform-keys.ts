@@ -17,6 +17,14 @@ export const PLATFORM_AI_PROVIDERS = [
 
 export type PlatformAIProvider = (typeof PLATFORM_AI_PROVIDERS)[number];
 
+/** The settings those keys live in, in the same order. */
+export const PLATFORM_AI_KEY_NAMES = [
+  'ANTHROPIC_API_KEY',
+  'OPENAI_API_KEY',
+  'OPENROUTER_API_KEY',
+  'GOOGLE_AI_API_KEY',
+] as const;
+
 /** True when the platform holds a non-blank key for this provider. */
 export function hasPlatformKeyFor(provider: PlatformAIProvider): boolean {
   // Written out, not looked up by a computed name, so bundlers can see each one.
