@@ -3358,6 +3358,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "google-api-key",
+      "file": "lib/services/client-branded-content.ts",
+      "firstSeen": "1da0263c"
+    },
+    {
       "text": "Google Gemma 4 E2B (local)",
       "file": "lib/ai/model-registry.ts",
       "firstSeen": "base"
@@ -4125,6 +4130,11 @@
     {
       "text": "multimodal gemini-1-5-pro",
       "file": "lib/ai/model-registry.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "Must start with sk-ant-",
+      "file": "lib/env/index.ts",
       "firstSeen": "base"
     },
     {

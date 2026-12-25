@@ -100,6 +100,16 @@ it('matches answers to comments by index, and keeps a confidence of zero', async
   expect(out.body.summary.avgConfidence).toBe(0.5);
 });
 
+it.each([
+  ['neutral', 20],
+  ['mixed', -50],
+  ['negative', -1],
+])('keeps the AI answer when %s is scored %i', async (sentiment, s) => {
+  const out = await score([ok, { ...ok, index: 1, sentiment, score: s }]);
+  expect(out.scorer).toBe('claude-haiku');
+  expect(out.comments[1]).toEqual(['c2', sentiment]);
+});
+
 const ok = { index: 0, sentiment: 'positive', score: 80, confidence: 1 };
 it.each([
   ['blank rows', [{}, {}]],
@@ -107,10 +117,21 @@ it.each([
   ['no rows', []],
   ['the same row twice', [ok, ok]],
   ['a made-up label', [ok, { ...ok, index: 1, sentiment: 'happy' }]],
-  [
-    'a label its score contradicts',
-    [ok, { ...ok, index: 1, sentiment: 'positive', score: -95 }],
-  ],
+  ...(
+    [
+      ['positive', -95],
+      ['positive', 0],
+      ['negative', 40],
+      ['negative', 0],
+      ['neutral', 90],
+      ['neutral', -21],
+      ['mixed', 100],
+      ['mixed', -51],
+    ] as const
+  ).map(([sentiment, s]): [string, unknown[]] => [
+    `${sentiment} scored ${s}`,
+    [ok, { ...ok, index: 1, sentiment, score: s }],
+  ]),
   ['a score that is not a number', [ok, { ...ok, index: 1, score: 'high' }]],
 ])('falls back to the rules, and says so, for %s', async (_name, rows) => {
   const out = await score(rows);

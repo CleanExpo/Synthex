@@ -90,6 +90,14 @@ interface PrismaWithSentiment {
 // SENTIMENT ANALYSIS (Simplified for batch)
 // ============================================================================
 
+/** The scores each label may carry, so a stored label and score agree. */
+const SCORE_FITS: Record<string, (score: number) => boolean> = {
+  positive: score => score > 0,
+  negative: score => score < 0,
+  neutral: score => Math.abs(score) <= 20,
+  mixed: score => Math.abs(score) <= 50,
+};
+
 const BATCH_SHAPE = z.array(
   z
     .object({
@@ -106,12 +114,7 @@ const BATCH_SHAPE = z.array(
         )
         .default([]),
     })
-    .refine(
-      r =>
-        !(r.sentiment === 'positive' && r.score < 0) &&
-        !(r.sentiment === 'negative' && r.score > 0),
-      'label and score disagree'
-    )
+    .refine(r => SCORE_FITS[r.sentiment](r.score), 'label and score disagree')
 );
 
 /** `model` names what actually scored the texts, so a fallback is not stored as AI. */
@@ -133,7 +136,7 @@ async function analyzeBatch(
       system: `Analyze sentiment for multiple texts. For each text, return:
 - index: the index given with that text
 - sentiment: "positive", "neutral", "negative", or "mixed"
-- score: -100 to 100
+- score: -100 to 100. Above 0 for positive, below 0 for negative, -20 to 20 for neutral, -50 to 50 for mixed
 - confidence: 0 to 1
 - emotions: array of { emotion, intensity }, intensity 0 to 1
 

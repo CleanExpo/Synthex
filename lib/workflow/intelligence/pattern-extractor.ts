@@ -12,34 +12,42 @@
  * - NEVER auto-applies suggestions — returns recommendations for human approval
  */
 
-import { prisma } from '@/lib/prisma'
-import { logger } from '@/lib/logger'
-import crypto from 'crypto'
+import { prisma } from '@/lib/prisma';
+import { logger } from '@/lib/logger';
+import crypto from 'crypto';
 
-const LOW_CONFIDENCE_THRESHOLD = 0.75
+const LOW_CONFIDENCE_THRESHOLD = 0.75;
 
 export interface PromptPattern {
-  stepIndex: number
-  stepName: string
-  stepType: string
-  promptTemplateHash: string
-  promptTemplatePreview: string // First 200 chars
-  avgConfidenceScore: number
-  minConfidenceScore: number
-  maxConfidenceScore: number
-  sampleCount: number
-  isLowPerforming: boolean // avgConfidence < LOW_CONFIDENCE_THRESHOLD
-  improvementSuggestion?: string // Populated by prompt-optimizer if available
+  stepIndex: number;
+  stepName: string;
+  stepType: string;
+  promptTemplateHash: string;
+  promptTemplatePreview: string; // First 200 chars, for display only
+  promptTemplate: string; // All of it: what an improvement starts from and replaces
+  avgConfidenceScore: number;
+  minConfidenceScore: number;
+  maxConfidenceScore: number;
+  sampleCount: number;
+  isLowPerforming: boolean; // avgConfidence < LOW_CONFIDENCE_THRESHOLD
+  improvementSuggestion?: string; // Populated by prompt-optimizer if available
 }
 
 export interface PatternAnalysis {
-  templateId: string
-  orgId: string
-  analysedAt: string
-  totalExecutions: number
-  patterns: PromptPattern[]
-  overallAvgConfidence: number
-  lowPerformingCount: number
+  templateId: string;
+  orgId: string;
+  analysedAt: string;
+  totalExecutions: number;
+  patterns: PromptPattern[];
+  overallAvgConfidence: number;
+  lowPerformingCount: number;
+}
+
+/** Identifies the prompt an improvement was written for. */
+export function promptTemplateHash(promptTemplate: string): string {
+  return promptTemplate
+    ? crypto.createHash('md5').update(promptTemplate).digest('hex').slice(0, 8)
+    : 'no-prompt';
 }
 
 /**
@@ -50,23 +58,23 @@ export async function extractPatterns(
   templateId: string,
   orgId: string
 ): Promise<PatternAnalysis> {
-  logger.info('pattern-extractor: analysing template', { templateId, orgId })
+  logger.info('pattern-extractor: analysing template', { templateId, orgId });
 
   // Load template to get step definitions
   const template = await prisma.workflowTemplate.findFirst({
     where: { id: templateId, organizationId: orgId },
     select: { id: true, steps: true },
-  })
+  });
 
   if (!template) {
-    throw new Error(`Template ${templateId} not found for org ${orgId}`)
+    throw new Error(`Template ${templateId} not found for org ${orgId}`);
   }
 
   const steps = template.steps as Array<{
-    name?: string
-    type?: string
-    promptTemplate?: string
-  }>
+    name?: string;
+    type?: string;
+    promptTemplate?: string;
+  }>;
 
   // Get all completed executions linked to this template
   const executions = await prisma.workflowExecution.findMany({
@@ -78,7 +86,7 @@ export async function extractPatterns(
     select: { id: true },
     orderBy: { createdAt: 'desc' },
     take: 100,
-  })
+  });
 
   if (executions.length === 0) {
     return {
@@ -89,10 +97,10 @@ export async function extractPatterns(
       patterns: [],
       overallAvgConfidence: 0,
       lowPerformingCount: 0,
-    }
+    };
   }
 
-  const executionIds = executions.map((e) => e.id)
+  const executionIds = executions.map(e => e.id);
 
   // Fetch step executions for all linked executions
   const stepExecutions = await prisma.stepExecution.findMany({
@@ -110,63 +118,61 @@ export async function extractPatterns(
     },
     orderBy: { createdAt: 'desc' },
     take: 500,
-  })
+  });
 
   // Group by stepIndex
-  const groupedByStep = new Map<number, typeof stepExecutions>()
+  const groupedByStep = new Map<number, typeof stepExecutions>();
   for (const se of stepExecutions) {
-    const group = groupedByStep.get(se.stepIndex) ?? []
-    group.push(se)
-    groupedByStep.set(se.stepIndex, group)
+    const group = groupedByStep.get(se.stepIndex) ?? [];
+    group.push(se);
+    groupedByStep.set(se.stepIndex, group);
   }
 
-  const patterns: PromptPattern[] = []
-  let totalConfidenceSum = 0
-  let totalConfidenceCount = 0
+  const patterns: PromptPattern[] = [];
+  let totalConfidenceSum = 0;
+  let totalConfidenceCount = 0;
 
   for (const [stepIndex, stepGroup] of groupedByStep.entries()) {
     // Limit to last 50 samples per step
-    const samples = stepGroup.slice(0, 50)
+    const samples = stepGroup.slice(0, 50);
     const scores = samples
-      .map((s) => s.confidenceScore)
-      .filter((s): s is number => s !== null)
+      .map(s => s.confidenceScore)
+      .filter((s): s is number => s !== null);
 
-    if (scores.length === 0) continue
+    if (scores.length === 0) continue;
 
-    const avgConfidence = scores.reduce((a, b) => a + b, 0) / scores.length
-    const minConfidence = Math.min(...scores)
-    const maxConfidence = Math.max(...scores)
+    const avgConfidence = scores.reduce((a, b) => a + b, 0) / scores.length;
+    const minConfidence = Math.min(...scores);
+    const maxConfidence = Math.max(...scores);
 
-    totalConfidenceSum += avgConfidence
-    totalConfidenceCount++
+    totalConfidenceSum += avgConfidence;
+    totalConfidenceCount++;
 
     // Get prompt template from step definition
-    const stepDef = steps[stepIndex]
-    const promptTemplate = stepDef?.promptTemplate ?? ''
-    const promptHash = promptTemplate
-      ? crypto.createHash('md5').update(promptTemplate).digest('hex').slice(0, 8)
-      : 'no-prompt'
+    const stepDef = steps[stepIndex];
+    const promptTemplate = stepDef?.promptTemplate ?? '';
 
     patterns.push({
       stepIndex,
       stepName: stepGroup[0].stepName,
       stepType: stepGroup[0].stepType,
-      promptTemplateHash: promptHash,
+      promptTemplateHash: promptTemplateHash(promptTemplate),
       promptTemplatePreview: promptTemplate.slice(0, 200),
+      promptTemplate,
       avgConfidenceScore: Math.round(avgConfidence * 100) / 100,
       minConfidenceScore: Math.round(minConfidence * 100) / 100,
       maxConfidenceScore: Math.round(maxConfidence * 100) / 100,
       sampleCount: scores.length,
       isLowPerforming: avgConfidence < LOW_CONFIDENCE_THRESHOLD,
-    })
+    });
   }
 
-  patterns.sort((a, b) => a.stepIndex - b.stepIndex)
+  patterns.sort((a, b) => a.stepIndex - b.stepIndex);
 
   const overallAvgConfidence =
     totalConfidenceCount > 0
       ? Math.round((totalConfidenceSum / totalConfidenceCount) * 100) / 100
-      : 0
+      : 0;
 
   return {
     templateId,
@@ -175,6 +181,6 @@ export async function extractPatterns(
     totalExecutions: executions.length,
     patterns,
     overallAvgConfidence,
-    lowPerformingCount: patterns.filter((p) => p.isLowPerforming).length,
-  }
+    lowPerformingCount: patterns.filter(p => p.isLowPerforming).length,
+  };
 }

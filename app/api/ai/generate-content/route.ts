@@ -16,7 +16,8 @@ import { contentScorer } from '@/lib/ai/content-scorer';
 import { authMonitor } from '@/lib/auth/monitoring';
 import { logger } from '@/lib/logger';
 import { getUserAICredentials } from '@/lib/ai/api-credential-injector';
-import { getEffectiveOrganizationId } from '@/lib/multi-business/business-scope';
+import { getWorkingBusiness } from '@/lib/multi-business/business-scope';
+import { suspendedBusinessResponse } from '@/lib/multi-business/suspended-response';
 import { requireApiKey } from '@/lib/middleware/require-api-key';
 import { withRateLimit, UsageTracker } from '@/lib/middleware/rate-limiter';
 import { getUserIdFromRequestOrCookies } from '@/lib/auth/jwt-utils';
@@ -30,6 +31,7 @@ import {
   storeIdempotentResponse,
   systemGenerationContext,
   type GenerationContext,
+  type IdempotencyOwner,
 } from '@/lib/ai/generation-context';
 import {
   commitActual,
@@ -233,6 +235,7 @@ export async function POST(request: NextRequest) {
       // Hoisted so the catch block can release a claimed idempotency key
       // after a FAILED generation (client may retry with the same key).
       let acquiredIdempotencyKey: string | null = null;
+      let replayOwner: IdempotencyOwner = { userId, organizationId: null };
       // BUDGET-ENFORCER: hoisted so the catch block can release the org
       // budget reservation after a FAILED generation (no spend happened).
       let orgBudgetReservation: OrgBudgetReservation | null = null;
@@ -240,8 +243,10 @@ export async function POST(request: NextRequest) {
         // The business the user is working in now, settled once: it decides the
         // brand, whose key pays, the budget and the receipt, for the single and
         // the batch path alike (SYN-MCP-002).
-        const organizationId =
-          (await getEffectiveOrganizationId(userId)) ?? undefined;
+        const business = await getWorkingBusiness(userId);
+        if (business.suspended) return suspendedBusinessResponse();
+        const organizationId = business.organizationId ?? undefined;
+        replayOwner = { userId, organizationId };
 
         // Resolve user's own API credentials (falls back to platform key when null)
         const userCreds = await getUserAICredentials(
@@ -328,7 +333,7 @@ export async function POST(request: NextRequest) {
         if (idempotencyKey) {
           const acquisition = await acquireIdempotencyKey(
             IDEMPOTENCY_SCOPE,
-            userId,
+            replayOwner,
             idempotencyKey
           );
           if (acquisition.state === 'replayed') {
@@ -389,7 +394,7 @@ export async function POST(request: NextRequest) {
             if (acquiredIdempotencyKey) {
               await releaseIdempotencyKey(
                 IDEMPOTENCY_SCOPE,
-                userId,
+                replayOwner,
                 acquiredIdempotencyKey
               ).catch(() => {});
             }
@@ -407,7 +412,7 @@ export async function POST(request: NextRequest) {
             if (acquiredIdempotencyKey) {
               await releaseIdempotencyKey(
                 IDEMPOTENCY_SCOPE,
-                userId,
+                replayOwner,
                 acquiredIdempotencyKey
               ).catch(() => {});
             }
@@ -446,7 +451,7 @@ export async function POST(request: NextRequest) {
           if (acquiredIdempotencyKey) {
             await storeIdempotentResponse(
               IDEMPOTENCY_SCOPE,
-              userId,
+              replayOwner,
               acquiredIdempotencyKey,
               JSON.stringify(batchEnvelope)
             ).catch(() => {});
@@ -633,7 +638,7 @@ export async function POST(request: NextRequest) {
         if (acquiredIdempotencyKey) {
           await storeIdempotentResponse(
             IDEMPOTENCY_SCOPE,
-            userId,
+            replayOwner,
             acquiredIdempotencyKey,
             JSON.stringify(envelope)
           ).catch(() => {});
@@ -657,7 +662,7 @@ export async function POST(request: NextRequest) {
         if (acquiredIdempotencyKey) {
           await releaseIdempotencyKey(
             IDEMPOTENCY_SCOPE,
-            userId,
+            replayOwner,
             acquiredIdempotencyKey
           ).catch(() => {});
         }
@@ -749,8 +754,9 @@ export async function GET(request: NextRequest) {
           : ['twitter', 'instagram', 'linkedin'];
 
       // Resolve org for brand context (best-effort, same as the POST path).
-      const organizationId =
-        (await getEffectiveOrganizationId(userId)) ?? undefined;
+      const business = await getWorkingBusiness(userId);
+      if (business.suspended) return suspendedBusinessResponse();
+      const organizationId = business.organizationId ?? undefined;
 
       const calendarContext: GenerationContext = organizationId
         ? {

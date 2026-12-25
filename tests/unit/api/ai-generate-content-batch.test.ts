@@ -78,8 +78,13 @@ jest.mock('@/lib/scoring/visibility-score', () => ({
   calculateVisibilityScore: (...a: unknown[]) => mockVisibilityScore(...a),
 }));
 jest.mock('@/lib/multi-business/business-scope', () => ({
-  getEffectiveOrganizationId: async (id: string) =>
-    (await mockUserFindUnique({ where: { id } }))?.organizationId ?? null,
+  getWorkingBusiness: async (id: string) => {
+    const user = await mockUserFindUnique({ where: { id } });
+    return {
+      organizationId: user?.organizationId ?? null,
+      suspended: user?.suspended ?? false,
+    };
+  },
 }));
 jest.mock('@/lib/logger', () => ({
   logger: { error: jest.fn(), info: jest.fn(), warn: jest.fn() },

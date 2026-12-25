@@ -137,9 +137,15 @@ const serverSchema = z.object({
     .optional(),
   ANTHROPIC_API_KEY: z
     .string()
-    .regex(/^sk-ant-/, 'Must start with sk-ant-')
+    .regex(
+      /^sk-ant-[A-Za-z0-9_-]{20,}$/,
+      'Must be sk-ant- followed by the full key'
+    )
     .optional(),
-  GOOGLE_AI_API_KEY: z.string().trim().min(1).optional(),
+  GOOGLE_AI_API_KEY: z
+    .string()
+    .regex(/^[A-Za-z0-9._-]{20,}$/, 'Must be the full Google AI key')
+    .optional(),
 
   // ── Application config (INTERNAL) ──────────────────────────────────────
   NODE_ENV: z.enum(['development', 'test', 'production']).optional(),

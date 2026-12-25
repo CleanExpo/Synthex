@@ -172,10 +172,6 @@ export const PROVIDER_PRIORITY: Array<{
     slug: 'openai-api-key',
     provider: 'openai',
   },
-  {
-    slug: 'google-api-key',
-    provider: 'google',
-  },
 ];
 
 /**

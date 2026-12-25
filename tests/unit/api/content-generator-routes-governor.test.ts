@@ -105,6 +105,10 @@ jest.mock('@/lib/ai/api-credential-injector', () => ({
 }));
 jest.mock('@/lib/multi-business/business-scope', () => ({
   getEffectiveOrganizationId: async () => 'org-1',
+  getWorkingBusiness: async () => ({
+    organizationId: 'org-1',
+    suspended: false,
+  }),
 }));
 jest.mock('@/lib/services/client-branded-content', () => ({
   ClientBrandedContentService: {

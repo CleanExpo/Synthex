@@ -183,7 +183,6 @@ describe('ClientBrandedContentService — whoever pays, the key goes to its own 
     ['openrouter-api-key', 'openrouter', 'anthropic/claude-sonnet-4-6'],
     ['anthropic-api-key', 'anthropic', 'anthropic-preset'],
     ['openai-api-key', 'openai', 'openai-preset'],
-    ['google-api-key', 'google', 'google-preset'],
   ])('a Vault %s is used with %s only', async (slug, provider, model) => {
     getSecretMock.mockImplementation(async (_org: string, asked: string) =>
       asked === slug ? 'client-own' : null

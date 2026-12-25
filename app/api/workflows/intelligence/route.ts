@@ -13,7 +13,11 @@ import {
   APISecurityChecker,
   DEFAULT_POLICIES,
 } from '@/lib/security/api-security-checker';
-import { extractPatterns, optimizePrompt } from '@/lib/workflow/intelligence';
+import {
+  extractPatterns,
+  optimizePrompt,
+  promptTemplateHash,
+} from '@/lib/workflow/intelligence';
 import { requireEntitlement } from '@/lib/billing/require-entitlement';
 import { hasPlatformAIKey } from '@/lib/ai/platform-keys';
 
@@ -119,7 +123,7 @@ async function _handleGet(request: NextRequest) {
 
         try {
           const suggestion = await optimizePrompt(
-            pattern.promptTemplatePreview,
+            pattern.promptTemplate,
             lowSamples,
             highSamples
           );
@@ -140,6 +144,8 @@ const applySchema = z.object({
   templateId: z.string().cuid(),
   stepIndex: z.number().int().min(0),
   newPrompt: z.string().min(1).max(5000),
+  /** `promptTemplateHash` of the prompt the improvement was written for. */
+  basedOn: z.string().min(1).max(64),
 });
 
 export async function POST(request: NextRequest) {
@@ -190,7 +196,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { templateId, stepIndex, newPrompt } = parsed.data;
+  const { templateId, stepIndex, newPrompt, basedOn } = parsed.data;
 
   const template = await prisma.workflowTemplate.findFirst({
     where: { id: templateId, organizationId: orgId },
@@ -212,13 +218,33 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Update the specific step's promptTemplate
-  steps[stepIndex] = { ...steps[stepIndex], promptTemplate: newPrompt };
-
-  await prisma.workflowTemplate.update({
-    where: { id: templateId },
-    data: { steps: steps as never },
+  // Never replace a prompt someone has edited since the improvement was
+  // written, nor another step someone is saving at this moment.
+  const changed = () =>
+    NextResponse.json(
+      {
+        error:
+          'This workflow has changed since the suggestion was made. Reload to see the current version.',
+      },
+      { status: 409 }
+    );
+  const saved = steps[stepIndex].promptTemplate;
+  if (promptTemplateHash(typeof saved === 'string' ? saved : '') !== basedOn) {
+    return changed();
+  }
+  const { count } = await prisma.workflowTemplate.updateMany({
+    where: {
+      id: templateId,
+      organizationId: orgId,
+      steps: { equals: template.steps as never },
+    },
+    data: {
+      steps: steps.map((step, i) =>
+        i === stepIndex ? { ...step, promptTemplate: newPrompt } : step
+      ) as never,
+    },
   });
+  if (count === 0) return changed();
 
   return NextResponse.json({
     success: true,

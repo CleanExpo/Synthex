@@ -69,7 +69,7 @@ Suggest an improved prompt template.`;
     const { content: raw } = await completePlatformText({
       system: systemPrompt,
       prompt: userPrompt,
-      maxTokens: 1024,
+      maxTokens: 2048,
       temperature: 0.3,
     });
 
