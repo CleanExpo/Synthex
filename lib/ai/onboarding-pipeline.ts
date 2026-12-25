@@ -6,6 +6,7 @@
  *   2. PageSpeed Analysis (Google API → performance scores)
  *   3. AI Analysis (industry, description, persona, marketing plan)
  *   4. Social Link Verifier (HEAD checks on discovered social URLs)
+ *   5. Search Update Risk (sitemap → page patterns Google's updates hit)
  *
  * Returns a unified result that pre-populates the entire onboarding profile.
  *
@@ -18,6 +19,7 @@ import {
 } from '@/lib/ai/website-analyzer';
 import { getAIProvider } from '@/lib/ai/providers';
 import { logger } from '@/lib/logger';
+import { checkSearchUpdateRisk } from '@/lib/seo/search-update-risk';
 
 // ============================================================================
 // TYPES
@@ -536,13 +538,19 @@ export async function runOnboardingPipeline(
   const startTime = Date.now();
 
   // Run all sub-agents in parallel
-  const [analysisResult, pageSpeed, seoSignals, enhancedScrape] =
-    await Promise.all([
-      runWebsiteAnalysis(input),
-      runPageSpeedAnalysis(input.url),
-      runSEOScrape(input.url),
-      runEnhancedScrape(input.url),
-    ]);
+  const [
+    analysisResult,
+    pageSpeed,
+    seoSignals,
+    enhancedScrape,
+    searchUpdateRisk,
+  ] = await Promise.all([
+    runWebsiteAnalysis(input),
+    runPageSpeedAnalysis(input.url),
+    runSEOScrape(input.url),
+    runEnhancedScrape(input.url),
+    checkSearchUpdateRisk(input.url),
+  ]);
 
   // User-supplied industry overrides AI-detected value
   const resolvedIndustry =
@@ -632,7 +640,7 @@ export async function runOnboardingPipeline(
     healthSummary: analysisResult
       ? `${overallHealth === 'excellent' ? 'Your website is in excellent shape' : overallHealth === 'good' ? 'Your website has a solid foundation' : overallHealth === 'needs-work' ? 'Your website has room for improvement' : 'Your website needs significant attention'}. SEO score: ${seoScore}/100.`
       : 'Website analysis could not be completed. You can re-run the audit later.',
-    quickWins: [],
+    quickWins: searchUpdateRisk.findings,
     contentGaps: [],
     keywordOpportunities: [],
 
