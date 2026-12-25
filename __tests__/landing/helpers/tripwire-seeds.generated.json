@@ -1883,6 +1883,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "application/json gpt-4o-mini",
+      "file": "app/api/demo/caption/route.ts",
+      "firstSeen": "9d979490"
+    },
+    {
       "text": "application/json Ollama API error",
       "file": "lib/ai/providers/ollama-provider.ts",
       "firstSeen": "base"
@@ -3038,6 +3043,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "free gpt-4o-mini",
+      "file": "app/api/demo/caption/route.ts",
+      "firstSeen": "9d979490"
+    },
+    {
       "text": "Free tier available, no credit card required",
       "file": "app/compare/hootsuite/page.tsx",
       "firstSeen": "base"
@@ -3365,6 +3375,46 @@
     {
       "text": "gpt-4-turbo-preview client_vault",
       "file": "lib/services/client-branded-content.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "gpt-4o-mini",
+      "file": "lib/ai/providers/openai-provider.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "gpt-4o-mini demo",
+      "file": "app/api/demo/caption/route.ts",
+      "firstSeen": "9d979490"
+    },
+    {
+      "text": "gpt-4o-mini gpt-4o",
+      "file": "lib/ai/providers/openai-provider.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "gpt-4o-mini gpt-4o-mini",
+      "file": "lib/ai/providers/openai-provider.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "gpt-4o-mini OpenAI",
+      "file": "lib/ai/providers/openai-provider.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "gpt-4o-mini user",
+      "file": "app/api/demo/caption/route.ts",
+      "firstSeen": "9d979490"
+    },
+    {
+      "text": "gpt-4o gpt-4o",
+      "file": "lib/ai/providers/openai-provider.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "gpt-4o gpt-4o-mini",
+      "file": "lib/ai/providers/openai-provider.ts",
       "firstSeen": "base"
     },
     {
