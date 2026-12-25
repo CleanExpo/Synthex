@@ -12,7 +12,7 @@
  * @module lib/ai/content-performance-analyzer
  */
 
-import { OpenRouterClient } from './openrouter-client';
+import { getAIProvider } from './providers';
 import { logger } from '@/lib/logger';
 
 // =============================================================================
@@ -69,16 +69,63 @@ export interface ContentPerformanceAnalysis {
 // CONSTANTS
 // =============================================================================
 
-const DAYS_OF_WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const DAYS_OF_WEEK = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+];
 
 const CONTENT_TYPE_PATTERNS: Array<{ type: string; patterns: RegExp[] }> = [
-  { type: 'question', patterns: [/\?$/, /^(what|how|why|when|where|who|which|do you|have you|can you)/i] },
-  { type: 'list', patterns: [/^\d+[\.\)]/m, /^[-•]/m, /\d+\s+(tips|ways|reasons|things|steps)/i] },
-  { type: 'story', patterns: [/^(i |my |we |our )/i, /(happened|learned|realized|discovered)/i] },
-  { type: 'announcement', patterns: [/^(introducing|announcing|new|launch|excited to)/i, /🎉|🚀|📣/] },
-  { type: 'educational', patterns: [/^(how to|guide|tutorial|learn|tip:|pro tip)/i, /(here's how|did you know)/i] },
-  { type: 'promotional', patterns: [/(sale|discount|offer|deal|limited time|link in bio)/i, /(use code|shop now|buy now)/i] },
-  { type: 'engagement', patterns: [/(tag someone|comment below|share this|double tap|let me know)/i] },
+  {
+    type: 'question',
+    patterns: [
+      /\?$/,
+      /^(what|how|why|when|where|who|which|do you|have you|can you)/i,
+    ],
+  },
+  {
+    type: 'list',
+    patterns: [
+      /^\d+[\.\)]/m,
+      /^[-•]/m,
+      /\d+\s+(tips|ways|reasons|things|steps)/i,
+    ],
+  },
+  {
+    type: 'story',
+    patterns: [
+      /^(i |my |we |our )/i,
+      /(happened|learned|realized|discovered)/i,
+    ],
+  },
+  {
+    type: 'announcement',
+    patterns: [/^(introducing|announcing|new|launch|excited to)/i, /🎉|🚀|📣/],
+  },
+  {
+    type: 'educational',
+    patterns: [
+      /^(how to|guide|tutorial|learn|tip:|pro tip)/i,
+      /(here's how|did you know)/i,
+    ],
+  },
+  {
+    type: 'promotional',
+    patterns: [
+      /(sale|discount|offer|deal|limited time|link in bio)/i,
+      /(use code|shop now|buy now)/i,
+    ],
+  },
+  {
+    type: 'engagement',
+    patterns: [
+      /(tag someone|comment below|share this|double tap|let me know)/i,
+    ],
+  },
 ];
 
 // =============================================================================
@@ -106,7 +153,8 @@ function getEngagementScore(metrics: PostPerformance['metrics']): number {
   }
 
   // Fallback: weighted engagement calculation
-  const totalEngagement = metrics.likes + (metrics.comments * 2) + (metrics.shares * 3);
+  const totalEngagement =
+    metrics.likes + metrics.comments * 2 + metrics.shares * 3;
   const impressions = metrics.impressions || 1;
   return (totalEngagement / impressions) * 100;
 }
@@ -123,12 +171,6 @@ function percentile(arr: number[], p: number): number {
 // =============================================================================
 
 export class ContentPerformanceAnalyzer {
-  private openRouter: OpenRouterClient;
-
-  constructor() {
-    this.openRouter = new OpenRouterClient();
-  }
-
   /**
    * Analyze post performance patterns
    */
@@ -138,13 +180,15 @@ export class ContentPerformanceAnalyzer {
     }
 
     // Calculate engagement scores
-    const postsWithScores = posts.map((post) => ({
+    const postsWithScores = posts.map(post => ({
       ...post,
       engagementScore: getEngagementScore(post.metrics),
     }));
 
     // Sort by engagement
-    const sorted = [...postsWithScores].sort((a, b) => b.engagementScore - a.engagementScore);
+    const sorted = [...postsWithScores].sort(
+      (a, b) => b.engagementScore - a.engagementScore
+    );
 
     // Get top/bottom 10%
     const top10Percent = Math.max(1, Math.ceil(posts.length * 0.1));
@@ -153,7 +197,8 @@ export class ContentPerformanceAnalyzer {
 
     // Calculate average engagement
     const avgEngagement =
-      postsWithScores.reduce((sum, p) => sum + p.engagementScore, 0) / posts.length;
+      postsWithScores.reduce((sum, p) => sum + p.engagementScore, 0) /
+      posts.length;
 
     // Analyze patterns
     const patterns = this.analyzePatterns(postsWithScores);
@@ -162,14 +207,22 @@ export class ContentPerformanceAnalyzer {
     const contentTypes = this.analyzeContentTypes(postsWithScores);
 
     // Generate basic insights (non-AI)
-    const insights = this.generateBasicInsights(patterns, contentTypes, avgEngagement);
+    const insights = this.generateBasicInsights(
+      patterns,
+      contentTypes,
+      avgEngagement
+    );
 
     return {
       summary: {
         totalPosts: posts.length,
         avgEngagement: Math.round(avgEngagement * 100) / 100,
-        topPerforming: topPerforming.map(({ engagementScore, ...post }) => post),
-        lowPerforming: lowPerforming.map(({ engagementScore, ...post }) => post),
+        topPerforming: topPerforming.map(
+          ({ engagementScore, ...post }) => post
+        ),
+        lowPerforming: lowPerforming.map(
+          ({ engagementScore, ...post }) => post
+        ),
       },
       patterns,
       insights,
@@ -180,12 +233,15 @@ export class ContentPerformanceAnalyzer {
   /**
    * Generate AI-powered insights
    */
-  async generateAIInsights(analysis: ContentPerformanceAnalysis): Promise<PerformanceInsight[]> {
+  async generateAIInsights(
+    analysis: ContentPerformanceAnalysis
+  ): Promise<PerformanceInsight[]> {
     try {
       const prompt = this.buildAIPrompt(analysis);
 
-      const response = await this.openRouter.complete({
-        model: this.openRouter.models.balanced,
+      const ai = getAIProvider();
+      const response = await ai.complete({
+        model: ai.models.balanced,
         messages: [
           {
             role: 'system',
@@ -211,7 +267,9 @@ export class ContentPerformanceAnalyzer {
 
       return [];
     } catch (error) {
-      logger.error('Failed to generate AI insights:', { error: error instanceof Error ? error.message : String(error) });
+      logger.error('Failed to generate AI insights:', {
+        error: error instanceof Error ? error.message : String(error),
+      });
       return [];
     }
   }
@@ -244,14 +302,15 @@ export class ContentPerformanceAnalyzer {
   ): ContentPerformanceAnalysis['patterns'] {
     // Best days
     const dayEngagements: Record<string, number[]> = {};
-    DAYS_OF_WEEK.forEach((day) => (dayEngagements[day] = []));
+    DAYS_OF_WEEK.forEach(day => (dayEngagements[day] = []));
 
     // Best hours
     const hourEngagements: Record<number, number[]> = {};
     for (let h = 0; h < 24; h++) hourEngagements[h] = [];
 
     // Hashtag performance
-    const hashtagEngagements: Record<string, { total: number; count: number }> = {};
+    const hashtagEngagements: Record<string, { total: number; count: number }> =
+      {};
 
     // Content length analysis
     const lengthEngagements: Array<{ length: number; engagement: number }> = [];
@@ -282,12 +341,14 @@ export class ContentPerformanceAnalyzer {
     }
 
     // Calculate averages for days
-    const bestDays = DAYS_OF_WEEK.map((day) => ({
+    const bestDays = DAYS_OF_WEEK.map(day => ({
       day,
       avgEngagement:
         dayEngagements[day].length > 0
           ? Math.round(
-              (dayEngagements[day].reduce((a, b) => a + b, 0) / dayEngagements[day].length) * 100
+              (dayEngagements[day].reduce((a, b) => a + b, 0) /
+                dayEngagements[day].length) *
+                100
             ) / 100
           : 0,
     })).sort((a, b) => b.avgEngagement - a.avgEngagement);
@@ -298,7 +359,10 @@ export class ContentPerformanceAnalyzer {
         hour: parseInt(hour),
         avgEngagement:
           engagements.length > 0
-            ? Math.round((engagements.reduce((a, b) => a + b, 0) / engagements.length) * 100) / 100
+            ? Math.round(
+                (engagements.reduce((a, b) => a + b, 0) / engagements.length) *
+                  100
+              ) / 100
             : 0,
       }))
       .sort((a, b) => b.avgEngagement - a.avgEngagement);
@@ -315,15 +379,23 @@ export class ContentPerformanceAnalyzer {
       .slice(0, 10);
 
     // Calculate best length range (top 25% performers)
-    const sortedByEngagement = [...lengthEngagements].sort((a, b) => b.engagement - a.engagement);
-    const top25 = sortedByEngagement.slice(0, Math.ceil(sortedByEngagement.length * 0.25));
-    const lengths = top25.map((l) => l.length);
+    const sortedByEngagement = [...lengthEngagements].sort(
+      (a, b) => b.engagement - a.engagement
+    );
+    const top25 = sortedByEngagement.slice(
+      0,
+      Math.ceil(sortedByEngagement.length * 0.25)
+    );
+    const lengths = top25.map(l => l.length);
     const bestLength = {
       min: lengths.length > 0 ? Math.min(...lengths) : 0,
       max: lengths.length > 0 ? Math.max(...lengths) : 0,
       avgEngagement:
         top25.length > 0
-          ? Math.round((top25.reduce((sum, l) => sum + l.engagement, 0) / top25.length) * 100) / 100
+          ? Math.round(
+              (top25.reduce((sum, l) => sum + l.engagement, 0) / top25.length) *
+                100
+            ) / 100
           : 0,
     };
 
@@ -333,11 +405,15 @@ export class ContentPerformanceAnalyzer {
   private analyzeContentTypes(
     posts: Array<PostPerformance & { engagementScore: number }>
   ): ContentPerformanceAnalysis['contentTypes'] {
-    const typeData: Record<string, { engagements: number[]; recent: number[]; older: number[] }> = {};
+    const typeData: Record<
+      string,
+      { engagements: number[]; recent: number[]; older: number[] }
+    > = {};
 
     const midpoint = posts.length / 2;
     const sortedByDate = [...posts].sort(
-      (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
+      (a, b) =>
+        new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
     );
 
     sortedByDate.forEach((post, index) => {
@@ -357,7 +433,11 @@ export class ContentPerformanceAnalyzer {
       .map(([type, data]) => {
         const avgEngagement =
           data.engagements.length > 0
-            ? Math.round((data.engagements.reduce((a, b) => a + b, 0) / data.engagements.length) * 100) / 100
+            ? Math.round(
+                (data.engagements.reduce((a, b) => a + b, 0) /
+                  data.engagements.length) *
+                  100
+              ) / 100
             : 0;
 
         const recentAvg =
@@ -365,7 +445,9 @@ export class ContentPerformanceAnalyzer {
             ? data.recent.reduce((a, b) => a + b, 0) / data.recent.length
             : 0;
         const olderAvg =
-          data.older.length > 0 ? data.older.reduce((a, b) => a + b, 0) / data.older.length : 0;
+          data.older.length > 0
+            ? data.older.reduce((a, b) => a + b, 0) / data.older.length
+            : 0;
 
         let trend: 'up' | 'down' | 'stable' = 'stable';
         if (data.recent.length >= 2 && data.older.length >= 2) {
@@ -415,7 +497,7 @@ export class ContentPerformanceAnalyzer {
       const topHours = patterns.bestHours.slice(0, 3);
       if (topHours[0].avgEngagement > avgEngagement * 1.2) {
         const hourStr = topHours
-          .map((h) => `${h.hour % 12 || 12}${h.hour < 12 ? 'am' : 'pm'}`)
+          .map(h => `${h.hour % 12 || 12}${h.hour < 12 ? 'am' : 'pm'}`)
           .join(', ');
         insights.push({
           type: 'timing',
@@ -423,7 +505,9 @@ export class ContentPerformanceAnalyzer {
           description: `Your audience is most active around ${hourStr}.`,
           impact: 'medium',
           recommendation: `Schedule posts between ${topHours[0].hour}:00 and ${(topHours[0].hour + 1) % 24}:00 for best results.`,
-          evidence: topHours.map((h) => `${h.hour}:00 - ${h.avgEngagement}% avg engagement`),
+          evidence: topHours.map(
+            h => `${h.hour}:00 - ${h.avgEngagement}% avg engagement`
+          ),
         });
       }
     }
@@ -435,15 +519,22 @@ export class ContentPerformanceAnalyzer {
         type: 'hashtag',
         title: 'High-performing hashtags found',
         description: `These hashtags consistently drive engagement above average.`,
-        impact: topTags[0].avgEngagement > avgEngagement * 1.5 ? 'high' : 'medium',
+        impact:
+          topTags[0].avgEngagement > avgEngagement * 1.5 ? 'high' : 'medium',
         recommendation: `Include #${topTags[0].tag} in your posts when relevant.`,
-        evidence: topTags.map((t) => `#${t.tag}: ${t.avgEngagement}% avg (${t.count} uses)`),
+        evidence: topTags.map(
+          t => `#${t.tag}: ${t.avgEngagement}% avg (${t.count} uses)`
+        ),
       });
     }
 
     // Content type insight
     const topType = contentTypes[0];
-    if (topType && topType.count >= 3 && topType.avgEngagement > avgEngagement * 1.2) {
+    if (
+      topType &&
+      topType.count >= 3 &&
+      topType.avgEngagement > avgEngagement * 1.2
+    ) {
       insights.push({
         type: 'format',
         title: `${topType.type.charAt(0).toUpperCase() + topType.type.slice(1)} content works best`,
@@ -484,16 +575,31 @@ SUMMARY:
 - Average engagement: ${analysis.summary.avgEngagement}%
 
 BEST PERFORMING DAYS:
-${analysis.patterns.bestDays.slice(0, 3).map((d) => `- ${d.day}: ${d.avgEngagement}%`).join('\n')}
+${analysis.patterns.bestDays
+  .slice(0, 3)
+  .map(d => `- ${d.day}: ${d.avgEngagement}%`)
+  .join('\n')}
 
 BEST PERFORMING HOURS:
-${analysis.patterns.bestHours.slice(0, 5).map((h) => `- ${h.hour}:00: ${h.avgEngagement}%`).join('\n')}
+${analysis.patterns.bestHours
+  .slice(0, 5)
+  .map(h => `- ${h.hour}:00: ${h.avgEngagement}%`)
+  .join('\n')}
 
 TOP HASHTAGS:
-${analysis.patterns.topHashtags.slice(0, 5).map((t) => `- #${t.tag}: ${t.avgEngagement}% (${t.count} uses)`).join('\n')}
+${analysis.patterns.topHashtags
+  .slice(0, 5)
+  .map(t => `- #${t.tag}: ${t.avgEngagement}% (${t.count} uses)`)
+  .join('\n')}
 
 CONTENT TYPES:
-${analysis.contentTypes.slice(0, 5).map((t) => `- ${t.type}: ${t.avgEngagement}% avg, ${t.count} posts, trend: ${t.trend}`).join('\n')}
+${analysis.contentTypes
+  .slice(0, 5)
+  .map(
+    t =>
+      `- ${t.type}: ${t.avgEngagement}% avg, ${t.count} posts, trend: ${t.trend}`
+  )
+  .join('\n')}
 
 OPTIMAL LENGTH:
 - Best range: ${analysis.patterns.bestLength.min}-${analysis.patterns.bestLength.max} characters

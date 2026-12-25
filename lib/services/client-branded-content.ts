@@ -18,6 +18,7 @@ import { withAntiSlop } from '@/lib/ai/prompts/anti-slop-directive';
 import { withSocialPostVoice } from '@/lib/ai/prompts/social-post-voice';
 import { sanitizeSocialPost } from '@/lib/ai/sanitize-social-post';
 import type { VaultActor } from '@/lib/vault/types';
+import { hasPlatformAIKey } from '@/lib/ai/platform-keys';
 // =============================================================================
 // Types
 // =============================================================================
@@ -182,13 +183,9 @@ async function resolveCredentials(
   }
   // Fallback to Synthex's own platform key (free tier / trial users).
   // Routed through getAIProvider() at call time, so it honours AI_PROVIDER
-  // (default OpenAI). Select this path whenever ANY platform provider key is
-  // configured — not just OPENROUTER_API_KEY, which is unset on the
-  // OpenAI-only deployment.
-  const platformKeyConfigured = !!(
-    process.env.OPENAI_API_KEY || process.env.OPENROUTER_API_KEY
-  );
-  if (platformKeyConfigured) {
+  // (default Claude). Select this path whenever ANY platform provider key is
+  // configured.
+  if (hasPlatformAIKey()) {
     logger.warn('[BrandedContent] Using Synthex platform provider for org', {
       orgId,
     });
@@ -285,7 +282,7 @@ function buildBrandSystemPrompt(brand: ClientBrand, platform: string): string {
 
 /**
  * Platform-key generation via the configured AI provider factory.
- * Honours AI_PROVIDER (default OpenAI) instead of hardcoding OpenRouter.
+ * Honours AI_PROVIDER (default Claude) instead of hardcoding OpenRouter.
  * The returned model reflects the provider the platform actually used.
  */
 async function callPlatformProvider(

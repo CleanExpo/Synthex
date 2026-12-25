@@ -15,6 +15,7 @@ import {
 } from '@/lib/security/api-security-checker';
 import { extractPatterns, optimizePrompt } from '@/lib/workflow/intelligence';
 import { requireEntitlement } from '@/lib/billing/require-entitlement';
+import { hasPlatformAIKey } from '@/lib/ai/platform-keys';
 
 export const runtime = 'nodejs';
 
@@ -71,7 +72,7 @@ async function _handleGet(request: NextRequest) {
 
   // For low-performing steps, fetch sample outputs and generate improvement suggestions
   // Only do this if there are low-performing steps and OpenRouter is configured
-  if (analysis.lowPerformingCount > 0 && process.env.OPENROUTER_API_KEY) {
+  if (analysis.lowPerformingCount > 0 && hasPlatformAIKey()) {
     const lowPerformingSteps = analysis.patterns.filter(p => p.isLowPerforming);
 
     const optimisationPromises = lowPerformingSteps

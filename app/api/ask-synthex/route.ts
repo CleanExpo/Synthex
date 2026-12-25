@@ -19,12 +19,13 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import Anthropic from '@anthropic-ai/sdk';
 import { z } from 'zod';
 import prisma from '@/lib/prisma';
 import { withAuth } from '@/lib/auth/with-auth';
 import { withRateLimit } from '@/lib/rate-limit/rate-limiter';
-import { routeTask } from '@/lib/ai/model-router';
+import { routeTask, type RoutingTier } from '@/lib/ai/model-router';
+import { getAIProvider } from '@/lib/ai/providers';
+import { generationProvider } from '@/lib/ai/governed-generation';
 import { TIER_ESCALATION, TIER_MODELS } from '@/lib/ai/routing-config';
 import { governedCall, GOVERNOR_MODE } from '@/lib/ai/governor';
 import {
@@ -279,16 +280,19 @@ async function callAI(
   tier: ConversationTier,
   postCount: number
 ): Promise<string> {
-  const makeClient = (apiKey: string | undefined) =>
-    new Anthropic({
-      apiKey,
-      baseURL: 'https://openrouter.ai/api/v1',
-      defaultHeaders: {
-        'HTTP-Referer':
-          process.env.OPENROUTER_SITE_URL ?? 'https://synthex.social',
-        'X-Title': process.env.OPENROUTER_SITE_NAME ?? 'Synthex',
-      },
-    });
+  const provider = generationProvider();
+  const clientFor = (apiKey?: string | null) =>
+    apiKey ? getAIProvider({ apiKey, provider }) : getAIProvider();
+  // The tier's model as this provider names it.
+  const modelFor = (tierName: RoutingTier): string => {
+    if (provider === 'openrouter') return TIER_MODELS[tierName].modelId;
+    const { models } = clientFor();
+    return {
+      simple: models.fast,
+      standard: models.balanced,
+      complex: models.premium,
+    }[tierName];
+  };
 
   const belowThreshold = postCount < 15;
   const systemPrompt = [
@@ -318,25 +322,27 @@ async function callAI(
   // provider failure, but the Governor writes the single ledger receipt
   // (routedCall's own ledger write is not used, so there is one row per call).
   const call = governedRouteResult(async ctx => {
-    const client = makeClient(ctx.apiKey ?? process.env.OPENROUTER_API_KEY);
-    let tierName: keyof typeof TIER_MODELS | null = routed.tier;
+    const client = clientFor(ctx.apiKey);
+    let tierName: RoutingTier | null = routed.tier;
     let lastError: unknown;
     while (tierName !== null) {
-      const modelId = TIER_MODELS[tierName].modelId;
+      const modelId = modelFor(tierName);
       try {
-        const response = await client.messages.create({
+        const response = await client.complete({
           model: modelId,
           max_tokens: MAX_TOKENS,
-          system: systemPrompt,
-          messages: [{ role: 'user', content: question }],
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: question },
+          ],
         });
-        const block = response.content[0];
-        if (block.type !== 'text') throw new Error('Unexpected response type');
+        const text = response.choices[0]?.message?.content;
+        if (!text) throw new Error('AI returned an empty answer');
         return {
-          data: block.text,
+          data: text,
           modelId,
-          inputTokens: response.usage?.input_tokens ?? 0,
-          outputTokens: response.usage?.output_tokens ?? 0,
+          inputTokens: response.usage?.prompt_tokens ?? 0,
+          outputTokens: response.usage?.completion_tokens ?? 0,
         };
       } catch (err) {
         lastError = err;
@@ -352,8 +358,8 @@ async function callAI(
       organizationId,
       brandSlug: await resolveOrgBrandSlug(organizationId),
       runner: 'ask-synthex',
-      provider: 'openrouter',
-      model: { kind: 'registered', modelId: routed.model },
+      provider,
+      model: { kind: 'registered', modelId: modelFor(routed.tier) },
       pipelineName: 'ask-synthex',
       estimate: estimateTextTokens(
         systemPrompt.length + question.length,

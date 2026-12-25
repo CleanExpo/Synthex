@@ -24,6 +24,7 @@
 import { NextResponse } from 'next/server';
 import { prisma, checkDatabaseHealth } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
+import { hasPlatformAIKey } from '@/lib/ai/platform-keys';
 
 // Force dynamic rendering
 export const dynamic = 'force-dynamic';
@@ -149,13 +150,9 @@ function checkEnvironment(): DependencyCheck {
   const missingCritical = criticalVars.filter(v => !process.env[v]);
   const missingImportant = importantVars.filter(v => !process.env[v]);
 
-  // AI provider key: Synthex is OpenAI-only by default, but any supported
-  // provider key satisfies the AI dependency. Only degrade when none is set.
-  const hasAIProviderKey = !!(
-    process.env.OPENAI_API_KEY || process.env.OPENROUTER_API_KEY
-  );
-  if (!hasAIProviderKey) {
-    missingImportant.push('OPENAI_API_KEY');
+  // Any supported platform AI key will do; degrade only when none is set.
+  if (!hasPlatformAIKey()) {
+    missingImportant.push('a platform AI key (ANTHROPIC_API_KEY)');
   }
 
   if (missingCritical.length > 0) {

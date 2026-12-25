@@ -5,11 +5,13 @@
  * Falls back to template-based generation if the AI call fails or no API key
  * is configured.
  *
- * Model: anthropic/claude-haiku-4-5 — fast, cost-effective for structured text.
+ * Model: Claude Haiku — fast, cost-effective for structured text.
  *
  * @module lib/pr/ai-generator
  */
 
+import { hasPlatformAIKey } from '@/lib/ai/platform-keys';
+import { completePlatformText } from '@/lib/ai/platform-text';
 import { buildPressRelease, generateSlug } from './press-release-builder';
 import { withAntiSlop } from '@/lib/ai/prompts/anti-slop-directive';
 import type { PressReleaseInput } from './types';
@@ -84,7 +86,7 @@ const SYSTEM_PROMPT = withAntiSlop(RAW_SYSTEM_PROMPT);
 // ---------------------------------------------------------------------------
 
 /**
- * Generate a press release using OpenRouter AI.
+ * Generate a press release using the platform AI account, or the user's own OpenRouter key.
  *
  * @param input - Generation parameters
  * @param byokApiKey - Optional user-supplied OpenRouter API key (BYOK)
@@ -94,11 +96,9 @@ export async function generatePressRelease(
   input: PRGenerationInput,
   byokApiKey?: string
 ): Promise<PRGenerationResult> {
-  const apiKey = byokApiKey || process.env.OPENROUTER_API_KEY;
-
-  if (apiKey) {
+  if (byokApiKey || hasPlatformAIKey()) {
     try {
-      return await generateWithAI(input, apiKey);
+      return await generateWithAI(input, byokApiKey);
     } catch (err) {
       console.error(
         '[ai-generator] AI generation failed, falling back to template:',
@@ -116,47 +116,17 @@ export async function generatePressRelease(
 
 async function generateWithAI(
   input: PRGenerationInput,
-  apiKey: string
+  openRouterKey?: string
 ): Promise<PRGenerationResult> {
   const userPrompt = buildUserPrompt(input);
 
-  const response = await fetch(
-    'https://openrouter.ai/api/v1/chat/completions',
-    {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-        'HTTP-Referer':
-          process.env.OPENROUTER_SITE_URL ||
-          process.env.NEXT_PUBLIC_APP_URL ||
-          'https://synthex.social',
-        'X-Title': process.env.OPENROUTER_SITE_NAME || 'Synthex',
-      },
-      body: JSON.stringify({
-        model: 'anthropic/claude-haiku-4-5',
-        messages: [
-          { role: 'system', content: SYSTEM_PROMPT },
-          { role: 'user', content: userPrompt },
-        ],
-        temperature: 0.7,
-        max_tokens: 1200,
-      }),
-      signal: AbortSignal.timeout(30_000),
-    }
-  );
-
-  if (!response.ok) {
-    const text = await response.text().catch(() => '');
-    throw new Error(`OpenRouter error ${response.status}: ${text}`);
-  }
-
-  const data = (await response.json()) as {
-    choices?: Array<{ message?: { content?: string } }>;
-  };
-
-  const raw = data.choices?.[0]?.message?.content?.trim();
-  if (!raw) throw new Error('Empty response from OpenRouter');
+  const { content: raw } = await completePlatformText({
+    system: SYSTEM_PROMPT,
+    prompt: userPrompt,
+    maxTokens: 1200,
+    temperature: 0.7,
+    openRouterKey,
+  });
 
   // Strip optional markdown code fences before parsing
   const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
@@ -169,11 +139,11 @@ async function generateWithAI(
       body: string;
     };
   } catch {
-    throw new Error('OpenRouter returned non-JSON content');
+    throw new Error('AI returned non-JSON content');
   }
 
   if (!parsed.title || !parsed.body) {
-    throw new Error('OpenRouter response missing required fields');
+    throw new Error('AI response missing required fields');
   }
 
   const suggestedSlug = generateSlug(parsed.title);

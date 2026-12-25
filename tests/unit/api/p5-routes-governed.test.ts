@@ -51,23 +51,17 @@ jest.mock('@/lib/pipelines/track-cost', () => ({
   trackPipelineCost: (...a: unknown[]) => mockTrackPipelineCost(...a),
 }));
 jest.mock('@/lib/ai/providers', () => ({
+  resolvePlatformProviderName: () => 'openrouter',
   getAIProvider: () => ({
     name: 'OpenRouter',
     models: {
       fast: 'google/gemini-2.5-flash',
       balanced: 'google/gemini-2.5-flash',
+      creative: 'google/gemini-2.5-flash',
     },
     complete: (...a: unknown[]) => mockProviderComplete(...a),
     stream: (...a: unknown[]) => mockProviderStream(...a),
   }),
-}));
-jest.mock('@/lib/ai/openrouter-client', () => ({
-  OpenRouterClient: class {
-    models = { creative: 'google/gemini-2.5-flash' };
-    complete(...a: unknown[]) {
-      return mockProviderComplete(...a);
-    }
-  },
 }));
 jest.mock('@/lib/ai/api-credential-injector', () => ({
   hasAIAccess: async () => true,

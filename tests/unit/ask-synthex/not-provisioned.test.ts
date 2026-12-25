@@ -37,13 +37,18 @@ jest.mock('@/lib/auth/with-auth', () => ({
 jest.mock('@/lib/rate-limit/rate-limiter', () => ({
   withRateLimit: (_req: unknown, fn: () => unknown) => fn(),
 }));
-// The provider SDK is the faked boundary; the router and Governor run for real.
+// The provider is the faked boundary; the router and Governor run for real.
 const mockRoutedCall = jest.fn();
-jest.mock('@anthropic-ai/sdk', () => ({
-  __esModule: true,
-  default: class {
-    messages = { create: (...a: unknown[]) => mockRoutedCall(...a) };
-  },
+jest.mock('@/lib/ai/providers', () => ({
+  resolvePlatformProviderName: () => 'anthropic',
+  getAIProvider: () => ({
+    models: {
+      fast: 'claude-haiku-4-5-20251001',
+      balanced: 'claude-sonnet-5',
+      premium: 'claude-opus-4-8',
+    },
+    complete: (...a: unknown[]) => mockRoutedCall(...a),
+  }),
 }));
 jest.mock('@/lib/logger', () => ({
   logger: {
@@ -59,8 +64,8 @@ jest.mock('@/lib/encryption/api-key-encryption', () => ({
 
 function sdkText(text: string) {
   return {
-    content: [{ type: 'text', text }],
-    usage: { input_tokens: 10, output_tokens: 5 },
+    choices: [{ message: { content: text } }],
+    usage: { prompt_tokens: 10, completion_tokens: 5 },
   };
 }
 const mockRecordScoreIssued = jest.fn();

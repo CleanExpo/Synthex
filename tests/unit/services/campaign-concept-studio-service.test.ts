@@ -1,12 +1,14 @@
-const mockResponsesCreate = jest.fn();
+const mockComplete = jest.fn();
 const mockGenerateImage = jest.fn();
 const mockSystemGenerationContext = jest
   .fn()
   .mockReturnValue({ context: 'test' });
 
-jest.mock('openai', () => ({
-  __esModule: true,
-  default: jest.fn(),
+jest.mock('@/lib/ai/providers', () => ({
+  getAIProvider: () => ({
+    models: { balanced: 'claude-sonnet-5' },
+    complete: (...args: unknown[]) => mockComplete(...args),
+  }),
 }));
 
 jest.mock('@/lib/services/ai/image-generation', () => ({
@@ -22,7 +24,6 @@ jest.mock('@/lib/logger', () => ({
   logger: { error: jest.fn(), info: jest.fn(), warn: jest.fn() },
 }));
 
-import OpenAI from 'openai';
 import { generateCampaignConceptStudio } from '@/lib/services/campaign-concept-studio';
 
 const VALID_PAYLOAD = {
@@ -79,52 +80,31 @@ const IMAGE_OK = {
   metadata: { model: 'dall-e-3' },
 };
 
-function openaiTextResponse(text: string) {
+function aiText(text: string) {
   return {
-    output_text: text,
-    usage: { input_tokens: 100, output_tokens: 300, total_tokens: 400 },
-  };
-}
-
-function openaiOutputArrayResponse(text: string) {
-  return {
-    output: [{ text }],
-    usage: { input_tokens: 80, output_tokens: 250, total_tokens: 330 },
-  };
-}
-
-function openaiNestedContentResponse(text: string) {
-  return {
-    output: [{ content: [{ text }] }],
-    usage: { input_tokens: 90, output_tokens: 270, total_tokens: 360 },
+    choices: [{ message: { content: text } }],
+    usage: { prompt_tokens: 100, completion_tokens: 300, total_tokens: 400 },
   };
 }
 
 describe('generateCampaignConceptStudio', () => {
-  const originalKey = process.env.OPENAI_API_KEY;
+  const originalKey = process.env.ANTHROPIC_API_KEY;
 
   beforeEach(() => {
     jest.clearAllMocks();
-    process.env.OPENAI_API_KEY = 'test-key';
-
-    // resetMocks:true clears the constructor implementation before each test —
-    // re-apply it here so new OpenAI() returns the instance shape we expect.
-    (OpenAI as jest.Mock).mockImplementation(() => ({
-      responses: {
-        create: (...args: unknown[]) => mockResponsesCreate(...args),
-      },
-    }));
+    process.env.ANTHROPIC_API_KEY = 'test-key';
 
     mockGenerateImage.mockResolvedValue(IMAGE_OK);
   });
 
   afterEach(() => {
-    process.env.OPENAI_API_KEY = originalKey;
+    if (originalKey === undefined) delete process.env.ANTHROPIC_API_KEY;
+    else process.env.ANTHROPIC_API_KEY = originalKey;
   });
 
-  describe('OpenAI response shape handling', () => {
-    it('extracts text from output_text field', async () => {
-      mockResponsesCreate.mockResolvedValue(openaiTextResponse(AI_JSON));
+  describe('reading the answer', () => {
+    it('uses the text the provider returned', async () => {
+      mockComplete.mockResolvedValue(aiText(AI_JSON));
 
       const result = await generateCampaignConceptStudio(
         { ...VALID_PAYLOAD, channels: ['instagram', 'linkedin'] },
@@ -135,35 +115,9 @@ describe('generateCampaignConceptStudio', () => {
       expect(result.copyVariants).toHaveLength(3);
     });
 
-    it('extracts text from output[].text array', async () => {
-      mockResponsesCreate.mockResolvedValue(openaiOutputArrayResponse(AI_JSON));
-
-      const result = await generateCampaignConceptStudio(
-        { ...VALID_PAYLOAD, channels: ['instagram', 'linkedin'] },
-        { userId: 'u1', organizationId: 'org1' }
-      );
-
-      expect(result.concept.positioning).toBe(
-        'The fastest way to launch campaigns at scale'
-      );
-    });
-
-    it('extracts text from output[].content[].text nested shape', async () => {
-      mockResponsesCreate.mockResolvedValue(
-        openaiNestedContentResponse(AI_JSON)
-      );
-
-      const result = await generateCampaignConceptStudio(
-        { ...VALID_PAYLOAD, channels: ['instagram', 'linkedin'] },
-        { userId: 'u1', organizationId: 'org1' }
-      );
-
-      expect(result.launchChecklist.length).toBeGreaterThanOrEqual(4);
-    });
-
     it('strips markdown code fences from AI JSON output', async () => {
       const fenced = `\`\`\`json\n${AI_JSON}\n\`\`\``;
-      mockResponsesCreate.mockResolvedValue(openaiTextResponse(fenced));
+      mockComplete.mockResolvedValue(aiText(fenced));
 
       const result = await generateCampaignConceptStudio(
         { ...VALID_PAYLOAD, channels: ['instagram', 'linkedin'] },
@@ -175,15 +129,15 @@ describe('generateCampaignConceptStudio', () => {
       );
     });
 
-    it('throws when OpenAI returns empty output', async () => {
-      mockResponsesCreate.mockResolvedValue({ output_text: '', output: [] });
+    it('throws when the answer is empty', async () => {
+      mockComplete.mockResolvedValue(aiText(''));
 
       await expect(
         generateCampaignConceptStudio(
           { ...VALID_PAYLOAD, channels: ['instagram'] },
           { userId: 'u1', organizationId: 'org1' }
         )
-      ).rejects.toThrow('OpenAI Responses API returned empty output.');
+      ).rejects.toThrow('AI returned empty output.');
     });
   });
 
@@ -195,20 +149,18 @@ describe('generateCampaignConceptStudio', () => {
         launchChecklist: ['step one'],
         imagePrompts: [{ channel: 'instagram', prompt: 'test' }],
       });
-      mockResponsesCreate.mockResolvedValue(openaiTextResponse(badJson));
+      mockComplete.mockResolvedValue(aiText(badJson));
 
       await expect(
         generateCampaignConceptStudio(
           { ...VALID_PAYLOAD, channels: ['instagram'] },
           { userId: 'u1', organizationId: 'org1' }
         )
-      ).rejects.toThrow('OpenAI response validation failed:');
+      ).rejects.toThrow('AI response validation failed:');
     });
 
     it('throws when AI returns unparseable text', async () => {
-      mockResponsesCreate.mockResolvedValue(
-        openaiTextResponse('This is not JSON at all.')
-      );
+      mockComplete.mockResolvedValue(aiText('This is not JSON at all.'));
 
       await expect(
         generateCampaignConceptStudio(
@@ -221,7 +173,7 @@ describe('generateCampaignConceptStudio', () => {
 
   describe('image generation', () => {
     it('generates one image per requested channel', async () => {
-      mockResponsesCreate.mockResolvedValue(openaiTextResponse(AI_JSON));
+      mockComplete.mockResolvedValue(aiText(AI_JSON));
 
       const result = await generateCampaignConceptStudio(
         { ...VALID_PAYLOAD, channels: ['instagram', 'linkedin'] },
@@ -234,7 +186,7 @@ describe('generateCampaignConceptStudio', () => {
     });
 
     it('captures image failure per channel without throwing', async () => {
-      mockResponsesCreate.mockResolvedValue(openaiTextResponse(AI_JSON));
+      mockComplete.mockResolvedValue(aiText(AI_JSON));
       mockGenerateImage.mockRejectedValue(
         new Error('Image service unavailable')
       );
@@ -251,7 +203,7 @@ describe('generateCampaignConceptStudio', () => {
     });
 
     it('marks channel failed when image service returns no URL', async () => {
-      mockResponsesCreate.mockResolvedValue(openaiTextResponse(AI_JSON));
+      mockComplete.mockResolvedValue(aiText(AI_JSON));
       mockGenerateImage.mockResolvedValue({
         imageUrl: undefined,
         imageBase64: undefined,
@@ -299,9 +251,7 @@ describe('generateCampaignConceptStudio', () => {
           { channel: 'instagram', prompt: 'Hero shot for instagram campaign' },
         ],
       });
-      mockResponsesCreate.mockResolvedValue(
-        openaiTextResponse(jsonMissingLinkedin)
-      );
+      mockComplete.mockResolvedValue(aiText(jsonMissingLinkedin));
 
       const result = await generateCampaignConceptStudio(
         { ...VALID_PAYLOAD, channels: ['instagram', 'linkedin'] },
@@ -317,8 +267,8 @@ describe('generateCampaignConceptStudio', () => {
   });
 
   describe('response shape', () => {
-    it('returns usage tokens from the OpenAI response', async () => {
-      mockResponsesCreate.mockResolvedValue(openaiTextResponse(AI_JSON));
+    it('returns usage tokens from the answer', async () => {
+      mockComplete.mockResolvedValue(aiText(AI_JSON));
 
       const result = await generateCampaignConceptStudio(
         { ...VALID_PAYLOAD, channels: ['instagram'] },
@@ -331,31 +281,37 @@ describe('generateCampaignConceptStudio', () => {
     });
 
     it('includes model names in the response', async () => {
-      mockResponsesCreate.mockResolvedValue(openaiTextResponse(AI_JSON));
+      mockComplete.mockResolvedValue(aiText(AI_JSON));
 
       const result = await generateCampaignConceptStudio(
         { ...VALID_PAYLOAD, channels: ['instagram'] },
         { userId: 'u1', organizationId: 'org1' }
       );
 
-      expect(typeof result.model.textModel).toBe('string');
+      expect(result.model.textModel).toBe('claude-sonnet-5');
       expect(typeof result.model.imageModel).toBe('string');
     });
   });
 
   describe('error paths', () => {
-    it('throws when OPENAI_API_KEY is not set', async () => {
-      delete process.env.OPENAI_API_KEY;
+    it('throws when no platform AI key is set, even with nothing else wrong', async () => {
+      for (const k of [
+        'ANTHROPIC_API_KEY',
+        'OPENAI_API_KEY',
+        'OPENROUTER_API_KEY',
+        'GOOGLE_AI_API_KEY',
+      ])
+        delete process.env[k];
 
       await expect(
         generateCampaignConceptStudio(
           { ...VALID_PAYLOAD, channels: ['instagram'] },
           { userId: 'u1', organizationId: 'org1' }
         )
-      ).rejects.toThrow('OPENAI_API_KEY is not configured.');
+      ).rejects.toThrow('AI is not connected.');
     });
 
-    it('passes request schema validation before calling OpenAI', async () => {
+    it('passes request schema validation before calling the AI', async () => {
       await expect(
         generateCampaignConceptStudio(
           {
@@ -369,7 +325,7 @@ describe('generateCampaignConceptStudio', () => {
         )
       ).rejects.toThrow();
 
-      expect(mockResponsesCreate).not.toHaveBeenCalled();
+      expect(mockComplete).not.toHaveBeenCalled();
     });
   });
 });

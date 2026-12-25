@@ -157,6 +157,21 @@ const LATEST_MODELS: Record<AIProvider, ModelConfig[]> = {
       isDeprecated: false,
     },
     {
+      // Same model and price as the 'anthropic/claude-opus-4.8' OpenRouter row.
+      id: 'claude-opus-4-8',
+      provider: 'anthropic',
+      name: 'Claude Opus 4.8',
+      releaseDate: new Date('2026-05-27'),
+      tier: 'production',
+      capabilities: ['text', 'vision', 'tools', 'streaming', 'thinking'],
+      contextWindow: 1000000,
+      costPer1kTokens: { input: 0.005, output: 0.025 },
+      supportsVision: true,
+      supportsTools: true,
+      supportsStreaming: true,
+      isDeprecated: false,
+    },
+    {
       id: 'claude-opus-4-6',
       provider: 'anthropic',
       name: 'Claude Opus 4.6',

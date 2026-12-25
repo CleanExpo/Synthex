@@ -57,6 +57,7 @@ import {
   governorRefusalResponse,
 } from '@/lib/ai/governed-generation';
 import { resolveOrgBrandSlug } from '@/lib/ai/governor-route-support';
+import { hasPlatformAIKey, NO_AI_KEY_MESSAGE } from '@/lib/ai/platform-keys';
 
 /** Tenant-scoped idempotency namespace for this route. */
 const IDEMPOTENCY_SCOPE = 'generate-content';
@@ -239,17 +240,12 @@ export async function POST(request: NextRequest) {
         const userCreds = await getUserAICredentials(userId);
 
         // Validate that an AI provider key is available.
-        // Synthex defaults to OpenAI (OPENAI_API_KEY); other providers remain
-        // supported via AI_PROVIDER for users who configure their own key.
-        const platformKeyConfigured = !!(
-          process.env.OPENAI_API_KEY || process.env.OPENROUTER_API_KEY
-        );
+        const platformKeyConfigured = hasPlatformAIKey();
         if (!userCreds?.apiKey && !platformKeyConfigured) {
           return NextResponse.json(
             {
               error: 'AI service unavailable',
-              message:
-                'OPENAI_API_KEY is not configured. Set it in your environment variables or provide your own API key in Settings.',
+              message: NO_AI_KEY_MESSAGE,
             },
             { status: 503 }
           );

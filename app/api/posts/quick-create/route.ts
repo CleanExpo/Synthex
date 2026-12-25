@@ -38,6 +38,7 @@ import {
   governorRefusalResponse,
 } from '@/lib/ai/governed-generation';
 import { resolveOrgBrandSlug } from '@/lib/ai/governor-route-support';
+import { hasPlatformAIKey, NO_AI_KEY_MESSAGE } from '@/lib/ai/platform-keys';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60; // Prevent 504s on long-running LLM calls
@@ -69,15 +70,12 @@ export async function POST(request: NextRequest) {
       try {
         // 1. AI-key gate (mirror /api/ai/generate-content)
         const userCreds = await getUserAICredentials(userId);
-        const platformKeyConfigured = !!(
-          process.env.OPENAI_API_KEY || process.env.OPENROUTER_API_KEY
-        );
+        const platformKeyConfigured = hasPlatformAIKey();
         if (!userCreds?.apiKey && !platformKeyConfigured) {
           return NextResponse.json(
             {
               error: 'AI service unavailable',
-              message:
-                'OPENAI_API_KEY is not configured. Set it in your environment variables or provide your own API key in Settings.',
+              message: NO_AI_KEY_MESSAGE,
             },
             { status: 503 }
           );

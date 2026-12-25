@@ -5,7 +5,7 @@
  * the shared AIProvider interface so the rest of the codebase can use it via
  * the AI_PROVIDER env var or the per-request user-key path.
  *
- * This is the default provider for Synthex (OpenAI-only direction).
+ * Used when the platform has no Anthropic key, or AI_PROVIDER=openai with a key.
  *
  * ENVIRONMENT VARIABLES:
  * - OPENAI_API_KEY: OpenAI API key (SECRET)

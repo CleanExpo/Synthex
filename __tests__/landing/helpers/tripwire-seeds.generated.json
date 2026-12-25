@@ -1618,6 +1618,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "adaptive-thinking claude-opus-4-6",
+      "file": "lib/ai/model-registry.ts",
+      "firstSeen": "base"
+    },
+    {
       "text": "Add 1-2 relevant emojis to increase visual appeal and reach",
       "file": "lib/ai/content-scorer.ts",
       "firstSeen": "base"
@@ -1745,6 +1750,11 @@
     {
       "text": "AI Overviews answer 60%+ of US search queries and CTR drops up to 65% where they appear.",
       "file": "app/add-ons/mcp-app-development/page.tsx",
+      "firstSeen": "base"
+    },
+    {
+      "text": "AI service unavailable OPENAI_API_KEY is not configured.",
+      "file": "app/api/ai/generate-content/route.ts",
       "firstSeen": "base"
     },
     {
@@ -4333,6 +4343,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "OPENAI_API_KEY is not configured.",
+      "file": "app/api/ai/generate-content/route.ts",
+      "firstSeen": "base"
+    },
+    {
       "text": "openai gpt-4-turbo-preview",
       "file": "lib/services/client-branded-content.ts",
       "firstSeen": "base"
@@ -5010,6 +5025,11 @@
     {
       "text": "Session 4m 32s",
       "file": "app/design-system/DesignSystemClient.tsx",
+      "firstSeen": "base"
+    },
+    {
+      "text": "Set it in your environment variables or provide your own API key in Settings.",
+      "file": "app/api/ai/generate-content/route.ts",
       "firstSeen": "base"
     },
     {

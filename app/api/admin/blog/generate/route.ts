@@ -25,7 +25,8 @@ import { z } from 'zod';
 import prisma from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { verifyAdmin } from '@/lib/admin/verify-admin';
-import { OpenRouterClient } from '@/lib/ai/openrouter-client';
+import { getAIProvider } from '@/lib/ai/providers';
+import { generationProvider } from '@/lib/ai/governed-generation';
 import {
   governedCall,
   GovernorRefusedError,
@@ -121,7 +122,8 @@ async function _handlePost(request: NextRequest) {
   const { topic, category, publish } = parsed.data;
 
   // ── Generate with AI ──────────────────────────────────────────────────────
-  const client = new OpenRouterClient();
+  const provider = generationProvider();
+  const client = getAIProvider();
 
   let generated: {
     title: string;
@@ -179,7 +181,7 @@ async function _handlePost(request: NextRequest) {
         organizationId: scope.organizationId,
         brandSlug: scope.brandSlug,
         runner: 'admin-blog-generate',
-        provider: 'openrouter',
+        provider,
         model: { kind: 'registered', modelId: client.models.creative },
         pipelineName: 'admin-blog-generate',
         estimate: { inputTokens: estimateTokens(prompt), outputTokens: 4000 },
