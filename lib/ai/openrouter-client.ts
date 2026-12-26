@@ -58,11 +58,11 @@ export class OpenRouterClient {
 
   // Available models for different use cases
   public models = {
-    // High-volume: Gemini 2.5 Flash — fast, cheap, capable
-    fast: 'google/gemini-2.5-flash',
+    // High-volume: Gemini 3.8 Flash — fast, cheap, capable
+    fast: 'google/gemini-3.8-flash',
 
-    // Default for most tasks: Gemini 2.5 Flash
-    balanced: 'google/gemini-2.5-flash',
+    // Default for most tasks: Gemini 3.8 Flash
+    balanced: 'google/gemini-3.8-flash',
 
     // Brand-sensitive creative work: Claude Sonnet
     creative: 'anthropic/claude-sonnet-5',
@@ -70,11 +70,11 @@ export class OpenRouterClient {
     // Best quality for complex multi-step tasks
     premium: 'anthropic/claude-opus-4-8',
 
-    // Code and structured tasks: Gemini 2.5 Flash
-    code: 'google/gemini-2.5-flash',
+    // Code and structured tasks: Gemini 3.8 Flash
+    code: 'google/gemini-3.8-flash',
 
     // Free tier
-    free: 'google/gemini-2.5-flash',
+    free: 'google/gemini-3.8-flash',
   };
 
   constructor() {

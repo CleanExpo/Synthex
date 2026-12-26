@@ -476,29 +476,31 @@ const LATEST_MODELS: Record<AIProvider, ModelConfig[]> = {
       isDeprecated: false,
     },
     // SYN-786 — Google Cloud Next 2026: Gemini 3.1 preview via OpenRouter.
+    // 19/12/2026: OpenRouter lists no google/gemini-3.1-flash; Flash moves to 3.8.
+    // Price and context from https://openrouter.ai/api/v1/models (read 19/12/2026).
     {
-      id: 'google/gemini-3.1-flash',
+      id: 'google/gemini-3.8-flash',
       provider: 'openrouter',
-      name: 'Google Gemini 3.1 Flash (via OpenRouter)',
-      releaseDate: new Date('2026-04-22'),
+      name: 'Google Gemini 3.8 Flash (via OpenRouter)',
+      releaseDate: new Date('2026-09-02'),
       tier: 'latest',
       capabilities: ['text', 'vision', 'tools', 'streaming', 'thinking'],
       contextWindow: 1048576,
-      costPer1kTokens: { input: 0.000075, output: 0.0003 },
+      costPer1kTokens: { input: 0.000825, output: 0.004125 },
       supportsVision: true,
       supportsTools: true,
       supportsStreaming: true,
       isDeprecated: false,
     },
     {
-      id: 'google/gemini-3.1-pro',
+      id: 'google/gemini-3.1-pro-preview',
       provider: 'openrouter',
-      name: 'Google Gemini 3.1 Pro (via OpenRouter)',
-      releaseDate: new Date('2026-04-22'),
+      name: 'Google Gemini 3.1 Pro preview (via OpenRouter)',
+      releaseDate: new Date('2026-02-19'),
       tier: 'latest',
       capabilities: ['text', 'vision', 'tools', 'streaming', 'thinking'],
-      contextWindow: 2097152,
-      costPer1kTokens: { input: 0.00125, output: 0.005 },
+      contextWindow: 1048576,
+      costPer1kTokens: { input: 0.002, output: 0.012 },
       supportsVision: true,
       supportsTools: true,
       supportsStreaming: true,
@@ -516,7 +518,12 @@ const LATEST_MODELS: Record<AIProvider, ModelConfig[]> = {
       supportsVision: true,
       supportsTools: true,
       supportsStreaming: true,
-      isDeprecated: false,
+      // Deprecated on the Gemini API and retired on Vertex 20/10/2026
+      // (https://ai.google.dev/gemini-api/docs/models, read 19/12/2026); not on
+      // OpenRouter's model list on 19/12/2026.
+      isDeprecated: true,
+      deprecatedDate: new Date('2026-10-20'),
+      replacementModel: 'google/gemini-3.8-flash',
     },
     {
       id: 'google/gemini-2.0-flash',
@@ -534,7 +541,7 @@ const LATEST_MODELS: Record<AIProvider, ModelConfig[]> = {
       // (read 22/10/2026). OpenRouter's own listing was not checked.
       isDeprecated: true,
       deprecatedDate: new Date('2026-06-01'),
-      replacementModel: 'google/gemini-3.1-flash',
+      replacementModel: 'google/gemini-3.8-flash',
     },
     // SYN-807 — DeepSeek V4 (released 2026-04-24): cheap-cloud tier for
     // research-heavy + mid-quality drafting tasks. ~10-20× cheaper than

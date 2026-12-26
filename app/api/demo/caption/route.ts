@@ -9,7 +9,7 @@ const RequestSchema = z.object({
 /**
  * Demo caption generation.
  *
- * Priority: Gemini 2.5 Flash → OpenAI GPT-4o-mini → OpenRouter free → Anthropic Haiku → sample.
+ * Priority: Gemini 3.8 Flash → OpenAI GPT-4o-mini → OpenRouter free → Anthropic Haiku → sample.
  * Rate limit: 20 req/min per IP (aiGeneration preset).
  * Never errors — always produces output.
  */
@@ -44,7 +44,7 @@ async function generateViaGemini(
 ): Promise<string | null> {
   try {
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -61,7 +61,7 @@ async function generateViaGemini(
           generationConfig: {
             maxOutputTokens: 400,
             temperature: 0.85,
-            // Disable thinking mode — Gemini 2.5 Flash is a thinking model.
+            // Disable thinking mode — Gemini 3.8 Flash is a thinking model.
             // Without this it prepends a `thought:true` part containing raw
             // mid-reasoning text before the actual answer part.
             thinkingConfig: { thinkingBudget: 0 },
@@ -213,11 +213,11 @@ async function _handlePost(req: NextRequest) {
     let model = 'sample';
     let tier = 'free';
 
-    // 1. Gemini 2.5 Flash — first priority, free tier, same key as image generation
+    // 1. Gemini 3.8 Flash — first priority, free tier, same key as image generation
     if (!caption && geminiKey) {
       caption = await generateViaGemini(businessName, geminiKey);
       if (caption) {
-        model = 'gemini-2.5-flash';
+        model = 'gemini-3.8-flash';
         tier = 'free';
       }
     }
