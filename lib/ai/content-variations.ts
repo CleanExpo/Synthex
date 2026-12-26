@@ -9,12 +9,13 @@
  * - Engagement optimization
  *
  * ENVIRONMENT VARIABLES REQUIRED:
- * - OPENROUTER_API_KEY: AI service key (SECRET)
+ * - A platform AI key (see lib/ai/platform-keys.ts)
  * - DATABASE_URL: PostgreSQL connection (CRITICAL)
  *
  * FAILURE MODE: Returns original content if AI fails
  */
 
+import { completePlatformText } from './platform-text';
 import { randomUUID } from 'crypto';
 import { ANTI_SLOP_DIRECTIVE } from '@/lib/ai/prompts/anti-slop-directive';
 import { logger } from '@/lib/logger';
@@ -152,14 +153,6 @@ const TONE_DESCRIPTORS: Record<ToneType, string> = {
 // ============================================================================
 
 export class ContentVariationsService {
-  private apiKey: string;
-  private baseUrl: string;
-
-  constructor() {
-    this.apiKey = process.env.OPENROUTER_API_KEY || '';
-    this.baseUrl = 'https://openrouter.ai/api/v1';
-  }
-
   /**
    * Generate content variations
    */
@@ -386,34 +379,13 @@ Variation:`;
    * Call AI API
    */
   private async callAI(prompt: string): Promise<string> {
-    if (!this.apiKey) {
-      throw new Error('OpenRouter API key not configured');
-    }
-
-    const response = await fetch(`${this.baseUrl}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${this.apiKey}`,
-        'HTTP-Referer': 'https://synthex.social',
-      },
-      body: JSON.stringify({
-        model: 'anthropic/claude-haiku-4-5',
-        messages: [
-          { role: 'system', content: ANTI_SLOP_DIRECTIVE },
-          { role: 'user', content: prompt },
-        ],
-        max_tokens: 500,
-        temperature: 0.8,
-      }),
+    const { content } = await completePlatformText({
+      system: ANTI_SLOP_DIRECTIVE,
+      prompt,
+      maxTokens: 500,
+      temperature: 0.8,
     });
-
-    if (!response.ok) {
-      throw new Error(`AI API error: ${response.status}`);
-    }
-
-    const data = await response.json();
-    return data.choices?.[0]?.message?.content || '';
+    return content;
   }
 
   /**

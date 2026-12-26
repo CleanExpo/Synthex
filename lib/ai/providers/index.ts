@@ -2,14 +2,16 @@
  * AI Provider Factory
  *
  * Returns the configured AI provider based on the AI_PROVIDER env var.
- * Defaults to OpenAI (OpenAI-only direction).
+ * Defaults to Anthropic: Synthex calls Claude on the API credits included with
+ * the Max plan (founder ruling 04/12/2026, SYN-1448).
  *
  * Supports user API key injection: pass { apiKey, provider } to create
  * a per-request provider instance using the user's own credentials.
  *
  * ENVIRONMENT VARIABLES:
  * - AI_PROVIDER: Provider selection (PUBLIC, optional)
- *   Values: "openai" (default) | "openrouter" | "anthropic" | "google"
+ *   Values: "anthropic" (default) | "openai" | "openrouter" | "google"
+ *   Honoured only while that provider has a key (see platform-keys.ts).
  *
  * Usage:
  *   // Platform key (singleton, cached)
@@ -22,6 +24,10 @@
  */
 
 import { logger } from '@/lib/logger';
+import {
+  firstPlatformProviderWithKey,
+  hasPlatformKeyFor,
+} from '@/lib/ai/platform-keys';
 import type { AIProvider } from './base-provider';
 import { OpenAIProvider } from './openai-provider';
 import { OpenRouterProvider } from './openrouter-provider';
@@ -38,14 +44,24 @@ export type {
 
 type ProviderName = 'openai' | 'openrouter' | 'anthropic' | 'google';
 
-/** Default provider used when AI_PROVIDER is unset (OpenAI-only direction). */
-const DEFAULT_PROVIDER: ProviderName = 'openai';
+/** Reported when no platform provider has a key; its call then fails honestly. */
+const DEFAULT_PROVIDER: ProviderName = 'anthropic';
 
 /** The platform provider getAIProvider() would build, without building it. */
 export function resolvePlatformProviderName(): ProviderName {
   const raw = process.env.AI_PROVIDER?.trim();
-  const configured = raw as ProviderName | undefined;
-  if (configured && isSupportedProvider(configured)) return configured;
+  if (isSupportedProvider(raw)) {
+    if (hasPlatformKeyFor(raw)) return raw;
+    // A setting left behind after its key was removed must not switch AI off
+    // while another provider is ready.
+    const withKey = firstPlatformProviderWithKey();
+    if (!withKey) return raw;
+    logger.warn('AI_PROVIDER names a provider with no key; using another', {
+      configured: raw,
+      using: withKey,
+    });
+    return withKey;
+  }
   if (raw) {
     // An explicit but unsupported value (e.g. the removed "ollama") must not be
     // substituted silently. Warn loudly, then fall back to a configured cloud key.
@@ -54,11 +70,7 @@ export function resolvePlatformProviderName(): ProviderName {
       supported: Object.keys(providerFactories),
     });
   }
-  if (process.env.OPENAI_API_KEY?.trim()) return 'openai';
-  if (process.env.OPENROUTER_API_KEY?.trim()) return 'openrouter';
-  if (process.env.ANTHROPIC_API_KEY?.trim()) return 'anthropic';
-  if (process.env.GOOGLE_AI_API_KEY?.trim()) return 'google';
-  return DEFAULT_PROVIDER;
+  return firstPlatformProviderWithKey() ?? DEFAULT_PROVIDER;
 }
 
 interface UserKeyOptions {

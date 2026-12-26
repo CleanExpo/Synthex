@@ -1618,6 +1618,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "adaptive-thinking claude-opus-4-6",
+      "file": "lib/ai/model-registry.ts",
+      "firstSeen": "base"
+    },
+    {
       "text": "Add 1-2 relevant emojis to increase visual appeal and reach",
       "file": "lib/ai/content-scorer.ts",
       "firstSeen": "base"
@@ -1748,6 +1753,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "AI service unavailable OPENAI_API_KEY is not configured.",
+      "file": "app/api/ai/generate-content/route.ts",
+      "firstSeen": "base"
+    },
+    {
       "text": "AI social media vs Hootsuite",
       "file": "app/compare/hootsuite/page.tsx",
       "firstSeen": "base"
@@ -1875,6 +1885,11 @@
     {
       "text": "An MCP App stack has four cost layers.",
       "file": "app/add-ons/mcp-app-development/page.tsx",
+      "firstSeen": "base"
+    },
+    {
+      "text": "anthropic claude-sonnet-4-6",
+      "file": "lib/services/client-branded-content.ts",
       "firstSeen": "base"
     },
     {
@@ -2400,6 +2415,11 @@
     {
       "text": "claude-sonnet-4-6 claude-haiku-4-5",
       "file": "lib/pipelines/track-cost.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "claude-sonnet-4-6 openai-api-key",
+      "file": "lib/services/client-branded-content.ts",
       "firstSeen": "base"
     },
     {
@@ -3338,6 +3358,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "google-api-key",
+      "file": "lib/services/client-branded-content.ts",
+      "firstSeen": "1da0263c"
+    },
+    {
       "text": "Google Gemma 4 E2B (local)",
       "file": "lib/ai/model-registry.ts",
       "firstSeen": "base"
@@ -4108,6 +4133,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "Must start with sk-ant-",
+      "file": "lib/env/index.ts",
+      "firstSeen": "base"
+    },
+    {
       "text": "Never mention COACH8.",
       "file": "lib/marketing-calendar/portfolio-brands.ts",
       "firstSeen": "b7bc0386"
@@ -4330,6 +4360,11 @@
     {
       "text": "Only value.",
       "file": "lib/remotion/educational-content.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "OPENAI_API_KEY is not configured.",
+      "file": "app/api/ai/generate-content/route.ts",
       "firstSeen": "base"
     },
     {
@@ -5013,6 +5048,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "Set it in your environment variables or provide your own API key in Settings.",
+      "file": "app/api/ai/generate-content/route.ts",
+      "firstSeen": "base"
+    },
+    {
       "text": "Setup time",
       "file": "app/compare/hootsuite/page.tsx",
       "firstSeen": "base"
@@ -5465,6 +5505,16 @@
     {
       "text": "Synthex AI generates platform-native social media content in under 3 seconds.",
       "file": "app/features/ai-content/page.tsx",
+      "firstSeen": "base"
+    },
+    {
+      "text": "SYNTHEX Branded Content",
+      "file": "lib/services/client-branded-content.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "SYNTHEX Branded Content system",
+      "file": "lib/services/client-branded-content.ts",
       "firstSeen": "base"
     },
     {
@@ -6460,6 +6510,11 @@
     {
       "text": "written from hard-won personal experience.",
       "file": "lib/remotion/educational-content.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "X-Title SYNTHEX Branded Content",
+      "file": "lib/services/client-branded-content.ts",
       "firstSeen": "base"
     },
     {

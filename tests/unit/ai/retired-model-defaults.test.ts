@@ -1,4 +1,6 @@
 /**
+ * @jest-environment node
+ *
  * Retired model defaults (slice 0 of docs/superpowers/specs/2026-10-22-model-registry-design.md).
  *
  * SEAM: the exported default resolvers of the two services, read against the two registries'
@@ -34,6 +36,7 @@ import {
 } from '@/lib/services/ai/image/registry';
 import { resolveCampaignImageModel } from '@/lib/services/campaign-concept-studio';
 import { PROVIDER_PRIORITY } from '@/lib/services/client-branded-content';
+import { getAIProvider } from '@/lib/ai/providers';
 
 const RETIRED_IDS = new Set([
   'dall-e-3',
@@ -102,12 +105,18 @@ describe('campaign concept studio image default', () => {
 });
 
 describe('client-branded-content provider defaults', () => {
+  // OpenAI's names are spelled gpt-4o; the registry writes gpt-4-o (see MISSES).
+  const registryId = (id: string) => id.replace(/^gpt-4o/, 'gpt-4-o');
   it.each(['openrouter', 'anthropic', 'openai'] as const)(
     '%s default is a registered, non-deprecated text model',
     provider => {
       const row = PROVIDER_PRIORITY.find(r => r.provider === provider);
       expect(row).toBeDefined();
-      assertUsableTextModel(provider, row!.defaultModel);
+      const called =
+        row!.defaultModel ??
+        getAIProvider({ apiKey: 'fixture', provider }).models.balanced;
+      expect(RETIRED_IDS.has(called)).toBe(false);
+      assertUsableTextModel(provider, registryId(called));
     }
   );
 });

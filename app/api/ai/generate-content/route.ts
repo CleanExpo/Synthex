@@ -16,8 +16,9 @@ import { contentScorer } from '@/lib/ai/content-scorer';
 import { authMonitor } from '@/lib/auth/monitoring';
 import { logger } from '@/lib/logger';
 import { getUserAICredentials } from '@/lib/ai/api-credential-injector';
+import { getWorkingBusiness } from '@/lib/multi-business/business-scope';
+import { suspendedBusinessResponse } from '@/lib/multi-business/suspended-response';
 import { requireApiKey } from '@/lib/middleware/require-api-key';
-import { prisma } from '@/lib/prisma';
 import { withRateLimit, UsageTracker } from '@/lib/middleware/rate-limiter';
 import { getUserIdFromRequestOrCookies } from '@/lib/auth/jwt-utils';
 import { calculateVisibilityScore } from '@/lib/scoring/visibility-score';
@@ -30,6 +31,7 @@ import {
   storeIdempotentResponse,
   systemGenerationContext,
   type GenerationContext,
+  type IdempotencyOwner,
 } from '@/lib/ai/generation-context';
 import {
   commitActual,
@@ -57,6 +59,8 @@ import {
   governorRefusalResponse,
 } from '@/lib/ai/governed-generation';
 import { resolveOrgBrandSlug } from '@/lib/ai/governor-route-support';
+import { hasPlatformAIKey, NO_AI_KEY_MESSAGE } from '@/lib/ai/platform-keys';
+import { UsageMeter, receiptUsage } from '@/lib/ai/usage-meter';
 
 /** Tenant-scoped idempotency namespace for this route. */
 const IDEMPOTENCY_SCOPE = 'generate-content';
@@ -231,25 +235,32 @@ export async function POST(request: NextRequest) {
       // Hoisted so the catch block can release a claimed idempotency key
       // after a FAILED generation (client may retry with the same key).
       let acquiredIdempotencyKey: string | null = null;
+      let replayOwner: IdempotencyOwner = { userId, organizationId: null };
       // BUDGET-ENFORCER: hoisted so the catch block can release the org
       // budget reservation after a FAILED generation (no spend happened).
       let orgBudgetReservation: OrgBudgetReservation | null = null;
       try {
+        // The business the user is working in now, settled once: it decides the
+        // brand, whose key pays, the budget and the receipt, for the single and
+        // the batch path alike (SYN-MCP-002).
+        const business = await getWorkingBusiness(userId);
+        if (business.suspended) return suspendedBusinessResponse();
+        const organizationId = business.organizationId ?? undefined;
+        replayOwner = { userId, organizationId };
+
         // Resolve user's own API credentials (falls back to platform key when null)
-        const userCreds = await getUserAICredentials(userId);
+        const userCreds = await getUserAICredentials(
+          userId,
+          organizationId ?? null
+        );
 
         // Validate that an AI provider key is available.
-        // Synthex defaults to OpenAI (OPENAI_API_KEY); other providers remain
-        // supported via AI_PROVIDER for users who configure their own key.
-        const platformKeyConfigured = !!(
-          process.env.OPENAI_API_KEY || process.env.OPENROUTER_API_KEY
-        );
+        const platformKeyConfigured = hasPlatformAIKey();
         if (!userCreds?.apiKey && !platformKeyConfigured) {
           return NextResponse.json(
             {
               error: 'AI service unavailable',
-              message:
-                'OPENAI_API_KEY is not configured. Set it in your environment variables or provide your own API key in Settings.',
+              message: NO_AI_KEY_MESSAGE,
             },
             { status: 503 }
           );
@@ -322,7 +333,7 @@ export async function POST(request: NextRequest) {
         if (idempotencyKey) {
           const acquisition = await acquireIdempotencyKey(
             IDEMPOTENCY_SCOPE,
-            userId,
+            replayOwner,
             idempotencyKey
           );
           if (acquisition.state === 'replayed') {
@@ -344,31 +355,6 @@ export async function POST(request: NextRequest) {
             );
           }
           acquiredIdempotencyKey = idempotencyKey;
-        }
-
-        // Resolve the user's organisation FIRST — both the batch and single
-        // paths need it for brand context. (SYN-MCP-002: the batch branch
-        // previously returned early, BEFORE org resolution and usage
-        // tracking, so batch children got no brand context and were never
-        // counted against subscription limits.)
-        let organizationId: string | undefined;
-        try {
-          const userRecord = userId
-            ? await prisma.user.findUnique({
-                where: { id: userId },
-                select: { organizationId: true },
-              })
-            : null;
-          organizationId = userRecord?.organizationId ?? undefined;
-        } catch (orgLookupError) {
-          // Best-effort: generation still works without org context (matches
-          // the pre-existing fallback behaviour when the lookup failed).
-          logger.warn('generate-content: organisation lookup failed', {
-            error:
-              orgLookupError instanceof Error
-                ? orgLookupError.message
-                : String(orgLookupError),
-          });
         }
 
         // SYN-MCP-003: server-built GenerationContext — derived ONLY from the
@@ -408,7 +394,7 @@ export async function POST(request: NextRequest) {
             if (acquiredIdempotencyKey) {
               await releaseIdempotencyKey(
                 IDEMPOTENCY_SCOPE,
-                userId,
+                replayOwner,
                 acquiredIdempotencyKey
               ).catch(() => {});
             }
@@ -426,7 +412,7 @@ export async function POST(request: NextRequest) {
             if (acquiredIdempotencyKey) {
               await releaseIdempotencyKey(
                 IDEMPOTENCY_SCOPE,
-                userId,
+                replayOwner,
                 acquiredIdempotencyKey
               ).catch(() => {});
             }
@@ -465,7 +451,7 @@ export async function POST(request: NextRequest) {
           if (acquiredIdempotencyKey) {
             await storeIdempotentResponse(
               IDEMPOTENCY_SCOPE,
-              userId,
+              replayOwner,
               acquiredIdempotencyKey,
               JSON.stringify(batchEnvelope)
             ).catch(() => {});
@@ -498,6 +484,8 @@ export async function POST(request: NextRequest) {
           userCreds,
           type,
           async governor => {
+            // Shared, so a branded attempt that failed is still on the receipt.
+            const meter = new UsageMeter();
             try {
               // When the user explicitly selected a trained persona, use the
               // persona-aware generator: ClientBrandedContentService applies the
@@ -516,6 +504,8 @@ export async function POST(request: NextRequest) {
                     includeHashtags,
                     includeEmojis,
                     customInstructions: keywords?.join(', '),
+                    credential: governorCredentials(governor, userCreds),
+                    meter,
                   });
 
                 // Convert to expected format. Scores come from the real content
@@ -556,14 +546,13 @@ export async function POST(request: NextRequest) {
                   },
                 };
 
-                // The service reports one total; split it as the branded ledger
-                // row always has. This receipt is the path's only ledger row.
-                const brandedTokens = brandedResult.metadata.tokensUsed ?? 0;
+                // This receipt is the path's only ledger row.
                 return {
                   data: brandedContent,
-                  inputTokens: Math.round(brandedTokens * 0.4),
-                  outputTokens: Math.round(brandedTokens * 0.6),
-                  modelId: brandedResult.model,
+                  ...receiptUsage(
+                    brandedResult.metadata.usageByModel,
+                    brandedResult.model
+                  ),
                 };
               }
               // Persona-aware / fallback generator (supports personaId + orgId)
@@ -572,7 +561,7 @@ export async function POST(request: NextRequest) {
                   singleRequest,
                   generationContext,
                   governorCredentials(governor, userCreds),
-                  { costLedger: 'caller' }
+                  { costLedger: 'caller', meter }
                 )
               );
             } catch (brandedContentError) {
@@ -591,7 +580,7 @@ export async function POST(request: NextRequest) {
                   singleRequest,
                   generationContext,
                   governorCredentials(governor, userCreds),
-                  { costLedger: 'caller' }
+                  { costLedger: 'caller', meter }
                 )
               );
             }
@@ -649,7 +638,7 @@ export async function POST(request: NextRequest) {
         if (acquiredIdempotencyKey) {
           await storeIdempotentResponse(
             IDEMPOTENCY_SCOPE,
-            userId,
+            replayOwner,
             acquiredIdempotencyKey,
             JSON.stringify(envelope)
           ).catch(() => {});
@@ -673,7 +662,7 @@ export async function POST(request: NextRequest) {
         if (acquiredIdempotencyKey) {
           await releaseIdempotencyKey(
             IDEMPOTENCY_SCOPE,
-            userId,
+            replayOwner,
             acquiredIdempotencyKey
           ).catch(() => {});
         }
@@ -765,19 +754,10 @@ export async function GET(request: NextRequest) {
           : ['twitter', 'instagram', 'linkedin'];
 
       // Resolve org for brand context (best-effort, same as the POST path).
-      let organizationId: string | undefined;
-      try {
-        const userRecord = await prisma.user.findUnique({
-          where: { id: userId },
-          select: { organizationId: true },
-        });
-        organizationId = userRecord?.organizationId ?? undefined;
-      } catch {
-        // Calendar generation still works without org context.
-      }
+      const business = await getWorkingBusiness(userId);
+      if (business.suspended) return suspendedBusinessResponse();
+      const organizationId = business.organizationId ?? undefined;
 
-      // SYN-MCP-003: server-built context (org lookup above; system sentinel
-      // preserves the previous no-org behaviour for users without an org).
       const calendarContext: GenerationContext = organizationId
         ? {
             organizationId,

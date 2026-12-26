@@ -12,12 +12,17 @@
 import { VaultService } from '@/lib/vault/vault-service';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
-import { getAIProvider } from '@/lib/ai/providers';
-import { getLatestModel } from '@/lib/ai/model-registry';
+import { getAIProvider, type AIProvider } from '@/lib/ai/providers';
+import { UsageMeter, totalUsage, type ModelUsage } from '@/lib/ai/usage-meter';
+import type { GovernorProvider } from '@/lib/ai/governor';
+import type { UserProviderCredentials } from '@/lib/ai/content-generator';
+import { generationProvider } from '@/lib/ai/governed-generation';
 import { withAntiSlop } from '@/lib/ai/prompts/anti-slop-directive';
 import { withSocialPostVoice } from '@/lib/ai/prompts/social-post-voice';
 import { sanitizeSocialPost } from '@/lib/ai/sanitize-social-post';
 import type { VaultActor } from '@/lib/vault/types';
+import { hasPlatformAIKey } from '@/lib/ai/platform-keys';
+import { getUserAICredentials } from '@/lib/ai/api-credential-injector';
 // =============================================================================
 // Types
 // =============================================================================
@@ -45,11 +50,15 @@ export interface ClientBrand {
     description: string;
   };
 }
-/** Resolved API credentials from Vault */
-interface ClientCredentials {
-  provider: 'openrouter' | 'anthropic' | 'openai';
-  apiKey: string;
-  model: string;
+type CredentialSource = 'client_vault' | 'user_key' | 'synthex_fallback';
+
+/** Whose key a generation uses. No `key` means the platform's own account. */
+interface ResolvedPayer {
+  source: CredentialSource;
+  provider: GovernorProvider;
+  key?: UserProviderCredentials;
+  /** Set only where the vendor's own preset is not the one we want. */
+  model?: string;
 }
 
 /** Content generation request */
@@ -64,6 +73,13 @@ export interface BrandedContentRequest {
   includeHashtags?: boolean;
   includeEmojis?: boolean;
   customInstructions?: string;
+  /**
+   * The key the caller already resolved. Used when the Vault has none; looked
+   * up for this user and business when left out.
+   */
+  credential?: UserProviderCredentials;
+  /** The caller's meter, when it writes the receipt. */
+  meter?: UsageMeter;
 }
 
 /** Branded content output */
@@ -71,7 +87,7 @@ export interface BrandedContentResult {
   content: string;
   variations: string[];
   brandApplied: boolean;
-  credentialSource: 'client_vault' | 'synthex_fallback';
+  credentialSource: CredentialSource;
   model: string;
   metadata: {
     platform: string;
@@ -79,6 +95,8 @@ export interface BrandedContentResult {
     personaApplied: boolean;
     colourPaletteAvailable: boolean;
     tokensUsed?: number;
+    /** Every paid answer this post needed, by model. */
+    usageByModel: ModelUsage[];
   };
 }
 // =============================================================================
@@ -137,8 +155,9 @@ async function loadClientBrand(orgId: string): Promise<ClientBrand | null> {
 
 export const PROVIDER_PRIORITY: Array<{
   slug: string;
-  provider: ClientCredentials['provider'];
-  defaultModel: string;
+  provider: GovernorProvider;
+  /** OpenRouter only: every other key uses its own vendor's preset. */
+  defaultModel?: string;
 }> = [
   {
     slug: 'openrouter-api-key',
@@ -148,61 +167,47 @@ export const PROVIDER_PRIORITY: Array<{
   {
     slug: 'anthropic-api-key',
     provider: 'anthropic',
-    defaultModel: 'claude-sonnet-4-6',
   },
   {
     slug: 'openai-api-key',
     provider: 'openai',
-    // Resolved from the model registry rather than a literal: the previous
-    // GPT-4 Turbo preview default was shut down by OpenAI on 2026-03-26.
-    defaultModel: getLatestModel('openai').id,
   },
 ];
 
 /**
- * Resolve the best API credentials for a client.
- * Priority: Client Vault keys > Synthex environment fallback.
+ * Decide who pays, once: the client's Vault key, else the key the caller
+ * already holds, else the platform's own account.
  */
-async function resolveCredentials(
-  orgId: string,
+async function resolvePayer(
+  request: BrandedContentRequest,
   actor: VaultActor
-): Promise<{
-  credentials: ClientCredentials;
-  source: 'client_vault' | 'synthex_fallback';
-}> {
-  // Try client's own keys from Vault (in priority order)
+): Promise<ResolvedPayer> {
   for (const { slug, provider, defaultModel } of PROVIDER_PRIORITY) {
-    const apiKey = await VaultService.getSecret(orgId, slug, actor);
+    const apiKey = await VaultService.getSecret(request.orgId, slug, actor);
     if (apiKey) {
       return {
-        credentials: { provider, apiKey, model: defaultModel },
         source: 'client_vault',
+        provider,
+        key: { apiKey, provider },
+        model: defaultModel,
       };
     }
   }
-  // Fallback to Synthex's own platform key (free tier / trial users).
-  // Routed through getAIProvider() at call time, so it honours AI_PROVIDER
-  // (default OpenAI). Select this path whenever ANY platform provider key is
-  // configured — not just OPENROUTER_API_KEY, which is unset on the
-  // OpenAI-only deployment.
-  const platformKeyConfigured = !!(
-    process.env.OPENAI_API_KEY || process.env.OPENROUTER_API_KEY
-  );
-  if (platformKeyConfigured) {
-    logger.warn('[BrandedContent] Using Synthex platform provider for org', {
-      orgId,
-    });
+  const own =
+    request.credential ??
+    (await getUserAICredentials(request.userId, request.orgId));
+  if (own?.apiKey) {
     return {
-      // apiKey is unused on the platform path (the provider factory resolves
-      // the key from env); model is overwritten with the provider's actual
-      // model after generation.
-      credentials: {
-        provider: 'openrouter',
-        apiKey: '',
-        model: 'platform',
-      },
-      source: 'synthex_fallback',
+      source: 'user_key',
+      provider: generationProvider(own),
+      key: own,
     };
+  }
+  if (hasPlatformAIKey()) {
+    logger.warn('[BrandedContent] Using Synthex platform provider for org', {
+      orgId: request.orgId,
+    });
+    return { source: 'synthex_fallback', provider: generationProvider() };
   }
 
   throw new Error(
@@ -274,28 +279,19 @@ function buildBrandSystemPrompt(brand: ClientBrand, platform: string): string {
 // =============================================================================
 // AI Call
 //
-// Two paths:
-//  - Client Vault (BYOK): the client's own key is sent directly to the
-//    OpenRouter unified endpoint via raw fetch (unchanged).
-//  - Synthex platform fallback: routed through getAIProvider() so it honours
-//    AI_PROVIDER (defaults to OpenAI). This avoids a hardcoded OpenRouter raw
-//    fetch that silently fails on an OpenAI-only deployment where
-//    OPENROUTER_API_KEY is unset.
+// Every key goes to the vendor that issued it, on a model that vendor offers.
+// A key is never sent to another company.
 // =============================================================================
 
-/**
- * Platform-key generation via the configured AI provider factory.
- * Honours AI_PROVIDER (default OpenAI) instead of hardcoding OpenRouter.
- * The returned model reflects the provider the platform actually used.
- */
-async function callPlatformProvider(
+async function callAI(
+  client: AIProvider,
+  model: string,
   systemPrompt: string,
   userPrompt: string,
   maxTokens: number = 600
-): Promise<{ content: string; tokensUsed: number; model: string }> {
-  const provider = getAIProvider();
-  const response = await provider.complete({
-    model: provider.models.balanced,
+): Promise<string> {
+  const response = await client.complete({
+    model,
     messages: [
       { role: 'system', content: systemPrompt },
       { role: 'user', content: userPrompt },
@@ -304,77 +300,13 @@ async function callPlatformProvider(
     temperature: 0.75,
     top_p: 0.9,
   });
-
-  const content = response.choices?.[0]?.message?.content;
-  const tokensUsed = response.usage?.total_tokens ?? 0;
-
+  const content = response.choices?.[0]?.message?.content?.trim();
   if (!content) {
     throw new Error(
       'AI returned empty content. Try a different prompt or model.'
     );
   }
-
-  return {
-    content: content.trim(),
-    tokensUsed,
-    model: response.model || provider.models.balanced,
-  };
-}
-
-async function callAI(
-  credentials: ClientCredentials,
-  systemPrompt: string,
-  userPrompt: string,
-  maxTokens: number = 600
-): Promise<{ content: string; tokensUsed: number }> {
-  const baseUrl =
-    credentials.provider === 'openrouter'
-      ? 'https://openrouter.ai/api/v1/chat/completions'
-      : credentials.provider === 'anthropic'
-        ? 'https://openrouter.ai/api/v1/chat/completions' // Route Anthropic through OpenRouter too
-        : 'https://openrouter.ai/api/v1/chat/completions';
-
-  const response = await fetch(baseUrl, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${credentials.apiKey}`,
-      'Content-Type': 'application/json',
-      'HTTP-Referer': 'https://synthex.social',
-      'X-Title': 'SYNTHEX Branded Content',
-    },
-    body: JSON.stringify({
-      model: credentials.model,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt },
-      ],
-      max_tokens: maxTokens,
-      temperature: 0.75,
-      top_p: 0.9,
-    }),
-  });
-  if (!response.ok) {
-    const errorBody = await response.text().catch(() => 'Unknown error');
-    logger.error('[BrandedContent] AI API call failed', {
-      status: response.status,
-      body: errorBody.slice(0, 200),
-    });
-    throw new Error(
-      `AI generation failed (${response.status}). Check your API key in Settings > Vault.`
-    );
-  }
-
-  const data = await response.json();
-  const content = data.choices?.[0]?.message?.content;
-  const tokensUsed = data.usage?.total_tokens ?? 0;
-
-  if (!content) {
-    throw new Error(
-      'AI returned empty content. Try a different prompt or model.'
-    );
-  }
-
-  return { content: content.trim(), tokensUsed };
+  return content;
 }
 // =============================================================================
 // Main Service — The public API
@@ -396,11 +328,8 @@ export const ClientBrandedContentService = {
     // 1. Load client's brand profile
     const brand = await loadClientBrand(request.orgId);
 
-    // 2. Resolve credentials (client Vault → Synthex fallback)
-    const { credentials, source } = await resolveCredentials(
-      request.orgId,
-      actor
-    );
+    // 2. Decide who pays (client Vault, caller's key, platform)
+    const payer = await resolvePayer(request, actor);
 
     // 3. Build brand-aware system prompt
     const systemPrompt = brand
@@ -434,33 +363,31 @@ export const ClientBrandedContentService = {
     }
 
     // 5. Generate primary content.
-    //    Client Vault (BYOK) keys go direct to OpenRouter; the Synthex platform
-    //    fallback routes through getAIProvider() (honours AI_PROVIDER). The
-    //    platform path reports the provider's actual model; BYOK uses the
-    //    resolved client model.
-    let primary: { content: string; tokensUsed: number };
-    let usedModel: string;
-    if (source === 'client_vault') {
-      primary = await callAI(credentials, systemPrompt, userPrompt);
-      usedModel = credentials.model;
-    } else {
-      const platform = await callPlatformProvider(systemPrompt, userPrompt);
-      primary = { content: platform.content, tokensUsed: platform.tokensUsed };
-      usedModel = platform.model || credentials.model;
-    }
+    const meter = request.meter ?? new UsageMeter();
+    const client = meter.watch(
+      payer.key
+        ? getAIProvider({
+            apiKey: payer.key.apiKey,
+            provider: payer.provider,
+          })
+        : getAIProvider()
+    );
+    const model = payer.model ?? client.models.balanced;
+    const primary = await callAI(client, model, systemPrompt, userPrompt);
 
     // 6. Generate variations (only if client has their own key — don't burn Synthex quota)
     const variations: string[] = [];
-    if (source === 'client_vault') {
-      const varPrompt = `Create 2 alternative versions of this content with different angles. Keep the same brand voice. Return each separated by ---\n\nOriginal: ${primary.content}`;
+    if (payer.key) {
+      const varPrompt = `Create 2 alternative versions of this content with different angles. Keep the same brand voice. Return each separated by ---\n\nOriginal: ${primary}`;
       try {
         const varResult = await callAI(
-          credentials,
+          client,
+          model,
           systemPrompt,
           varPrompt,
           800
         );
-        const parts = varResult.content
+        const parts = varResult
           .split('---')
           .map(s => s.trim())
           .filter(Boolean);
@@ -472,18 +399,21 @@ export const ClientBrandedContentService = {
         });
       }
     }
+    const usageByModel = meter.byModel();
+    const usage = totalUsage(usageByModel);
     return {
-      content: sanitizeSocialPost(primary.content),
+      content: sanitizeSocialPost(primary),
       variations: variations.map(sanitizeSocialPost),
       brandApplied: !!brand,
-      credentialSource: source,
-      model: usedModel,
+      credentialSource: payer.source,
+      model,
       metadata: {
         platform: request.platform,
         brandVoiceApplied: !!brand?.brandVoice.tone,
         personaApplied: !!brand?.persona.description,
         colourPaletteAvailable: !!brand?.primaryColour,
-        tokensUsed: primary.tokensUsed,
+        tokensUsed: usage.inputTokens + usage.outputTokens,
+        usageByModel,
       },
     };
   },

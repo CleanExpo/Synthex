@@ -25,7 +25,8 @@ import { z } from 'zod';
 import prisma from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { verifyAdmin } from '@/lib/admin/verify-admin';
-import { OpenRouterClient } from '@/lib/ai/openrouter-client';
+import { getAIProvider, type AIProvider } from '@/lib/ai/providers';
+import { generationProvider } from '@/lib/ai/governed-generation';
 import {
   governedCall,
   GovernorRefusedError,
@@ -121,7 +122,9 @@ async function _handlePost(request: NextRequest) {
   const { topic, category, publish } = parsed.data;
 
   // ── Generate with AI ──────────────────────────────────────────────────────
-  const client = new OpenRouterClient();
+  const provider = generationProvider();
+  const platformClient = getAIProvider();
+  let usedModel = platformClient.models.creative;
 
   let generated: {
     title: string;
@@ -136,7 +139,10 @@ async function _handlePost(request: NextRequest) {
 
   try {
     const prompt = buildBlogPrompt(topic, category);
-    const callProvider = async (): Promise<ProviderCallResult<string>> => {
+    const callProvider = async (
+      client: AIProvider
+    ): Promise<ProviderCallResult<string>> => {
+      usedModel = client.models.creative;
       const completion = await client.complete({
         model: client.models.creative, // Claude Sonnet for brand-quality copy
         messages: [
@@ -152,7 +158,7 @@ async function _handlePost(request: NextRequest) {
         data: completion.choices[0]?.message?.content ?? '',
         inputTokens: completion.usage?.prompt_tokens ?? estimateTokens(prompt),
         outputTokens: completion.usage?.completion_tokens ?? 0,
-        modelId: client.models.creative,
+        modelId: usedModel,
       };
     };
 
@@ -172,21 +178,26 @@ async function _handlePost(request: NextRequest) {
       logger.warn('Blog generation has no organisation; spend is unreceipted', {
         topic,
       });
-      raw = (await callProvider()).data;
+      raw = (await callProvider(platformClient)).data;
     } else {
       let providerError: { error: unknown } | null = null;
       const result = await governedCall<string>({
         organizationId: scope.organizationId,
         brandSlug: scope.brandSlug,
         runner: 'admin-blog-generate',
-        provider: 'openrouter',
-        model: { kind: 'registered', modelId: client.models.creative },
+        provider,
+        model: {
+          kind: 'registered',
+          modelId: platformClient.models.creative,
+        },
         pipelineName: 'admin-blog-generate',
         estimate: { inputTokens: estimateTokens(prompt), outputTokens: 4000 },
         mode: GOVERNOR_MODE,
-        execute: async () => {
+        execute: async ({ apiKey }) => {
           try {
-            return await callProvider();
+            return await callProvider(
+              apiKey ? getAIProvider({ apiKey, provider }) : platformClient
+            );
           } catch (error) {
             providerError = { error };
             throw error;
@@ -245,7 +256,7 @@ async function _handlePost(request: NextRequest) {
         wordCount,
         readTime,
         aiGenerated: true,
-        aiModel: client.models.creative,
+        aiModel: usedModel,
         status: publish ? 'published' : 'draft',
         publishedAt: publish ? new Date() : null,
       },
