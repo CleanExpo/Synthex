@@ -16,6 +16,10 @@ are the founder's). Long-form conventions: `docs/governance/CLAUDE.md` (referenc
 e.g. it says Prisma 6). Fleet: `scripts/fleet/README.md`, `scripts/fleet/policy.json`. Always-on rules:
 `.claude/rules/`.
 
+## Act on the request
+
+When Phill asks for something, deliver the whole thing, not the smallest version of it: research how the best teams do it, then design it, build the back end, wire it up and test it end to end. Go past the literal ask. Add what he hasn't thought of, and show him what is possible that he didn't know about. Never ask whether to do the next step of something he has already asked for. Stop and ask only before you spend money, change production or live data, use or create a secret, delete something, or merge. If a detail is missing, pick the sensible default, say which one in one line, and keep going.
+
 ## Stack (re-derive from package.json)
 
 Next.js 16 App Router · React 19 · TypeScript 5 · Prisma 7.7 · Postgres on Supabase · Vercel · Node 22.x ·

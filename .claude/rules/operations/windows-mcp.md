@@ -1,3 +1,10 @@
+---
+paths:
+  - "**/*.ps1"
+  - "**/*.cmd"
+  - ".mcp.json"
+---
+
 # Windows MCP Server Fix
 
 > **Always-on for Windows sessions.** Root cause documented 2026-08-18 — apply
