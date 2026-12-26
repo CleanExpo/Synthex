@@ -25,6 +25,13 @@ import { logger } from '@/lib/logger';
 import { hasPlatformAIKey } from '@/lib/ai/platform-keys';
 import { completePlatformText } from '@/lib/ai/platform-text';
 import { parseModelJson } from '@/lib/ai/parse-model-json';
+import {
+  LABEL_SCORE_MESSAGE,
+  labelFitsScore,
+  SENTIMENT_RULES,
+  sentimentFields,
+} from '@/lib/ai/sentiment-answer';
+import { saveCommentSentiment } from '@/lib/content/comment-sentiment';
 
 // ============================================================================
 // VALIDATION SCHEMAS
@@ -81,40 +88,16 @@ interface PrismaWithSentiment {
   sentimentAnalysis?: {
     createMany: (args: Record<string, unknown>) => Promise<{ count: number }>;
   };
-  contentComment?: {
-    update: (args: Record<string, unknown>) => Promise<unknown>;
-  };
 }
 
 // ============================================================================
 // SENTIMENT ANALYSIS (Simplified for batch)
 // ============================================================================
 
-/** The scores each label may carry, so a stored label and score agree. */
-const SCORE_FITS: Record<string, (score: number) => boolean> = {
-  positive: score => score > 0,
-  negative: score => score < 0,
-  neutral: score => Math.abs(score) <= 20,
-  mixed: score => Math.abs(score) <= 50,
-};
-
 const BATCH_SHAPE = z.array(
   z
-    .object({
-      index: z.number().int().min(0),
-      sentiment: z.enum(['positive', 'neutral', 'negative', 'mixed']),
-      score: z.number().min(-100).max(100),
-      confidence: z.number().min(0).max(1),
-      emotions: z
-        .array(
-          z.object({
-            emotion: z.string().trim().min(1),
-            intensity: z.number().min(0).max(1),
-          })
-        )
-        .default([]),
-    })
-    .refine(r => SCORE_FITS[r.sentiment](r.score), 'label and score disagree')
+    .object({ index: z.number().int().min(0), ...sentimentFields })
+    .refine(labelFitsScore, LABEL_SCORE_MESSAGE)
 );
 
 /** `model` names what actually scored the texts, so a fallback is not stored as AI. */
@@ -135,10 +118,7 @@ async function analyzeBatch(
     const { content, model } = await completePlatformText({
       system: `Analyze sentiment for multiple texts. For each text, return:
 - index: the index given with that text
-- sentiment: "positive", "neutral", "negative", or "mixed"
-- score: -100 to 100. Above 0 for positive, below 0 for negative, -20 to 20 for neutral, -50 to 50 for mixed
-- confidence: 0 to 1
-- emotions: array of { emotion, intensity }, intensity 0 to 1
+${SENTIMENT_RULES}
 
 Return a JSON array with one result per input text. Return ONLY valid JSON array.`,
       prompt: JSON.stringify(
@@ -287,9 +267,8 @@ async function _handlePost(request: NextRequest) {
         const results: BatchResult[] = [];
         const commentUpdates: {
           id: string;
-          sentiment: string;
-          score: number;
-          emotions: EmotionResult[];
+          text: string;
+          result: SentimentResult;
         }[] = [];
 
         for (let i = 0; i < items.length; i++) {
@@ -313,9 +292,8 @@ async function _handlePost(request: NextRequest) {
           ) {
             commentUpdates.push({
               id: item.contentId,
-              sentiment: sentiment.sentiment,
-              score: sentiment.score,
-              emotions: sentiment.emotions,
+              text: item.text,
+              result: sentiment,
             });
           }
         }
@@ -342,21 +320,14 @@ async function _handlePost(request: NextRequest) {
             logger.error('Failed to store batch analyses:', err);
           });
 
-        // Update comments with sentiment
-        if (commentUpdates.length > 0) {
-          for (const update of commentUpdates) {
-            await (prisma as unknown as PrismaWithSentiment).contentComment
-              ?.update({
-                where: { id: update.id },
-                data: {
-                  sentiment: update.sentiment,
-                  sentimentScore: update.score,
-                  emotions: update.emotions,
-                },
-              })
-              .catch(() => {
-                // Ignore individual update failures
-              });
+        let commentsUpdated = 0;
+        for (const { id, text, result } of commentUpdates) {
+          try {
+            if (await saveCommentSentiment(userId, id, text, result)) {
+              commentsUpdated++;
+            }
+          } catch (error) {
+            logger.error('Failed to save comment sentiment:', error);
           }
         }
 
@@ -381,6 +352,7 @@ async function _handlePost(request: NextRequest) {
         return NextResponse.json({
           results,
           summary,
+          commentsUpdated,
           processedAt: new Date().toISOString(),
         });
       } catch (error) {

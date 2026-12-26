@@ -31,6 +31,14 @@ import { requireApiKey } from '@/lib/middleware/require-api-key';
 import type { AIProvider } from '@/lib/ai/providers';
 import { logger } from '@/lib/logger';
 import { getAIProvider } from '@/lib/ai/providers';
+import { parseModelJson } from '@/lib/ai/parse-model-json';
+import {
+  LABEL_SCORE_MESSAGE,
+  labelFitsScore,
+  SENTIMENT_RULES,
+  sentimentFields,
+} from '@/lib/ai/sentiment-answer';
+import { saveCommentSentiment } from '@/lib/content/comment-sentiment';
 import {
   governedCall,
   GovernorRefusedError,
@@ -57,6 +65,14 @@ const analyzeSentimentSchema = z.object({
   platform: z.string().optional(),
   predictEngagement: z.boolean().default(false),
 });
+
+const ANSWER_SHAPE = z
+  .object({
+    ...sentimentFields,
+    toneIndicators: z.array(z.string()).default([]),
+    keyPhrases: z.array(z.string()).default([]),
+  })
+  .refine(labelFitsScore, LABEL_SCORE_MESSAGE);
 
 // ============================================================================
 // TYPES
@@ -90,21 +106,20 @@ async function analyzeSentiment(
   text: string,
   ai?: AIProvider,
   scope?: GovernorScope | null
-): Promise<SentimentResult> {
-  if (!ai) {
-    // No AI provider available — fall back to rule-based analysis
-    return analyzeWithRules(text);
-  }
+): Promise<{ result: SentimentResult; model: string }> {
+  const byRules = () => ({
+    result: analyzeWithRules(text),
+    model: 'rule-based',
+  });
+  // No AI provider available — fall back to rule-based analysis
+  if (!ai) return byRules();
 
   try {
     const messages = [
       {
         role: 'system' as const,
         content: `You are a sentiment analysis expert. Analyze the given text and return a JSON object with:
-- sentiment: "positive", "neutral", "negative", or "mixed"
-- score: number from -100 (very negative) to 100 (very positive)
-- confidence: number from 0 to 1
-- emotions: array of { emotion: string, intensity: number (0-1) }
+${SENTIMENT_RULES}
   Possible emotions: joy, sadness, anger, fear, surprise, disgust, trust, anticipation
 - toneIndicators: array of tone descriptions (e.g., "professional", "casual", "urgent", "friendly")
 - keyPhrases: array of key phrases that influenced the sentiment
@@ -169,26 +184,12 @@ Return ONLY valid JSON, no other text.`,
       });
       content = unwrapGoverned(result, providerError);
     }
-    // Parse JSON response
-    const jsonMatch = content.match(/\{[\s\S]*\}/);
-    if (jsonMatch) {
-      const parsed = JSON.parse(jsonMatch[0]);
-      return {
-        sentiment: parsed.sentiment || 'neutral',
-        score: Math.max(-100, Math.min(100, parsed.score || 0)),
-        confidence: Math.max(0, Math.min(1, parsed.confidence || 0.5)),
-        emotions: parsed.emotions || [],
-        toneIndicators: parsed.toneIndicators || [],
-        keyPhrases: parsed.keyPhrases || [],
-      };
-    }
-
-    throw new Error('Failed to parse AI response');
+    return { result: parseModelJson(content, ANSWER_SHAPE), model: ai.name };
   } catch (error) {
     // A refusal is the Governor's answer, not a provider failure: surface it.
     if (error instanceof GovernorRefusedError) throw error;
     logger.error('AI sentiment analysis failed, using fallback:', error);
-    return analyzeWithRules(text);
+    return byRules();
   }
 }
 
@@ -519,7 +520,11 @@ async function _handlePost(request: NextRequest) {
 
           // Analyze sentiment
           const scope = ai ? await resolveGovernorScope(userId) : null;
-          const sentiment = await analyzeSentiment(text, ai, scope);
+          const { result: sentiment, model } = await analyzeSentiment(
+            text,
+            ai,
+            scope
+          );
 
           // Get engagement prediction if requested
           let engagementPrediction: EngagementPrediction | null = null;
@@ -544,24 +549,23 @@ async function _handlePost(request: NextRequest) {
                 (engagementPrediction as Prisma.InputJsonValue | null) ??
                 Prisma.JsonNull,
               platform,
-              model: ai ? ai.name : 'rule-based',
+              model,
             },
           });
 
           // If analyzing a comment, update the comment's sentiment
+          let commentUpdated = false;
           if (contentType === 'comment' && contentId) {
-            await prisma.contentComment
-              .update({
-                where: { id: contentId },
-                data: {
-                  sentiment: sentiment.sentiment,
-                  sentimentScore: sentiment.score,
-                  emotions: sentiment.emotions,
-                },
-              })
-              .catch(() => {
-                // Comment might not exist, ignore
-              });
+            try {
+              commentUpdated = await saveCommentSentiment(
+                userId,
+                contentId,
+                text,
+                sentiment
+              );
+            } catch (error) {
+              logger.error('Failed to save comment sentiment:', error);
+            }
           }
 
           return NextResponse.json({
@@ -575,6 +579,7 @@ async function _handlePost(request: NextRequest) {
               keyPhrases: sentiment.keyPhrases,
             },
             engagementPrediction,
+            commentUpdated,
             analyzedAt: new Date().toISOString(),
           });
         } catch (error) {

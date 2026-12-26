@@ -21,6 +21,7 @@ import {
   DEFAULT_POLICIES,
 } from '@/lib/security/api-security-checker';
 import { z } from 'zod';
+import { contentAccess } from '@/lib/content/content-access';
 import { logger } from '@/lib/logger';
 
 /** Comment record from database */
@@ -214,6 +215,29 @@ export async function POST(request: NextRequest) {
 
     const data = validation.data;
 
+    if (
+      (await contentAccess(data.contentType, data.contentId, userId)) !==
+      'comment'
+    ) {
+      return NextResponse.json({ error: 'Content not found' }, { status: 404 });
+    }
+
+    // A reply must sit under a comment on the same content.
+    if (data.parentId) {
+      const parent = await (
+        prisma as unknown as PrismaWithComments
+      ).contentComment?.findUnique({ where: { id: data.parentId } });
+      if (
+        parent?.contentType !== data.contentType ||
+        parent?.contentId !== data.contentId
+      ) {
+        return NextResponse.json(
+          { error: 'Parent comment not found' },
+          { status: 404 }
+        );
+      }
+    }
+
     // Get user info
     const user = await prisma.user.findUnique({
       where: { id: userId },
@@ -349,6 +373,15 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    const access = await contentAccess(
+      contentType,
+      contentId,
+      security.context.userId!
+    );
+    if (access === 'none') {
+      return NextResponse.json({ error: 'Content not found' }, { status: 404 });
+    }
+
     // Build query
     const where: CommentWhereClause = {
       contentType,
@@ -473,11 +506,15 @@ export async function PATCH(request: NextRequest) {
       where: { id: commentId },
     });
 
-    if (!comment) {
+    if (
+      !comment ||
+      (await contentAccess(comment.contentType, comment.contentId, userId)) !==
+        'comment'
+    ) {
       return NextResponse.json({ error: 'Comment not found' }, { status: 404 });
     }
 
-    // Check authorization (author can edit, anyone can resolve)
+    // The author can edit; anyone who may comment on the content can resolve.
     if (data.content && comment.authorId !== userId) {
       return NextResponse.json(
         { error: 'Not authorized to edit this comment' },

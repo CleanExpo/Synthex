@@ -32752,6 +32752,16 @@
             },
             "description": "Authentication required"
           },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not found"
+          },
           "500": {
             "content": {
               "application/json": {
@@ -32941,6 +32951,16 @@
               }
             },
             "description": "Authentication required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not found"
           },
           "500": {
             "content": {
@@ -34422,6 +34442,16 @@
               }
             },
             "description": "Authentication required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not found"
           },
           "500": {
             "content": {
@@ -82003,6 +82033,16 @@
               }
             },
             "description": "Authentication required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not found"
           },
           "500": {
             "content": {

@@ -13,13 +13,17 @@ jest.mock('@/lib/ai/platform-text', () => ({
 }));
 const mockPrisma = {
   sentimentAnalysis: { createMany: jest.fn() },
-  contentComment: { update: jest.fn() },
   awardListing: { findFirst: jest.fn(), updateMany: jest.fn() },
 };
 jest.mock('@/lib/prisma', () => ({
   __esModule: true,
   prisma: mockPrisma,
   default: mockPrisma,
+}));
+// Who may write to a comment is content-access.test.ts's subject.
+const mockSaveComment = jest.fn();
+jest.mock('@/lib/content/comment-sentiment', () => ({
+  saveCommentSentiment: (...args: unknown[]) => mockSaveComment(...args),
 }));
 jest.mock('@/lib/rate-limit/rate-limiter', () => ({
   withRateLimit: (_r: unknown, h: () => unknown) => h(),
@@ -49,7 +53,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   // The Jest config resets implementations between tests.
   mockPrisma.sentimentAnalysis.createMany.mockResolvedValue({ count: 2 });
-  mockPrisma.contentComment.update.mockResolvedValue({});
+  mockSaveComment.mockResolvedValue(true);
   process.env.ANTHROPIC_API_KEY = 'fixture';
   jest.spyOn(console, 'error').mockImplementation(() => undefined);
 });
@@ -79,10 +83,13 @@ const score = async (rows: unknown) => {
     body: await res.json(),
     scorer: data[0].model,
     comments: (
-      mockPrisma.contentComment.update.mock.calls as unknown as [
-        { where: { id: string }; data: { sentiment: string } },
+      mockSaveComment.mock.calls as [
+        string,
+        string,
+        string,
+        { sentiment: string },
       ][]
-    ).map(([u]) => [u.where.id, u.data.sentiment]),
+    ).map(([, id, , result]) => [id, result.sentiment]),
   };
 };
 const right = [

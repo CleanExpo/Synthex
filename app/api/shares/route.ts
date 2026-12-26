@@ -17,6 +17,8 @@ import crypto from 'crypto';
 import { z } from 'zod';
 import { sanitizeErrorForResponse } from '@/lib/utils/error-utils';
 import { getUserIdFromRequestOrCookies } from '@/lib/auth/jwt-utils';
+import { getEffectiveOrganizationId } from '@/lib/multi-business';
+import { ownsContent } from '@/lib/content/content-access';
 import { logger } from '@/lib/logger';
 
 // =============================================================================
@@ -243,6 +245,21 @@ export async function POST(request: NextRequest) {
       expiresAt,
       message,
     } = validation.data;
+
+    // Only the owner of the content may share it.
+    if (
+      !(await ownsContent(
+        contentType,
+        contentId,
+        userId,
+        await getEffectiveOrganizationId(userId)
+      ))
+    ) {
+      return NextResponse.json(
+        { error: 'Not Found', message: 'Content not found' },
+        { status: 404 }
+      );
+    }
 
     // Generate access link for email shares (external users)
     const accessLink = sharedWithEmail ? generateAccessLink() : null;
