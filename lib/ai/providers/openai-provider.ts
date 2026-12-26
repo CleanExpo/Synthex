@@ -5,7 +5,7 @@
  * the shared AIProvider interface so the rest of the codebase can use it via
  * the AI_PROVIDER env var or the per-request user-key path.
  *
- * This is the default provider for Synthex (OpenAI-only direction).
+ * Used when the platform has no Anthropic key, or AI_PROVIDER=openai with a key.
  *
  * ENVIRONMENT VARIABLES:
  * - OPENAI_API_KEY: OpenAI API key (SECRET)
@@ -22,7 +22,6 @@
 
 import OpenAI, { APIError } from 'openai';
 import type { ChatCompletionCreateParamsBase } from 'openai/resources/chat/completions/completions';
-import type { ResponseCreateParamsBase } from 'openai/resources/responses/responses';
 import { logger } from '@/lib/logger';
 import type {
   AIProvider,
@@ -34,7 +33,7 @@ import { withJsonInstruction, attachParsed } from '../structured-output';
 
 /**
  * The one home for Synthex's default OpenAI text model. Other direct OpenAI
- * callers (demo caption route, campaign concept studio) import it.
+ * callers (demo caption route) import it.
  */
 export const OPENAI_DEFAULT_TEXT_MODEL = 'gpt-6-luna';
 
@@ -117,16 +116,6 @@ export function openAIChatParams(
   };
 }
 
-/**
- * The model-dependent part of a Responses API body: reasoning off for the same
- * models, because `max_output_tokens` also counts reasoning tokens.
- */
-export function openAIResponsesParams(
-  model: string
-): Pick<ResponseCreateParamsBase, 'reasoning'> {
-  return isNoReasoningModel(model) ? { reasoning: { effort: 'none' } } : {};
-}
-
 export class OpenAIProvider implements AIProvider {
   readonly name = 'OpenAI';
 
@@ -170,14 +159,17 @@ export class OpenAIProvider implements AIProvider {
         ? withJsonInstruction(request.messages, request.outputFormat)
         : request.messages;
 
-      const completion = await this.client.chat.completions.create({
-        model: request.model,
-        messages: outMessages.map(m => ({
-          role: m.role,
-          content: m.content,
-        })),
-        ...openAIChatParams(request.model, request),
-      });
+      const completion = await this.client.chat.completions.create(
+        {
+          model: request.model,
+          messages: outMessages.map(m => ({
+            role: m.role,
+            content: m.content,
+          })),
+          ...openAIChatParams(request.model, request),
+        },
+        ...(request.signal ? [{ signal: request.signal }] : [])
+      );
 
       const choice = completion.choices[0];
       const result: AICompletionResponse = {

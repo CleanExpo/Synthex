@@ -38,9 +38,34 @@ afterEach(() => {
 });
 
 describe('resolvePlatformProviderName', () => {
-  it('honours a supported AI_PROVIDER without warning', () => {
-    process.env.AI_PROVIDER = 'anthropic';
+  it('uses Claude when its key is present, whatever other keys exist', () => {
+    process.env.ANTHROPIC_API_KEY = 'test-key';
+    process.env.OPENAI_API_KEY = 'test-key';
+    process.env.OPENROUTER_API_KEY = 'test-key';
     expect(resolvePlatformProviderName()).toBe('anthropic');
+  });
+
+  it('production today: AI_PROVIDER=openai is left over and only Claude has a key', () => {
+    process.env.AI_PROVIDER = 'openai';
+    process.env.ANTHROPIC_API_KEY = 'test-key';
+    expect(resolvePlatformProviderName()).toBe('anthropic');
+    expect(warn).toHaveBeenCalledWith(
+      'AI_PROVIDER names a provider with no key; using another',
+      { configured: 'openai', using: 'anthropic' }
+    );
+  });
+
+  it('a blank key is not a key', () => {
+    process.env.ANTHROPIC_API_KEY = '   ';
+    process.env.OPENAI_API_KEY = 'test-key';
+    expect(resolvePlatformProviderName()).toBe('openai');
+  });
+
+  it('honours a supported AI_PROVIDER that has a key, without warning', () => {
+    process.env.AI_PROVIDER = 'openai';
+    process.env.OPENAI_API_KEY = 'test-key';
+    process.env.ANTHROPIC_API_KEY = 'test-key';
+    expect(resolvePlatformProviderName()).toBe('openai');
     expect(warn).not.toHaveBeenCalled();
   });
 
@@ -65,7 +90,7 @@ describe('resolvePlatformProviderName', () => {
   );
 
   it('does not warn when AI_PROVIDER is unset', () => {
-    expect(resolvePlatformProviderName()).toBe('openai');
+    expect(resolvePlatformProviderName()).toBe('anthropic');
     expect(warn).not.toHaveBeenCalled();
   });
 });

@@ -59,8 +59,14 @@ export class OpenRouterProvider implements AIProvider {
       // enforcement, so degrade to a prompt-for-JSON fallback. `outputFormat`
       // is stripped from the upstream body (it is not an OpenRouter param) and
       // the response is validated against the schema before returning.
-      const { outputFormat, thinking, thinkingDisplay, cache, ...rest } =
-        request;
+      const {
+        outputFormat,
+        thinking,
+        thinkingDisplay,
+        cache,
+        signal,
+        ...rest
+      } = request;
 
       const body = {
         ...rest,
@@ -87,6 +93,7 @@ export class OpenRouterProvider implements AIProvider {
         {
           headers: this.getHeaders(),
           timeout: 30000,
+          ...(signal ? { signal } : {}),
         }
       );
       return outputFormat
@@ -112,10 +119,11 @@ export class OpenRouterProvider implements AIProvider {
             );
             const { OpenAIProvider } = await import('./openai-provider');
             const openai = new OpenAIProvider();
-            return openai.complete({
-              ...request,
-              model: openai.models.balanced,
-            });
+            const model = openai.models.balanced;
+            return {
+              ...(await openai.complete({ ...request, model })),
+              servedBy: { provider: 'openai', model },
+            };
           }
           throw new Error(message);
         } else if (error.request) {

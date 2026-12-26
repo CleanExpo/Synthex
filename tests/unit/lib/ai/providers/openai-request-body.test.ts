@@ -26,7 +26,6 @@
  */
 
 const mockChatCreate = jest.fn();
-const mockResponsesCreate = jest.fn();
 
 jest.mock('openai', () => {
   class APIError extends Error {
@@ -34,7 +33,6 @@ jest.mock('openai', () => {
   }
   class OpenAI {
     chat = { completions: { create: mockChatCreate } };
-    responses = { create: mockResponsesCreate };
   }
   return { __esModule: true, default: OpenAI, APIError };
 });
@@ -166,19 +164,27 @@ describe('SYN-1504 OpenAI request body', () => {
   });
 });
 
-describe('SYN-1504 campaign concept studio Responses body', () => {
+describe('SYN-1504 campaign concept studio on the OpenAI fallback', () => {
   const ORIGINAL_ENV = process.env;
 
+  beforeEach(() => mockChatCreate.mockReset());
   afterAll(() => {
     process.env = ORIGINAL_ENV;
   });
 
-  it('defaults to gpt-6-luna with reasoning off and the output cap', async () => {
+  it('sends the gpt-6-luna body when OpenAI is the only platform key', async () => {
     process.env = { ...ORIGINAL_ENV, OPENAI_API_KEY: 'sk-test-not-real' };
-    delete process.env.CAMPAIGN_CONCEPT_TEXT_MODEL;
-    delete process.env.OPENAI_TEXT_MODEL;
-    delete process.env.CAMPAIGN_CONCEPT_MAX_TOKENS;
-    mockResponsesCreate.mockRejectedValueOnce(new Error('stop after request'));
+    for (const name of [
+      ...OVERRIDES,
+      'AI_PROVIDER',
+      'ANTHROPIC_API_KEY',
+      'OPENROUTER_API_KEY',
+      'GOOGLE_AI_API_KEY',
+      'CAMPAIGN_CONCEPT_MAX_TOKENS',
+    ]) {
+      delete process.env[name];
+    }
+    mockChatCreate.mockRejectedValueOnce(new Error('stop after request'));
 
     let studio:
       | typeof import('@/lib/services/campaign-concept-studio')
@@ -195,13 +201,15 @@ describe('SYN-1504 campaign concept studio Responses body', () => {
         tone: 'friendly',
         channels: ['instagram'],
       })
-    ).rejects.toThrow('stop after request');
+    ).rejects.toThrow();
 
-    const body = mockResponsesCreate.mock.calls[0][0];
-    expect(body.model).toBe('gpt-6-luna');
-    expect(body.reasoning).toStrictEqual({ effort: 'none' });
-    expect(body.max_output_tokens).toBe(1400);
-    expect(body).not.toHaveProperty('temperature');
-    expect(body).not.toHaveProperty('max_tokens');
+    expect(mockChatCreate).toHaveBeenCalledTimes(1);
+    const { messages, ...body } = mockChatCreate.mock.calls[0][0];
+    expect(messages).toHaveLength(2);
+    expect(body).toStrictEqual({
+      model: 'gpt-6-luna',
+      reasoning_effort: 'none',
+      max_completion_tokens: 1400,
+    });
   });
 });

@@ -40,7 +40,7 @@ import type { EffectiveQueryFilter } from './types';
 async function refuseSuspendedOrg(
   organizationId: string,
   userId: string
-): Promise<string | null> {
+): Promise<WorkingBusiness> {
   const org = await prisma.organization.findUnique({
     where: { id: organizationId },
     select: { status: true },
@@ -50,10 +50,22 @@ async function refuseSuspendedOrg(
       userId,
       organizationId,
     });
-    return null;
+    return { organizationId: null, suspended: true };
   }
-  return organizationId;
+  return { organizationId, suspended: false };
 }
+
+/**
+ * The business a user is working in. `suspended` tells an offboarded business
+ * apart from a user who has none: both have no `organizationId`, but only the
+ * second may carry on without one.
+ */
+export interface WorkingBusiness {
+  organizationId: string | null;
+  suspended: boolean;
+}
+
+const NO_BUSINESS: WorkingBusiness = { organizationId: null, suspended: false };
 
 /**
  * SYN-1104 — re-verify a multi-business owner is still an active owner of an
@@ -99,6 +111,16 @@ async function isActiveOwnerOfOrg(
 export async function getEffectiveOrganizationId(
   userId: string
 ): Promise<string | null> {
+  return (await getWorkingBusiness(userId)).organizationId;
+}
+
+/**
+ * The same lookup as {@link getEffectiveOrganizationId}, for callers that let
+ * a user without a business carry on: they must stop when `suspended` is true.
+ */
+export async function getWorkingBusiness(
+  userId: string
+): Promise<WorkingBusiness> {
   try {
     const user = await prisma.user.findUnique({
       where: { id: userId },
@@ -113,7 +135,7 @@ export async function getEffectiveOrganizationId(
       logger.warn('User not found for effective organization lookup', {
         userId,
       });
-      return null;
+      return NO_BUSINESS;
     }
 
     // Multi-business owner: use their active organization if set.
@@ -155,7 +177,7 @@ export async function getEffectiveOrganizationId(
       );
       return user.organizationId
         ? refuseSuspendedOrg(user.organizationId, userId)
-        : null;
+        : NO_BUSINESS;
     }
 
     // Regular user: use their organization
@@ -183,7 +205,7 @@ export async function getEffectiveOrganizationId(
 
     // No organization context
     logger.debug('No organization context for user', { userId });
-    return null;
+    return NO_BUSINESS;
   } catch (error) {
     logger.error('Failed to get effective organization ID', {
       userId,

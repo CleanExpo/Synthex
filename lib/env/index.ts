@@ -37,6 +37,7 @@
  */
 
 import { z } from 'zod';
+import { PLATFORM_AI_KEY_NAMES } from '@/lib/ai/platform-keys';
 
 /** Security classification — mirrors lib/security/env-validator.ts. */
 export enum SecurityLevel {
@@ -136,7 +137,14 @@ const serverSchema = z.object({
     .optional(),
   ANTHROPIC_API_KEY: z
     .string()
-    .regex(/^sk-ant-/, 'Must start with sk-ant-')
+    .regex(
+      /^sk-ant-[A-Za-z0-9_-]{20,}$/,
+      'Must be sk-ant- followed by the full key'
+    )
+    .optional(),
+  GOOGLE_AI_API_KEY: z
+    .string()
+    .regex(/^[A-Za-z0-9._-]{20,}$/, 'Must be the full Google AI key')
     .optional(),
 
   // ── Application config (INTERNAL) ──────────────────────────────────────
@@ -169,6 +177,9 @@ interface EnvMeta {
   /** Optional default applied by `env` when the var is unset. */
   defaultValue?: string;
 }
+
+/** Listed in `missingRequired` when no platform AI provider has a key. */
+export const AI_KEY_REQUIREMENT = 'PLATFORM_AI_KEY';
 
 export const ENV_META: readonly EnvMeta[] = [
   // server — required
@@ -210,7 +221,7 @@ export const ENV_META: readonly EnvMeta[] = [
   },
   {
     key: 'OPENROUTER_API_KEY',
-    required: true,
+    required: false,
     securityLevel: SecurityLevel.SECRET,
     scope: 'server',
   },
@@ -229,6 +240,12 @@ export const ENV_META: readonly EnvMeta[] = [
   },
   {
     key: 'ANTHROPIC_API_KEY',
+    required: false,
+    securityLevel: SecurityLevel.SECRET,
+    scope: 'server',
+  },
+  {
+    key: 'GOOGLE_AI_API_KEY',
     required: false,
     securityLevel: SecurityLevel.SECRET,
     scope: 'server',
@@ -414,6 +431,17 @@ export function validateEnv(): EnvValidationResult {
     }
 
     configured.push(meta.key);
+  }
+
+  // Any one well-formed platform AI key is enough; none means AI is off.
+  if (!PLATFORM_AI_KEY_NAMES.some(name => configured.includes(name))) {
+    missingRequired.push(AI_KEY_REQUIREMENT);
+    errors.push({
+      key: AI_KEY_REQUIREMENT,
+      message: 'No platform AI provider has a key',
+      securityLevel: SecurityLevel.SECRET,
+      suggestion: 'Connect the platform AI account',
+    });
   }
 
   return {

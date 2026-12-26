@@ -38,6 +38,8 @@ import {
   governorRefusalResponse,
 } from '@/lib/ai/governed-generation';
 import { resolveOrgBrandSlug } from '@/lib/ai/governor-route-support';
+import { hasPlatformAIKey, NO_AI_KEY_MESSAGE } from '@/lib/ai/platform-keys';
+import { UsageMeter, receiptUsage } from '@/lib/ai/usage-meter';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60; // Prevent 504s on long-running LLM calls
@@ -67,17 +69,18 @@ export async function POST(request: NextRequest) {
   return withRateLimit(request, async () => {
     return requireApiKey(request, async userId => {
       try {
-        // 1. AI-key gate (mirror /api/ai/generate-content)
-        const userCreds = await getUserAICredentials(userId);
-        const platformKeyConfigured = !!(
-          process.env.OPENAI_API_KEY || process.env.OPENROUTER_API_KEY
-        );
+        // 1. The active brand, settled once: switching brand while this runs must
+        //    not put one brand's post on another brand's key.
+        const orgId = await getEffectiveOrganizationId(userId);
+
+        // AI-key gate (mirror /api/ai/generate-content)
+        const userCreds = await getUserAICredentials(userId, orgId);
+        const platformKeyConfigured = hasPlatformAIKey();
         if (!userCreds?.apiKey && !platformKeyConfigured) {
           return NextResponse.json(
             {
               error: 'AI service unavailable',
-              message:
-                'OPENAI_API_KEY is not configured. Set it in your environment variables or provide your own API key in Settings.',
+              message: NO_AI_KEY_MESSAGE,
             },
             { status: 503 }
           );
@@ -94,8 +97,7 @@ export async function POST(request: NextRequest) {
         }
         const intent = validation.data.intent?.trim() || undefined;
 
-        // 3. Resolve the active brand (multi-business aware)
-        const orgId = await getEffectiveOrganizationId(userId);
+        // 3. There must be an active brand
         if (!orgId) {
           return NextResponse.json(
             {
@@ -128,6 +130,8 @@ export async function POST(request: NextRequest) {
         ): Promise<
           ProviderCallResult<{ content: string; variations: string[] }>
         > => {
+          // Shared, so a branded attempt that failed is still on the receipt.
+          const meter = new UsageMeter();
           try {
             const branded = await ClientBrandedContentService.generate({
               orgId,
@@ -136,16 +140,15 @@ export async function POST(request: NextRequest) {
               prompt,
               contentType: 'post',
               tone: 'professional',
+              credential: governorCredentials(governor, userCreds),
+              meter,
             });
-            const tokens = branded.metadata?.tokensUsed ?? 0;
             return {
               data: {
                 content: branded.content,
                 variations: branded.variations,
               },
-              inputTokens: Math.round(tokens * 0.4),
-              outputTokens: Math.round(tokens * 0.6),
-              modelId: branded.model,
+              ...receiptUsage(branded.metadata.usageByModel, branded.model),
             };
           } catch (brandedError) {
             logger.warn(
@@ -176,7 +179,7 @@ export async function POST(request: NextRequest) {
               },
               governorCredentials(governor, userCreds),
               // The Governor receipt is this generation's only ledger row.
-              { costLedger: 'caller' }
+              { costLedger: 'caller', meter }
             );
             const receipt = generatorCallResult(generated);
             return {

@@ -61,11 +61,15 @@ export interface AICompletionRequest {
    * but still populate `parsed`.
    */
   outputFormat?: StructuredOutputFormat;
+  /** Cancels the request, and any retry of it, when aborted. */
+  signal?: AbortSignal;
 }
 
 export interface AICompletionResponse {
   id: string;
   model: string;
+  /** Set when another vendor answered instead, so the spend is put in the right place. */
+  servedBy?: { provider: 'openai'; model: string };
   choices: {
     message: {
       role: string;

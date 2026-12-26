@@ -115,6 +115,49 @@ describe('mapStatusIncident', () => {
     expect(row?.update.description).toBe('May 2026 core update');
   });
 
+  // Shape and wording from the dashboard's own December 2026 and January 2027 incidents.
+  const JAN_2027_PREANNOUNCED = {
+    id: 'fU879N8NogSGvAqh2dqp',
+    begin: '2026-12-16T18:00:00+00:00',
+    external_desc: 'January 2027 core update',
+    service_name: 'Ranking',
+    uri: 'incidents/fU879N8NogSGvAqh2dqp',
+    most_recent_update: { text: 'Preannounced the January 2027 core update' },
+    updates: [{ text: 'Preannounced the January 2027 core update' }],
+  };
+
+  it('gives a preannounced update no rollout start', () => {
+    const { mapStatusIncident } = loadFeed();
+    const row = mapStatusIncident(JAN_2027_PREANNOUNCED);
+    expect(row?.update.announcedAt).toEqual(new Date('2026-12-16T18:00:00Z'));
+    expect(row?.update.rolloutStart).toBeNull();
+    expect(row?.update.rolloutEnd).toBeNull();
+  });
+
+  it('starts a preannounced update on its stated release date', () => {
+    const { mapStatusIncident } = loadFeed();
+    const row = mapStatusIncident({
+      ...JAN_2027_PREANNOUNCED,
+      begin: '2026-11-24T15:02:00+00:00',
+      end: '2026-12-18T10:10:00+00:00',
+      external_desc: 'December 2026 core update',
+      most_recent_update: {
+        text: 'The rollout was complete as of December 18, 2026.',
+      },
+      updates: [
+        { text: 'The rollout was complete as of December 18, 2026.' },
+        {
+          when: '2026-12-16T16:35:47+00:00',
+          text: 'Released the December 2026 core update on December 2, 2026.',
+        },
+        { text: 'Preannounced the December 2026 core update' },
+      ],
+    });
+    expect(row?.update.announcedAt).toEqual(new Date('2026-11-24T15:02:00Z'));
+    expect(row?.update.rolloutStart).toEqual(new Date('2026-12-02T00:00:00Z'));
+    expect(row?.update.rolloutEnd).toEqual(new Date('2026-12-18T10:10:00Z'));
+  });
+
   it('keys non-ranking incidents by dashboard id as low-impact "other"', () => {
     const { mapStatusIncident } = loadFeed();
     const row = mapStatusIncident(SERVING_ISSUE);
@@ -237,7 +280,7 @@ describe('syncLiveAlgorithmUpdates', () => {
 describe('verified fallback list and retracted seeds', () => {
   it('contains only dashboard incidents and none of the retracted ids', () => {
     const { KNOWN_ALGORITHM_UPDATES, RETRACTED_SEED_IDS } = loadFeed();
-    expect(KNOWN_ALGORITHM_UPDATES).toHaveLength(18);
+    expect(KNOWN_ALGORITHM_UPDATES).toHaveLength(21);
     for (const u of KNOWN_ALGORITHM_UPDATES) {
       expect(u.sourceUrl).toMatch(
         /^https:\/\/status\.search\.google\.com\/incidents\/\w+$/

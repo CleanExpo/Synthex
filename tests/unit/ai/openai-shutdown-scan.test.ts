@@ -19,6 +19,9 @@ import { execFileSync } from 'child_process';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
+import { getLatestModel, getModel } from '@/lib/ai/model-registry';
+import { OPENAI_DEFAULT_TEXT_MODEL } from '@/lib/ai/providers/openai-provider';
+
 const SHUTDOWNS: Array<{ date: string; ids: string[] }> = [
   { date: '2027-01-06', ids: ['tts-1', 'tts-1-hd', 'gpt-4o-mini-tts'] },
   {
@@ -188,6 +191,19 @@ describe('SYN-1504 OpenAI shutdown scan', () => {
   it('no runtime file names an OpenAI model shutting down within 60 days of today', () => {
     const files = readRuntimeFiles();
     expect(findHits(files, dueIds(new Date()), DIRECT)).toEqual([]);
+  });
+
+  // The registry spells OpenAI's gpt-4o as gpt-4-o, which the text scan above
+  // cannot match, so its default is checked by value.
+  it('the registry default for OpenAI is the live fallback model, with a price', () => {
+    const latest = getLatestModel('openai').id;
+    expect(latest).toBe(OPENAI_DEFAULT_TEXT_MODEL);
+    expect(dueIds(new Date())).not.toContain(
+      latest.replace(/^gpt-4-o/, 'gpt-4o')
+    );
+    expect(
+      getModel('openai', OPENAI_DEFAULT_TEXT_MODEL)?.costPer1kTokens
+    ).toEqual({ input: 0.0001, output: 0.0005 });
   });
 
   it('OpenRouter-routed IDs for shutting-down models match the known list exactly', () => {

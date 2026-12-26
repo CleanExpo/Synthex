@@ -5,6 +5,12 @@
  */
 
 import { getAIProvider } from '@/lib/ai/providers';
+import {
+  UsageMeter,
+  totalUsage,
+  usageCostUsd,
+  type ModelUsage,
+} from '@/lib/ai/usage-meter';
 import type { AIProvider } from '@/lib/ai/providers';
 import { withAntiSlop } from '@/lib/ai/prompts/anti-slop-directive';
 import { withSocialPostVoice } from '@/lib/ai/prompts/social-post-voice';
@@ -40,14 +46,12 @@ export interface UserProviderCredentials {
  * pipeline_cost_ledger row for the same provider calls — one row per call.
  */
 export interface GenerateContentOptions {
+  /** The caller's meter, when this is one part of a larger governed call. */
+  meter?: UsageMeter;
   costLedger?: 'self' | 'caller';
 }
 
 /** Provider-reported token usage, summed over every call one generation made. */
-interface UsageMeter {
-  inputTokens: number;
-  outputTokens: number;
-}
 
 // Business context used to personalise the AI system prompt
 interface OrgContext {
@@ -146,6 +150,8 @@ export interface GeneratedContent {
     processingTime: number;
     /** Provider-reported usage summed over the generation's calls. */
     usage?: { inputTokens: number; outputTokens: number };
+    /** The same usage split by the model that spent it. */
+    usageByModel?: ModelUsage[];
   };
 }
 
@@ -187,10 +193,6 @@ export async function mapWithConcurrency<T, R>(
 export class AIContentGenerator {
   private get client(): AIProvider {
     return getAIProvider();
-  }
-
-  private get models() {
-    return this.client.models;
   }
 
   constructor() {
@@ -307,19 +309,9 @@ export class AIContentGenerator {
       this.buildPrompt(request, persona) +
       researchContext;
 
-    // Select appropriate model based on content type
-    const model = this.selectModel(request);
-
-    // Determine thinking effort (Anthropic direct only; ignored on other providers)
-    const thinkingEffort = request.thinkingEnabled
-      ? model.includes('opus')
-        ? THINKING_EFFORTS.max
-        : THINKING_EFFORTS.medium
-      : undefined;
-
     // Resolve which AI provider to use for this request.
     // User credentials take priority over the platform singleton.
-    const aiClient: AIProvider = userCredentials
+    const chosenClient: AIProvider = userCredentials
       ? getAIProvider({
           apiKey: userCredentials.apiKey,
           provider: userCredentials.provider as
@@ -330,7 +322,20 @@ export class AIContentGenerator {
         })
       : this.client;
 
-    const usage: UsageMeter = { inputTokens: 0, outputTokens: 0 };
+    // Counts every paid answer, including any the caller's meter already holds.
+    const meter = options.meter ?? new UsageMeter();
+    const aiClient = meter.watch(chosenClient);
+
+    // The model name comes from the client that is called. One vendor's model
+    // name means nothing to another vendor.
+    const model = this.selectModel(request, aiClient.models);
+
+    // Determine thinking effort (Anthropic direct only; ignored on other providers)
+    const thinkingEffort = request.thinkingEnabled
+      ? model.includes('opus')
+        ? THINKING_EFFORTS.max
+        : THINKING_EFFORTS.medium
+      : undefined;
 
     try {
       // Generate main content
@@ -341,8 +346,7 @@ export class AIContentGenerator {
         thinkingEffort,
         orgContext,
         request.orgId ?? null,
-        request.type,
-        usage
+        request.type
       );
 
       // Inject E-E-A-T layout signals for SEO articles (SYN-478)
@@ -378,8 +382,7 @@ export class AIContentGenerator {
         mainContent,
         request,
         aiClient,
-        orgContext,
-        usage
+        orgContext
       );
 
       // Extract hashtags and emojis
@@ -404,13 +407,31 @@ export class AIContentGenerator {
       const processingTime = Date.now() - startTime;
       const estimatedTokens = Math.round(mainContent.split(' ').length * 1.3);
 
+      // Measured when the provider reported it; a word count only when not.
+      const reported = meter.byModel();
+      const reportedTotal = totalUsage(reported);
+      const measured =
+        reportedTotal.inputTokens + reportedTotal.outputTokens > 0;
+      const usageByModel: ModelUsage[] = measured
+        ? reported
+        : [
+            {
+              provider: reported[0]?.provider,
+              modelId: model,
+              inputTokens: Math.round(estimatedTokens * 0.4),
+              outputTokens: Math.round(estimatedTokens * 0.6),
+            },
+          ];
+      const usage = totalUsage(usageByModel);
+
       // Instrument model metrics (SYN-486) — fire-and-forget
-      recordModelMetric({
-        modelId: model,
-        contentType: request.type,
-        tokens: estimatedTokens,
-        latencyMs: processingTime,
-      }).catch(() => {});
+      for (const part of usageByModel) {
+        recordModelMetric({
+          ...part,
+          contentType: request.type,
+          latencyMs: processingTime,
+        }).catch(() => {});
+      }
 
       // Org-attributed cost ledger row (SYN-MCP-003) — fire-and-forget,
       // never blocks or fails the generation. Skipped when the caller's
@@ -419,8 +440,9 @@ export class AIContentGenerator {
         recordGenerationCost(ctx, {
           pipelineName: 'content-generation',
           model,
-          inputTokens: Math.round(estimatedTokens * 0.4),
-          outputTokens: Math.round(estimatedTokens * 0.6),
+          ...usage,
+          costUsd: usageCostUsd(usageByModel),
+          provider: usageByModel[0]?.provider,
         }).catch(() => {});
       }
 
@@ -446,9 +468,10 @@ export class AIContentGenerator {
         metadata: {
           generatedAt: new Date(),
           model,
-          tokens: estimatedTokens,
+          tokens: usage.inputTokens + usage.outputTokens,
           processingTime,
-          usage: { ...usage },
+          usage: reportedTotal,
+          usageByModel: reported,
         },
       };
     } catch (error) {
@@ -707,8 +730,7 @@ Generate content that will maximize engagement and shares.
     thinking?: 'low' | 'medium' | 'high' | 'max',
     orgContext?: OrgContext | null,
     orgId?: string | null,
-    taskType?: string,
-    usage?: UsageMeter
+    taskType?: string
   ): Promise<string> {
     // 3-layer prompt system (SYN-515): prefer the layered Core+Client prompt when
     // the org has opted in (BrandOperatingSystem / ClientProfile). When it yields
@@ -755,11 +777,6 @@ Generate content that will maximize engagement and shares.
           : {}),
       });
 
-      if (usage && response.usage) {
-        usage.inputTokens += response.usage.prompt_tokens ?? 0;
-        usage.outputTokens += response.usage.completion_tokens ?? 0;
-      }
-
       const content = response.choices[0]?.message?.content;
       if (!content) {
         throw new Error('No content generated');
@@ -787,8 +804,7 @@ Generate content that will maximize engagement and shares.
     originalContent: string,
     request: ContentRequest,
     aiClient: AIProvider,
-    orgContext?: OrgContext | null,
-    usage?: UsageMeter
+    orgContext?: OrgContext | null
   ): Promise<ContentVariation[]> {
     const variations: ContentVariation[] = [];
 
@@ -812,13 +828,12 @@ Keep the same message but change the style and tone.
       try {
         const variation = await this.callAI(
           variationPrompt,
-          this.models.fast,
+          aiClient.models.fast,
           aiClient,
           undefined,
           orgContext ?? null,
           request.orgId ?? null,
-          request.type,
-          usage
+          request.type
         );
         variations.push({
           id: `var-${crypto.randomUUID()}`,
@@ -1017,14 +1032,17 @@ Keep the same message but change the style and tone.
   /**
    * Select appropriate AI model
    */
-  private selectModel(request: ContentRequest): string {
+  private selectModel(
+    request: ContentRequest,
+    models: AIProvider['models']
+  ): string {
     if (request.type === 'article' || request.length === 'long') {
-      return this.models.creative;
+      return models.creative;
     }
     if (request.platform === 'twitter' || request.length === 'short') {
-      return this.models.fast;
+      return models.fast;
     }
-    return this.models.balanced;
+    return models.balanced;
   }
 
   /**
@@ -1264,9 +1282,11 @@ function inferProvider(modelId: string): string {
  * Upsert weekly model usage metrics. Called fire-and-forget after each generation.
  */
 async function recordModelMetric(params: {
+  provider?: string;
   modelId: string;
   contentType: string;
-  tokens: number;
+  inputTokens: number;
+  outputTokens: number;
   latencyMs: number;
 }): Promise<void> {
   const weekStart = new Date();
@@ -1275,7 +1295,8 @@ async function recordModelMetric(params: {
   const day = weekStart.getUTCDay();
   weekStart.setUTCDate(weekStart.getUTCDate() - (day === 0 ? 6 : day - 1));
 
-  const provider = inferProvider(params.modelId);
+  const provider = params.provider ?? inferProvider(params.modelId);
+  const tokens = params.inputTokens + params.outputTokens;
 
   // Fetch cost from registry if available
   let costUsd = 0;
@@ -1286,11 +1307,9 @@ async function recordModelMetric(params: {
       params.modelId
     );
     if (config) {
-      const inputTokens = Math.round(params.tokens * 0.4);
-      const outputTokens = Math.round(params.tokens * 0.6);
       costUsd =
-        (inputTokens / 1000) * config.costPer1kTokens.input +
-        (outputTokens / 1000) * config.costPer1kTokens.output;
+        (params.inputTokens / 1000) * config.costPer1kTokens.input +
+        (params.outputTokens / 1000) * config.costPer1kTokens.output;
     }
   } catch {
     // Non-fatal — proceed without cost data
@@ -1306,7 +1325,7 @@ async function recordModelMetric(params: {
     },
     update: {
       requestCount: { increment: 1 },
-      totalTokens: { increment: params.tokens },
+      totalTokens: { increment: tokens },
       totalCostUsd: { increment: costUsd },
       avgLatencyMs: params.latencyMs,
     },
@@ -1315,7 +1334,7 @@ async function recordModelMetric(params: {
       provider,
       contentType: params.contentType,
       requestCount: 1,
-      totalTokens: params.tokens,
+      totalTokens: tokens,
       totalCostUsd: costUsd,
       avgLatencyMs: params.latencyMs,
       weekStart,

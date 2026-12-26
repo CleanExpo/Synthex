@@ -1,4 +1,5 @@
-import OpenAI from 'openai';
+import { getAIProvider } from '@/lib/ai/providers';
+import { hasPlatformAIKey, NO_AI_KEY_MESSAGE } from '@/lib/ai/platform-keys';
 import { z } from 'zod';
 
 import {
@@ -10,10 +11,6 @@ import {
   selectImageModel,
 } from '@/lib/services/ai/image/registry';
 import { systemGenerationContext } from '@/lib/ai/generation-context';
-import {
-  OPENAI_DEFAULT_TEXT_MODEL,
-  openAIResponsesParams,
-} from '@/lib/ai/providers/openai-provider';
 
 import {
   CAMPAIGN_STUDIO_CHANNELS,
@@ -24,10 +21,6 @@ import {
   type CampaignStudioResponse,
 } from '@/lib/types/campaign-concept-studio';
 
-const textModel =
-  process.env.CAMPAIGN_CONCEPT_TEXT_MODEL ||
-  process.env.OPENAI_TEXT_MODEL ||
-  OPENAI_DEFAULT_TEXT_MODEL;
 /**
  * The image model this workflow REPORTS. generateImage is called without a
  * model, so it grounds on owned references and the image registry picks the
@@ -128,46 +121,8 @@ function parseImageDimensions(): { width: number; height: number } {
   };
 }
 
-function extractResponsesText(response: unknown): string {
-  const data = response as {
-    output_text?: unknown;
-    output?: Array<{ content?: unknown; text?: string }>;
-  };
-
-  if (typeof data.output_text === 'string' && data.output_text.trim()) {
-    return data.output_text;
-  }
-
-  if (!Array.isArray(data.output)) {
-    return '';
-  }
-
-  const collected = data.output
-    .map(item => {
-      if (!item) return '';
-      if (typeof item.text === 'string') return item.text;
-      if (typeof (item.content as unknown) === 'string')
-        return item.content as string;
-
-      if (Array.isArray(item.content)) {
-        return item.content
-          .map((part: { text?: unknown }) => {
-            if (typeof part?.text === 'string') return part.text;
-            return '';
-          })
-          .join('');
-      }
-
-      return '';
-    })
-    .filter(Boolean)
-    .join('\n');
-
-  return collected;
-}
-
 function coerceImageJson(rawText: string): string {
-  const fenced = rawText.match(/```json\s*([\s\S]*?)\s*```/i);
+  const fenced = rawText.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
   if (fenced?.[1]) {
     return fenced[1].trim();
   }
@@ -246,12 +201,12 @@ export async function generateCampaignConceptStudio(
 ): Promise<CampaignStudioResponse> {
   const validated = campaignConceptStudioRequestSchema.parse(payload);
 
-  const key = process.env.OPENAI_API_KEY;
-  if (!key) {
-    throw new Error('OPENAI_API_KEY is not configured.');
+  if (!hasPlatformAIKey()) {
+    throw new Error(NO_AI_KEY_MESSAGE);
   }
 
-  const openai = new OpenAI({ apiKey: key });
+  const ai = getAIProvider();
+  const textModel = ai.models.balanced;
   const { width, height } = parseImageDimensions();
   const generationContext = systemGenerationContext(options?.organizationId, {
     userId: options?.userId || 'system',
@@ -259,21 +214,25 @@ export async function generateCampaignConceptStudio(
     autonomyLevel: 'manual',
   });
 
-  const textResponse = await openai.responses.create({
+  const textResponse = await ai.complete({
     model: textModel,
-    ...openAIResponsesParams(textModel),
-    input: buildPrompt(validated),
-    instructions:
-      'You are writing for a professional marketing workflow. Be concise, practical and production-ready.',
-    max_output_tokens:
+    messages: [
+      {
+        role: 'system',
+        content:
+          'You are writing for a professional marketing workflow. Be concise, practical and production-ready.',
+      },
+      { role: 'user', content: buildPrompt(validated) },
+    ],
+    max_tokens:
       Number.isFinite(maxOutputTokens) && maxOutputTokens > 0
         ? maxOutputTokens
         : 1400,
   });
 
-  const rawText = extractResponsesText(textResponse);
+  const rawText = textResponse.choices[0]?.message?.content?.trim();
   if (!rawText) {
-    throw new Error('OpenAI Responses API returned empty output.');
+    throw new Error('AI returned empty output.');
   }
 
   let parsedPayload;
@@ -285,7 +244,7 @@ export async function generateCampaignConceptStudio(
   } catch (error) {
     if (error instanceof z.ZodError) {
       throw new Error(
-        `OpenAI response validation failed: ${error.issues.map(item => item.message).join('; ')}`
+        `AI response validation failed: ${error.issues.map(item => item.message).join('; ')}`
       );
     }
 
@@ -346,33 +305,9 @@ export async function generateCampaignConceptStudio(
       imageModel,
     },
     usage: {
-      inputTokens: (
-        textResponse as {
-          usage?: {
-            input_tokens?: number;
-            output_tokens?: number;
-            total_tokens?: number;
-          };
-        }
-      ).usage?.input_tokens,
-      outputTokens: (
-        textResponse as {
-          usage?: {
-            input_tokens?: number;
-            output_tokens?: number;
-            total_tokens?: number;
-          };
-        }
-      ).usage?.output_tokens,
-      totalTokens: (
-        textResponse as {
-          usage?: {
-            input_tokens?: number;
-            output_tokens?: number;
-            total_tokens?: number;
-          };
-        }
-      ).usage?.total_tokens,
+      inputTokens: textResponse.usage?.prompt_tokens,
+      outputTokens: textResponse.usage?.completion_tokens,
+      totalTokens: textResponse.usage?.total_tokens,
     },
   };
 }

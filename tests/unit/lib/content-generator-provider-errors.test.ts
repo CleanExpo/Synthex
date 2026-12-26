@@ -29,6 +29,7 @@ function clearProviderKeys() {
   delete process.env.OPENAI_API_KEY;
   delete process.env.OPENROUTER_API_KEY;
   delete process.env.ANTHROPIC_API_KEY;
+  delete process.env.GOOGLE_AI_API_KEY;
 }
 
 afterEach(() => {
@@ -47,7 +48,9 @@ describe('ContentGeneratorService — no provider key configured', () => {
     await expect(svc.generateWithAI('hello')).rejects.toBeInstanceOf(
       ProviderConfigError
     );
-    await expect(svc.generateWithAI('hello')).rejects.toThrow(/OPENAI_API_KEY/);
+    await expect(svc.generateWithAI('hello')).rejects.toThrow(
+      /AI is not connected/
+    );
   });
 
   it('generateContent throws ProviderConfigError instead of returning blank variations', async () => {
@@ -70,9 +73,8 @@ describe('ContentGeneratorService — provider key present', () => {
         complete: jest.fn().mockRejectedValue(new Error('upstream 500')),
       }),
     }));
-    const { ContentGeneratorService: SvcWithMock } = await import(
-      '@/lib/services/content-generator'
-    );
+    const { ContentGeneratorService: SvcWithMock } =
+      await import('@/lib/services/content-generator');
     const svc = new SvcWithMock();
     // Asserting on the error name (not instanceof) avoids the dual-module-copy
     // identity mismatch introduced by jest.resetModules() + dynamic import.
@@ -91,9 +93,8 @@ describe('ContentGeneratorService — provider key present', () => {
         }),
       }),
     }));
-    const { ContentGeneratorService: SvcWithMock } = await import(
-      '@/lib/services/content-generator'
-    );
+    const { ContentGeneratorService: SvcWithMock } =
+      await import('@/lib/services/content-generator');
     const svc = new SvcWithMock();
     await expect(svc.generateWithAI('hello')).resolves.toBe('generated text');
   });

@@ -5,6 +5,7 @@
 
 import { db } from '@/lib/platform/client';
 import { stripBannedPhrases } from '@/lib/content/banned-phrases';
+import { hasPlatformAIKey, NO_AI_KEY_MESSAGE } from '@/lib/ai/platform-keys';
 
 /**
  * Base class for AI-provider problems that callers should surface to the user
@@ -206,23 +207,6 @@ const CONTENT_TEMPLATES = {
 };
 
 export class ContentGeneratorService {
-  private apiKey: string | null = null;
-  private provider: 'openai' | 'anthropic' = 'openai';
-
-  constructor() {
-    // Initialize with environment variables — prefer OpenAI (OpenAI-only
-    // direction). OPENROUTER_API_KEY is kept only as a legacy fallback so an
-    // existing OpenRouter deployment is not broken; new deployments use OpenAI.
-    this.apiKey =
-      process.env.OPENAI_API_KEY ||
-      process.env.OPENROUTER_API_KEY ||
-      process.env.ANTHROPIC_API_KEY ||
-      null;
-    // AI generation always routes through the shared provider factory, which
-    // defaults to OpenAI; this flag is retained for backward compatibility.
-    this.provider = 'openai';
-  }
-
   /**
    * Generate content based on parameters
    */
@@ -339,7 +323,7 @@ export class ContentGeneratorService {
     persona: ContentPersona
   ): Promise<string> {
     // Use AI to rewrite in persona's voice if available
-    if (this.apiKey && persona?.attributes) {
+    if (hasPlatformAIKey() && persona?.attributes) {
       const prompt = `Rewrite the following content in a ${persona.attributes.tone} tone with a ${persona.attributes.style} style:
 
 "${content}"
@@ -463,10 +447,8 @@ Maintain the core message but adapt the voice to be ${persona.attributes.emotion
     content: string,
     count: number
   ): Promise<string[]> {
-    if (!this.apiKey) {
-      throw new ProviderConfigError(
-        'AI API key not configured. Content variations require an API key. Configure OPENAI_API_KEY in environment variables or your own key in Settings.'
-      );
+    if (!hasPlatformAIKey()) {
+      throw new ProviderConfigError(NO_AI_KEY_MESSAGE);
     }
 
     const variations: string[] = [];
@@ -489,17 +471,15 @@ Maintain the core message but adapt the voice to be ${persona.attributes.emotion
   /**
    * Generate AI-powered content via the shared provider factory.
    *
-   * Synthex is OpenAI-only by default (the factory resolves OpenAI unless
-   * AI_PROVIDER overrides it), so this no longer hard-depends on OpenRouter.
+   * The factory resolves Claude unless AI_PROVIDER names another provider that
+   * has a key.
    */
   async generateWithAI(
     prompt: string,
     maxTokens: number = 500
   ): Promise<string> {
-    if (!this.apiKey) {
-      throw new ProviderConfigError(
-        'AI API key not configured. Content generation requires an API key. Configure OPENAI_API_KEY in environment variables or your own key in Settings.'
-      );
+    if (!hasPlatformAIKey()) {
+      throw new ProviderConfigError(NO_AI_KEY_MESSAGE);
     }
 
     try {
@@ -539,9 +519,7 @@ Maintain the core message but adapt the voice to be ${persona.attributes.emotion
         throw error;
       }
       const message = error instanceof Error ? error.message : 'Unknown error';
-      throw new ProviderUnavailableError(
-        `AI generation failed: ${message}`
-      );
+      throw new ProviderUnavailableError(`AI generation failed: ${message}`);
     }
   }
 

@@ -41,7 +41,7 @@ diagnose algorithm impacts, and execute recovery strategies.
 | -------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Orchestrator   | `lib/sentinel/sentinel-agent.ts`                                 | `runSentinelCheck(userId, orgId)` — full check: seed updates, resolve site URL, check health, run alerts                                                                                                                                                                                       |
 |                |                                                                  | `runSentinelCheckForAllUsers()` — batch check for cron (limit 100 users)                                                                                                                                                                                                                       |
-| Algorithm Feed | `lib/sentinel/algorithm-feed.ts`                                 | `KNOWN_ALGORITHM_UPDATES` (18 official updates since March 2024, offline fallback), `syncLiveAlgorithmUpdates()` (Google Search Status Dashboard feed, 6 h throttle), `getAlgorithmFeedStatus()`, `seedAlgorithmUpdates()`, `getRecentUpdates(days)`, `getActiveRollouts()`, `getAllUpdates()` |
+| Algorithm Feed | `lib/sentinel/algorithm-feed.ts`                                 | `KNOWN_ALGORITHM_UPDATES` (21 official updates since March 2024, offline fallback), `syncLiveAlgorithmUpdates()` (Google Search Status Dashboard feed, 6 h throttle), `getAlgorithmFeedStatus()`, `seedAlgorithmUpdates()`, `getRecentUpdates(days)`, `getActiveRollouts()`, `getAllUpdates()` |
 | Health Checker | `lib/sentinel/health-checker.ts`                                 | `checkSiteHealth(siteUrl, userId, orgId)` — score 0-100 from GSC + PSI data                                                                                                                                                                                                                    |
 |                |                                                                  | `getSnapshotHistory(userId, siteUrl, days)`, `getLatestSnapshot(userId, siteUrl)`                                                                                                                                                                                                              |
 | Alert Engine   | `lib/sentinel/alert-engine.ts`                                   | `runAlertEngine(current, previous, recentUpdates, thresholds)` — compares snapshots, emits alerts                                                                                                                                                                                              |
@@ -73,10 +73,11 @@ From `DEFAULT_THRESHOLDS` in `lib/sentinel/types.ts`:
 
 - **What it targets**: broad quality, relevance, and authority reassessment
 - **Symptoms**: gradual ranking shifts across multiple pages; can be positive or negative
-- **Diagnosis**: compare GSC analytics 28 days before vs after rollout start; check page-level changes
-- **Recovery**: improve content quality, demonstrate E-E-A-T, add original research; recovery typically occurs at next core update (3-6 months)
-- **Timeline**: rollout 2-4 weeks; recovery at next core update cycle
-- **Known updates in fallback**: March 2024, August 2024, November 2024, December 2024, March 2025, June 2025, December 2025, March 2026, May 2026
+- **Diagnosis**: wait a full week after the rollout ends, then compare that week with the week before it started (Google's own method, developers.google.com/search/docs/appearance/core-updates). Add the same weeks last year when a holiday falls in either one. Then check page-level changes
+- **Recovery**: improve the pages that lost most, then merge near copies. Delete only what cannot be saved: Google calls deletion a last resort, and zero clicks alone is not a reason. Recovery can take months and is never promised
+- **Timeline**: rollout up to about 3 weeks; some changes show only after a later core update
+- **Preannounced updates**: since November 2026 Google announces some updates weeks early. `rolloutStart` is null until it posts the release, so no drop may be blamed on one. On 25/12/2026 the January 2027 core update was announced (focus: freshness, longer and more complex searches) and not released
+- **Known updates in fallback**: March 2024, August 2024, November 2024, December 2024, March 2025, June 2025, December 2025, March 2026, May 2026, November 2026, December 2026
 
 ### Spam Updates
 
@@ -85,14 +86,14 @@ From `DEFAULT_THRESHOLDS` in `lib/sentinel/types.ts`:
 - **Diagnosis**: check for manual actions in GSC; review content for auto-generated or scraped patterns
 - **Recovery**: remove or substantially rewrite flagged content; submit reconsideration request
 - **Timeline**: rollout 1-2 weeks; recovery after reconsideration (weeks to months)
-- **Known updates in fallback**: March 2024, June 2024, December 2024, August 2025, March 2026, June 2026, August 2026, September 2026
+- **Known updates in fallback**: March 2024, June 2024, December 2024, August 2025, March 2026, June 2026, August 2026, September 2026, December 2026
 - **Policy**: site reputation abuse policy updated 28/08/2026; scaled content abuse covers mass generation without added value, AI-assisted or not `[VERIFIED]`
 
 ### Helpful content (no longer a separate update)
 
 - **Status**: since the March 2024 core update Google assesses helpfulness inside its core ranking systems: "There's no longer one signal or system used to do this" `[VERIFIED: developers.google.com/search/blog/2024/03/core-update-spam-policies]`. There are no standalone helpful content updates to wait for.
 - **Diagnosis**: treat helpfulness drops as core-update impact; audit for pages that add no unique value, are thin, or target keywords without genuine expertise
-- **Recovery**: improve or remove unhelpful pages; show firsthand experience; E-E-A-T is guidance, not a specific ranking factor `[VERIFIED]`
+- **Recovery**: improve or merge unhelpful pages, and remove one only as a last resort; show firsthand experience; E-E-A-T is guidance, not a specific ranking factor `[VERIFIED]`
 - **Retracted**: an earlier fallback list carried an invented "February 2026 helpful content update"; it never existed and is hidden by `RETRACTED_SEED_IDS`
 
 ### Link Spam Updates
@@ -131,7 +132,8 @@ Sentinel alert triggered
          |      |
          |      +--> Cross-reference: which pages lost the most?
          |             fetchAnalytics with dimensions: ['page']
-         |             Compare 28 days before vs during rollout
+         |             Compare the first full week after the rollout ends
+         |             with the week before it started
          |
          +--> traffic-drop (no active rollout)
          |      |
@@ -180,10 +182,10 @@ Protect against future algorithm impacts:
 - [ ] **No link schemes** — no purchased links, no PBN links, no excessive reciprocal links
 - [ ] **AI content human-reviewed** — all AI-generated content edited and verified by a human
 - [ ] **No fake or gated reviews** — genuine reviews only, never incentivised with discounts
-- [ ] **Accurate schema markup** — LocalBusiness, FAQ, HowTo as appropriate; no misleading markup
+- [ ] **Accurate schema markup** — LocalBusiness and types that match the visible page; no FAQ or HowTo markup for rich results, which Google no longer shows
 - [ ] **Mobile parity** — mobile version has same content as desktop
 - [ ] **Sentinel + GSC monitor running daily** — automated detection of regressions
-- [ ] **Regular content audit** — remove or improve thin, outdated, or duplicate pages quarterly
+- [ ] **Regular content audit** — improve or merge thin, outdated or duplicate pages quarterly; delete as a last resort
 
 ## Health Score Interpretation
 
@@ -220,7 +222,7 @@ Computed by `computeHealthScore()` in `lib/sentinel/health-checker.ts`:
 The live feed picks up new Google Search Status Dashboard incidents automatically. Only update the offline fallback, and only from the dashboard itself (never from a blog or memory):
 
 1. Add entry to `KNOWN_ALGORITHM_UPDATES` in `lib/sentinel/algorithm-feed.ts` with the dashboard's UTC begin/end and `status.search.google.com/incidents/<id>` URL
-2. Include: `name`, `updateType`, `announcedAt`, `rolloutStart`, `rolloutEnd` (null if ongoing), `impactLevel`, `description`, `sourceUrl`
+2. Include: `name`, `updateType`, `announcedAt`, `rolloutStart` (the release date, not the announcement), `rolloutEnd` (null if ongoing), `impactLevel`, `description`, `sourceUrl`
 3. The `seedAlgorithmUpdates()` function will upsert it on next cron run
 4. Set `rolloutEnd` once Google confirms the rollout is complete
 

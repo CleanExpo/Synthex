@@ -71,13 +71,20 @@ export async function POST(
       byokApiKey
     );
 
-    // Save nomination draft back to the award record
-    await prisma.awardListing.update({
-      where: { id },
-      data: { nominationDraft: draft.body },
-    });
+    // The template is only a stand-in for when AI is unavailable. It never
+    // replaces a draft the user already has.
+    // Nothing replaces a draft that changed while this one was being written:
+    // the write only happens if the draft is still the one read above.
+    let saved = false;
+    if (draft.isAiGenerated || !award.nominationDraft?.trim()) {
+      const { count } = await prisma.awardListing.updateMany({
+        where: { id, userId, nominationDraft: award.nominationDraft },
+        data: { nominationDraft: draft.body },
+      });
+      saved = count === 1;
+    }
 
-    return NextResponse.json({ draft });
+    return NextResponse.json({ draft, saved });
   } catch (err) {
     console.error('[POST /api/awards/[id]/generate-nomination]', err);
     return NextResponse.json(

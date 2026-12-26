@@ -8994,7 +8994,7 @@
         ],
         "x-synthex-schema": "none",
         "x-synthex-success": "unresolved",
-        "x-synthex-success-reason": "returns Math.min(), execute(), generatorCallResult(), governedData(), governorRefusalResponse(), variable lo"
+        "x-synthex-success-reason": "returns Math.min(), execute(), generatorCallResult(), governedData(), governorRefusalResponse(), suspendedBusinessResponse()"
       },
       "post": {
         "operationId": "post_ai_generate_content",
@@ -97069,6 +97069,11 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "basedOn": {
+                    "maxLength": 64,
+                    "minLength": 1,
+                    "type": "string"
+                  },
                   "newPrompt": {
                     "maxLength": 5000,
                     "minLength": 1,
@@ -97088,7 +97093,8 @@
                 "required": [
                   "templateId",
                   "stepIndex",
-                  "newPrompt"
+                  "newPrompt",
+                  "basedOn"
                 ],
                 "type": "object"
               }
@@ -97139,6 +97145,16 @@
               }
             },
             "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Conflict"
           },
           "500": {
             "content": {

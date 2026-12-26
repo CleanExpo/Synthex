@@ -51,7 +51,11 @@ describe('lib/env — typed Zod environment module', () => {
       expect(result.errors).toHaveLength(0);
       expect(result.missingRequired).toHaveLength(0);
       expect(result.configured).toEqual(
-        expect.arrayContaining(['DATABASE_URL', 'JWT_SECRET', 'OPENROUTER_API_KEY'])
+        expect.arrayContaining([
+          'DATABASE_URL',
+          'JWT_SECRET',
+          'OPENROUTER_API_KEY',
+        ])
       );
     });
   });
@@ -84,11 +88,41 @@ describe('lib/env — typed Zod environment module', () => {
         expect.arrayContaining([
           'DATABASE_URL',
           'JWT_SECRET',
-          'OPENROUTER_API_KEY',
+          'PLATFORM_AI_KEY',
         ])
       );
     });
   });
+
+  it.each([
+    ['OPENROUTER_API_KEY', 'bad'],
+    ['ANTHROPIC_API_KEY', 'sk-ant-'],
+    ['ANTHROPIC_API_KEY', 'sk-ant-short'],
+    ['OPENAI_API_KEY', 'sk-'],
+    ['GOOGLE_AI_API_KEY', 'x'],
+    ['GOOGLE_AI_API_KEY', ' '.repeat(30)],
+  ])('a badly formed %s (%j) does not count as having one', (name, value) => {
+    const e = validEnv();
+    delete e.OPENROUTER_API_KEY;
+    Object.assign(process.env, e, { [name]: value });
+    expect(loadEnvModule().validateEnv().missingRequired).toEqual([
+      'PLATFORM_AI_KEY',
+    ]);
+  });
+
+  it.each([
+    ['ANTHROPIC_API_KEY', `sk-ant-${'x'.repeat(20)}`],
+    ['OPENAI_API_KEY', `sk-${'x'.repeat(20)}`],
+    ['GOOGLE_AI_API_KEY', 'x'.repeat(39)],
+  ])(
+    '%s alone satisfies the AI requirement (no OpenRouter key needed)',
+    (name, value) => {
+      const e = validEnv();
+      delete e.OPENROUTER_API_KEY;
+      Object.assign(process.env, e, { [name]: value });
+      expect(loadEnvModule().validateEnv().missingRequired).toEqual([]);
+    }
+  );
 
   describe('validateEnv() — present but invalid format', () => {
     it('reports a format error for a present-but-malformed required var', () => {
@@ -109,7 +143,9 @@ describe('lib/env — typed Zod environment module', () => {
       Object.assign(process.env, validEnv());
       const { validateEnv } = loadEnvModule();
       const result = validateEnv();
-      expect(result.errors.find(x => x.key === 'OPENAI_API_KEY')).toBeUndefined();
+      expect(
+        result.errors.find(x => x.key === 'OPENAI_API_KEY')
+      ).toBeUndefined();
     });
   });
 
@@ -228,7 +264,9 @@ describe('lib/env — typed Zod environment module', () => {
       const mod = loadEnvModule();
       const c = healthCounts(mod);
       expect(c.missingRequired).toBeGreaterThan(0); // → 'unhealthy'
-      expect(c.totalDefined).toBe(c.totalRequired + (c.totalDefined - c.totalRequired));
+      expect(c.totalDefined).toBe(
+        c.totalRequired + (c.totalDefined - c.totalRequired)
+      );
     });
 
     it('drives "healthy" with warnings when only optional vars are unset', () => {

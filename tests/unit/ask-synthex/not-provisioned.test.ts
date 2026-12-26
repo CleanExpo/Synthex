@@ -37,13 +37,18 @@ jest.mock('@/lib/auth/with-auth', () => ({
 jest.mock('@/lib/rate-limit/rate-limiter', () => ({
   withRateLimit: (_req: unknown, fn: () => unknown) => fn(),
 }));
-// The provider SDK is the faked boundary; the router and Governor run for real.
+// The provider is the faked boundary; the router and Governor run for real.
 const mockRoutedCall = jest.fn();
-jest.mock('@anthropic-ai/sdk', () => ({
-  __esModule: true,
-  default: class {
-    messages = { create: (...a: unknown[]) => mockRoutedCall(...a) };
-  },
+jest.mock('@/lib/ai/providers', () => ({
+  resolvePlatformProviderName: () => 'anthropic',
+  getAIProvider: () => ({
+    models: {
+      fast: 'claude-haiku-4-5-20251001',
+      balanced: 'claude-sonnet-5',
+      premium: 'claude-opus-4-8',
+    },
+    complete: (...a: unknown[]) => mockRoutedCall(...a),
+  }),
 }));
 jest.mock('@/lib/logger', () => ({
   logger: {
@@ -59,8 +64,8 @@ jest.mock('@/lib/encryption/api-key-encryption', () => ({
 
 function sdkText(text: string) {
   return {
-    content: [{ type: 'text', text }],
-    usage: { input_tokens: 10, output_tokens: 5 },
+    choices: [{ message: { content: text } }],
+    usage: { prompt_tokens: 10, completion_tokens: 5 },
   };
 }
 const mockRecordScoreIssued = jest.fn();
@@ -126,6 +131,28 @@ describe('POST /api/ask-synthex — not-provisioned stores', () => {
     expect(
       mockPrisma.platformPost.findMany.mock.calls[0][0].where.connection
     ).toEqual({ organizationId: 'org-A' });
+  });
+});
+
+describe('POST /api/ask-synthex — an empty answer moves up a tier', () => {
+  it('names the tier that answered and bills both attempts at their own rate', async () => {
+    const used = (text: string) => ({
+      choices: [{ message: { content: text } }],
+      usage: { prompt_tokens: 900, completion_tokens: 100 },
+    });
+    mockRoutedCall
+      .mockResolvedValueOnce(used(''))
+      .mockResolvedValueOnce(used('Post on Tuesdays.'));
+    const res = await ask('My post count?');
+    expect((await res.json()).model).toBe('sonnet');
+    const { data } = mockPrisma.pipelineCostLedger.create.mock.calls[0][0];
+    expect(data).toMatchObject({
+      model: 'claude-sonnet-5',
+      inputTokens: 1800,
+      outputTokens: 200,
+    });
+    // Haiku 0.0014 + Sonnet 0.0028
+    expect(Number(data.costUsd)).toBeCloseTo(0.0042, 6);
   });
 });
 

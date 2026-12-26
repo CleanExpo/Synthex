@@ -16,6 +16,7 @@ import { logger } from '@/lib/logger';
 import { getAIProvider } from '@/lib/ai/providers';
 import type { AIProvider } from '@/lib/ai/providers';
 import { hasPlatformAIKey } from '@/lib/ai/platform-keys';
+import { getEffectiveOrganizationId } from '@/lib/multi-business/business-scope';
 
 /**
  * Maps our credential provider names to the provider factory names.
@@ -37,42 +38,64 @@ const PROVIDER_MAP: Record<string, string> = {
  *
  * @param userId - Authenticated user ID
  * @param provider - Provider name ('openrouter', 'anthropic', 'google', 'openai')
+ * @param organizationId - The business the work is for. Left out, it is the one
+ *   the user is working in now. A key saved for another business is never used:
+ *   that business would pay, and would see, work that is not its own. A key
+ *   saved with no business is the user's own and always allowed.
  * @returns Decrypted API key string, or null if no valid key is stored
  */
 export async function getUserProviderApiKey(
   userId: string,
-  provider: string
+  provider: string,
+  organizationId?: string | null
 ): Promise<string | null> {
   try {
-    const credential = await prisma.aPICredential.findFirst({
+    const business =
+      organizationId === undefined
+        ? await getEffectiveOrganizationId(userId)
+        : organizationId;
+    const rows = await prisma.aPICredential.findMany({
       where: {
         userId,
         provider,
         isActive: true,
         revokedAt: null,
+        OR: [
+          { organizationId: null },
+          ...(business ? [{ organizationId: business }] : []),
+        ],
       },
       orderBy: { createdAt: 'desc' }, // Most recently added key wins
     });
-
-    if (!credential) {
-      return null;
+    // The business's keys before the person's own.
+    const candidates = [
+      ...rows.filter(r => r.organizationId !== null),
+      ...rows.filter(r => r.organizationId === null),
+    ];
+    for (const credential of candidates) {
+      // A key explicitly validated and found invalid must NOT be used: sending
+      // it wastes a call and (for mis-provider'd keys) risks transmitting the
+      // secret to the wrong endpoint. The next key may still be good.
+      if (credential.isValid === false && credential.lastValidatedAt) {
+        logger.warn('Skipping user API key previously marked invalid', {
+          userId,
+          provider,
+          credentialId: credential.id,
+        });
+        continue;
+      }
+      try {
+        return decryptApiKey(credential.encryptedKey);
+      } catch (error) {
+        logger.error('User API key cannot be decrypted; trying the next', {
+          userId,
+          provider,
+          credentialId: credential.id,
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
     }
-
-    // A key explicitly validated and found invalid must NOT be used: sending a
-    // known-bad key wastes provider calls and (for mis-provider'd keys) risks
-    // transmitting the secret to the wrong endpoint. Refuse and let the caller
-    // fall through / prompt the user to reconnect.
-    if (credential.isValid === false && credential.lastValidatedAt) {
-      logger.warn('Skipping user API key previously marked invalid', {
-        userId,
-        provider,
-        credentialId: credential.id,
-      });
-      return null;
-    }
-
-    const decryptedKey = decryptApiKey(credential.encryptedKey);
-    return decryptedKey;
+    return null;
   } catch (error) {
     logger.error('Failed to retrieve user API credential', {
       userId,
@@ -96,13 +119,18 @@ export function resolveProviderName(userProvider: string): string {
  * Falls through providers in preference order if the primary has no key.
  */
 export async function getUserAICredentials(
-  userId: string
+  userId: string,
+  organizationId?: string | null
 ): Promise<{ provider: string; apiKey: string } | null> {
+  const business =
+    organizationId === undefined
+      ? await getEffectiveOrganizationId(userId)
+      : organizationId;
   // Try providers in order of preference
   const providerOrder = ['openrouter', 'anthropic', 'google', 'openai'];
 
   for (const provider of providerOrder) {
-    const key = await getUserProviderApiKey(userId, provider);
+    const key = await getUserProviderApiKey(userId, provider, business);
     if (key) {
       return {
         provider: resolveProviderName(provider),

@@ -60,6 +60,26 @@ export interface ModelConfig {
 const LATEST_MODELS: Record<AIProvider, ModelConfig[]> = {
   openai: [
     {
+      // SYN-1504: the replacement OpenAI names for gpt-4o and gpt-4o-mini, which
+      // shut down 14/01/2027. Newest 'latest' entry, so getLatestModel('openai')
+      // returns it. Price, context window and features per
+      // https://developers.openai.com/api/docs/models/gpt-6-luna; released
+      // "Sep 22" per https://developers.openai.com/api/docs/changelog (both read
+      // 26/12/2026). Prompts over 272K input tokens cost more than this rate.
+      id: 'gpt-6-luna',
+      provider: 'openai',
+      name: 'GPT-6 Luna',
+      releaseDate: new Date('2026-09-22'),
+      tier: 'latest',
+      capabilities: ['text', 'vision', 'tools', 'streaming'],
+      contextWindow: 1050000,
+      costPer1kTokens: { input: 0.0001, output: 0.0005 },
+      supportsVision: true,
+      supportsTools: true,
+      supportsStreaming: true,
+      isDeprecated: false,
+    },
+    {
       id: 'gpt-4-turbo',
       provider: 'openai',
       name: 'GPT-4 Turbo',
@@ -75,7 +95,7 @@ const LATEST_MODELS: Record<AIProvider, ModelConfig[]> = {
       // (read 22/10/2026; vendor substitute gpt-5.6-sol, not in this registry).
       isDeprecated: true,
       deprecatedDate: new Date('2026-10-23'),
-      replacementModel: 'gpt-4-o',
+      replacementModel: 'gpt-6-luna',
     },
     {
       id: 'gpt-4-o',
@@ -151,6 +171,21 @@ const LATEST_MODELS: Record<AIProvider, ModelConfig[]> = {
       ],
       contextWindow: 1000000,
       costPer1kTokens: { input: 0.002, output: 0.01 },
+      supportsVision: true,
+      supportsTools: true,
+      supportsStreaming: true,
+      isDeprecated: false,
+    },
+    {
+      // Same model and price as the 'anthropic/claude-opus-4.8' OpenRouter row.
+      id: 'claude-opus-4-8',
+      provider: 'anthropic',
+      name: 'Claude Opus 4.8',
+      releaseDate: new Date('2026-05-27'),
+      tier: 'production',
+      capabilities: ['text', 'vision', 'tools', 'streaming', 'thinking'],
+      contextWindow: 1000000,
+      costPer1kTokens: { input: 0.005, output: 0.025 },
       supportsVision: true,
       supportsTools: true,
       supportsStreaming: true,

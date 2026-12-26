@@ -223,17 +223,30 @@ export function enforceBudgetPreflight(
 const IDEMPOTENCY_TTL_SECONDS = 24 * 60 * 60;
 const PENDING_SENTINEL = '__synthex_idem_pending__';
 
+/** Who a stored answer belongs to: one user, working in one business. */
+export interface IdempotencyOwner {
+  userId: string;
+  organizationId: string | null | undefined;
+}
+
 /**
- * Tenant-scoped key: hashing userId INTO the key means one user can never
- * replay (or read the cached response of) another user's idempotencyKey.
+ * Tenant-scoped key: hashing the user AND the business INTO the key means an
+ * answer is never replayed to another user, nor to the same user after they
+ * switch to another business.
  */
 function idempotencyRedisKey(
   scope: string,
-  userId: string,
+  owner: IdempotencyOwner,
   idempotencyKey: string
 ): string {
   const digest = createHash('sha256')
-    .update(`${userId}:${idempotencyKey}`)
+    .update(
+      JSON.stringify([
+        owner.userId,
+        owner.organizationId ?? null,
+        idempotencyKey,
+      ])
+    )
     .digest('hex');
   return `idem:${scope}:${digest}`;
 }
@@ -244,7 +257,7 @@ export type IdempotencyAcquisition =
   | { state: 'replayed'; payload: string };
 
 /**
- * Try to claim an idempotency key for this user.
+ * Try to claim an idempotency key for this user in this business.
  *  - 'acquired'  → first request; proceed and storeIdempotentResponse() after.
  *  - 'pending'   → an identical request is currently in flight (409).
  *  - 'replayed'  → a completed response exists; return its payload verbatim.
@@ -254,11 +267,11 @@ export type IdempotencyAcquisition =
  */
 export async function acquireIdempotencyKey(
   scope: string,
-  userId: string,
+  owner: IdempotencyOwner,
   idempotencyKey: string
 ): Promise<IdempotencyAcquisition> {
   const redis = getRedisClient();
-  const key = idempotencyRedisKey(scope, userId, idempotencyKey);
+  const key = idempotencyRedisKey(scope, owner, idempotencyKey);
 
   const existing = await redis.get(key);
   if (existing !== null && existing !== PENDING_SENTINEL) {
@@ -288,13 +301,13 @@ export async function acquireIdempotencyKey(
  */
 export async function storeIdempotentResponse(
   scope: string,
-  userId: string,
+  owner: IdempotencyOwner,
   idempotencyKey: string,
   payload: string
 ): Promise<void> {
   const redis = getRedisClient();
   await redis.set(
-    idempotencyRedisKey(scope, userId, idempotencyKey),
+    idempotencyRedisKey(scope, owner, idempotencyKey),
     Buffer.from(payload, 'utf8').toString('base64'),
     IDEMPOTENCY_TTL_SECONDS
   );
@@ -306,11 +319,11 @@ export async function storeIdempotentResponse(
  */
 export async function releaseIdempotencyKey(
   scope: string,
-  userId: string,
+  owner: IdempotencyOwner,
   idempotencyKey: string
 ): Promise<void> {
   const redis = getRedisClient();
-  const key = idempotencyRedisKey(scope, userId, idempotencyKey);
+  const key = idempotencyRedisKey(scope, owner, idempotencyKey);
   await redis.del([key, `${key}:lock`]);
 }
 
@@ -326,6 +339,8 @@ export interface RecordGenerationCostParams {
   outputTokens: number;
   /** Pre-computed cost; derived from MODEL_RATES when omitted. */
   costUsd?: number;
+  /** The vendor that was paid, so its daily total includes this row. */
+  provider?: string;
 }
 
 /**
@@ -360,6 +375,7 @@ export async function recordGenerationCost(
         inputTokens: Math.max(0, Math.round(params.inputTokens)),
         outputTokens: Math.max(0, Math.round(params.outputTokens)),
         costUsd,
+        ...(params.provider ? { provider: params.provider } : {}),
       },
     });
   } catch (error) {
