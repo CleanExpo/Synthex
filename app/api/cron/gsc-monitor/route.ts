@@ -2,7 +2,8 @@
  * GSC Monitor Cron
  *
  * GET /api/cron/gsc-monitor
- * Runs daily at 4 AM UTC. Snapshots GSC metrics for each connected property.
+ * Runs daily at 4 AM UTC. Stores every finished day Google holds (about 16
+ * months) that is missing or wrong in gsc_snapshots, for each connected property.
  * Detects coverage regressions and creates notifications on errors.
  *
  * ENVIRONMENT VARIABLES:
@@ -11,7 +12,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { getSearchAnalytics } from '@/lib/google/search-console-oauth';
+import { syncSearchConsoleHistory } from '@/lib/google/gsc-history';
 import { logger } from '@/lib/logger';
 import { verifyCronRequest } from '@/lib/auth/cron-auth';
 import { captureServerException } from '@/lib/observability/sentry-server';
@@ -26,8 +27,6 @@ export async function GET(request: NextRequest) {
   if (!auth.ok) return auth.response;
 
   const startTime = Date.now();
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
 
   logger.info('cron:gsc-monitor:start', {
     timestamp: new Date().toISOString(),
@@ -44,73 +43,33 @@ export async function GET(request: NextRequest) {
   });
 
   let snapshotted = 0;
+  let daysCreated = 0;
+  let daysCorrected = 0;
   let failed = 0;
   let alerts = 0;
 
   for (const property of properties) {
     try {
-      // Fetch yesterday's analytics (Google data has 2-day lag)
-      const twoDaysAgo = new Date();
-      twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
-      const dateStr = twoDaysAgo.toISOString().split('T')[0];
-
-      const analytics = await getSearchAnalytics(
-        property.siteUrl,
-        {
-          startDate: dateStr,
-          endDate: dateStr,
-          dimensions: [],
-          type: 'web',
-        },
-        { connectionId: property.connectionId }
-      );
-
-      // Create snapshot
-      await prisma.gSCSnapshot.upsert({
-        where: {
-          organizationId_siteUrl_date: {
-            organizationId: property.organizationId,
-            siteUrl: property.siteUrl,
-            date: twoDaysAgo,
-          },
-        },
-        update: {
-          clicks: analytics.totals.clicks,
-          impressions: analytics.totals.impressions,
-          ctr: analytics.totals.ctr,
-          position: analytics.totals.position,
-        },
-        create: {
-          organizationId: property.organizationId,
-          siteUrl: property.siteUrl,
-          date: twoDaysAgo,
-          clicks: analytics.totals.clicks,
-          impressions: analytics.totals.impressions,
-          ctr: analytics.totals.ctr,
-          position: analytics.totals.position,
-        },
-      });
-
+      // Google finishes a day two to three days late, so read its whole record
+      // and store whatever is missing rather than betting on one date.
+      const { days, created, corrected, latestIsNew } =
+        await syncSearchConsoleHistory(property);
       snapshotted++;
+      daysCreated += created;
+      daysCorrected += corrected;
 
-      // Check for regression: compare with 7 days ago
-      const sevenDaysAgo = new Date(twoDaysAgo);
-      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+      // Check for regression: compare the newest day with 7 days before it,
+      // once, on the run that first stores that day.
+      const latest = days[days.length - 1];
+      const weekEarlier = new Date(latest.date);
+      weekEarlier.setUTCDate(weekEarlier.getUTCDate() - 7);
+      const weekEarlierDay = weekEarlier.toISOString().slice(0, 10);
+      const previous = days.find(day => day.date === weekEarlierDay);
 
-      const previousSnapshot = await prisma.gSCSnapshot.findFirst({
-        where: {
-          organizationId: property.organizationId,
-          siteUrl: property.siteUrl,
-          date: sevenDaysAgo,
-        },
-      });
-
-      if (previousSnapshot && analytics.totals.clicks > 0) {
+      if (latestIsNew && previous && latest.clicks > 0) {
         const clickDrop =
-          previousSnapshot.clicks > 0
-            ? ((previousSnapshot.clicks - analytics.totals.clicks) /
-                previousSnapshot.clicks) *
-              100
+          previous.clicks > 0
+            ? ((previous.clicks - latest.clicks) / previous.clicks) * 100
             : 0;
 
         // Alert on >50% click drop
@@ -130,8 +89,8 @@ export async function GET(request: NextRequest) {
                 message: `Clicks dropped ${clickDrop.toFixed(0)}% compared to last week. Check Google Search Console for coverage issues.`,
                 data: {
                   siteUrl: property.siteUrl,
-                  currentClicks: analytics.totals.clicks,
-                  previousClicks: previousSnapshot.clicks,
+                  currentClicks: latest.clicks,
+                  previousClicks: previous.clicks,
                   dropPercentage: clickDrop,
                 },
                 read: false,
@@ -167,6 +126,8 @@ export async function GET(request: NextRequest) {
     duration,
     total: properties.length,
     snapshotted,
+    daysCreated,
+    daysCorrected,
     failed,
     alerts,
   });
@@ -176,6 +137,8 @@ export async function GET(request: NextRequest) {
     duration,
     total: properties.length,
     snapshotted,
+    daysCreated,
+    daysCorrected,
     failed,
     alerts,
   });
