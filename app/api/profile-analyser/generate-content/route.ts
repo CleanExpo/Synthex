@@ -16,7 +16,6 @@ import {
   getUserIdFromRequestOrCookies,
   unauthorizedResponse,
 } from '@/lib/auth/jwt-utils';
-import { OpenRouterClient } from '@/lib/ai/openrouter-client';
 import { aiGeneration } from '@/lib/rate-limit';
 import { logger } from '@/lib/logger';
 import { getAIProvider } from '@/lib/ai/providers';
@@ -28,6 +27,7 @@ import {
   GOVERNOR_MODE,
 } from '@/lib/ai/governor';
 import {
+  generationProvider,
   governedData,
   governorRefusalResponse,
 } from '@/lib/ai/governed-generation';
@@ -310,25 +310,25 @@ async function handlePost(
         return null;
       })) ?? SYSTEM_ORGANIZATION_ID;
     let providerError: { error: unknown } | undefined;
+    const provider = generationProvider();
     const governed = await governedCall({
       organizationId,
       brandSlug: await resolveOrgBrandSlug(organizationId),
       runner: GOVERNOR_RUNNER,
-      provider: 'openrouter',
+      provider,
       model: { kind: 'latest' },
       pipelineName: GOVERNOR_PIPELINE,
       estimate: ESTIMATE,
       mode: GOVERNOR_MODE,
       execute: async governor => {
         try {
-          // The brand's own OpenRouter key when the Governor resolved one,
-          // else the platform client exactly as before.
-          const ai = new OpenRouterClient();
-          const client = governor.apiKey
-            ? getAIProvider({ apiKey: governor.apiKey, provider: 'openrouter' })
-            : ai;
+          // The brand's own key for this provider when the Governor resolved
+          // one, else the platform account.
+          const ai = governor.apiKey
+            ? getAIProvider({ apiKey: governor.apiKey, provider })
+            : getAIProvider();
           const model = ai.models.balanced;
-          const response = await client.complete({
+          const response = await ai.complete({
             model,
             messages: [{ role: 'user', content: prompt }],
             temperature: 0.8,

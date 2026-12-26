@@ -37,6 +37,8 @@ import {
   type SettingsTab,
 } from '@/components/settings';
 import { cn } from '@/lib/utils';
+import { useOAuthReturnError } from '@/hooks/use-oauth-return-error';
+import { OAuthReturnNotice } from '@/components/dashboard/OAuthReturnNotice';
 
 // ─── Tab definitions ──────────────────────────────────────────────────────────
 
@@ -58,6 +60,8 @@ function SettingsPageContent() {
   const searchParams = useSearchParams();
   const initialTab = (searchParams.get('tab') as SettingsTab) || 'profile';
   const [activeTab, setActiveTab] = useState<SettingsTab>(initialTab);
+  const { notice: returnError, dismiss: dismissReturnError } =
+    useOAuthReturnError();
 
   const {
     isSaving,
@@ -91,6 +95,7 @@ function SettingsPageContent() {
 
   return (
     <div className="space-y-6">
+      <OAuthReturnNotice notice={returnError} onDismiss={dismissReturnError} />
       {/* Header */}
       <div className="mb-6">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">

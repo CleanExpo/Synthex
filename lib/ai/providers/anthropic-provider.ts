@@ -36,12 +36,57 @@ function anthropicSamplingParams(
   request: Pick<AICompletionRequest, 'temperature' | 'top_p' | 'thinking'>
 ): { temperature?: number; top_p?: number } {
   if (request.thinking || anthropicOmitsSampling(model)) return {};
-  return {
-    ...(request.temperature !== undefined
-      ? { temperature: request.temperature }
-      : {}),
-    ...(request.top_p !== undefined ? { top_p: request.top_p } : {}),
-  };
+  // Claude 4.5 models refuse a request that sets both; temperature wins.
+  if (request.temperature !== undefined) {
+    return { temperature: request.temperature };
+  }
+  return request.top_p !== undefined ? { top_p: request.top_p } : {};
+}
+
+/**
+ * Models that think when the `thinking` field is left out, and that accept
+ * "disabled". Thinking counts toward max_tokens, so a short caption request
+ * could spend its whole limit before writing a word. A request without
+ * `thinking` means "no thinking" (AICompletionRequest), so say so to these.
+ * Newer models refuse "disabled": check the vendor page before adding one.
+ * https://platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration
+ */
+const THINKS_UNLESS_DISABLED = new Set(['claude-sonnet-5', 'claude-opus-5']);
+
+function thinkingOffParam(
+  model: string
+): { thinking: { type: 'disabled' } } | Record<string, never> {
+  return THINKS_UNLESS_DISABLED.has(model.toLowerCase())
+    ? { thinking: { type: 'disabled' } }
+    : {};
+}
+
+/**
+ * The Claude model that answers a request for `requested`.
+ *
+ * Callers name models in three ways: Claude's own id, OpenRouter's id for the
+ * same model ("anthropic/claude-opus-4.8"), or another vendor's model left from
+ * when that vendor was the default ("gpt-4", "google/gemini-2.5-flash", "auto").
+ * Claude's API refuses the last two with "not found", so every caller would
+ * otherwise have to know which client it was given. This is the one place that
+ * knows. A substitute is never dearer than the balanced model.
+ */
+export function claudeModelFor(
+  requested: string,
+  models: ModelPresets
+): string {
+  // A missing name is treated like "auto"; ":nitro" and the like are OpenRouter's.
+  const id = (requested ?? '').trim().toLowerCase().replace(/:.*$/, '');
+  const own = id.replace(/^anthropic\//, '').replace(/\.(?=\d)/g, '-');
+  if (/^claude-.*\d/.test(own)) {
+    // "claude-haiku-4-5" is the dated snapshot we price and test against.
+    const dated = Object.values(models).find(m => m.startsWith(`${own}-20`));
+    return dated ?? own;
+  }
+  // Whole words only: "gemini" is not "mini".
+  return /\b(haiku|mini|nano|flash|lite|turbo)\b/.test(id)
+    ? models.fast
+    : models.balanced;
 }
 
 export class AnthropicProvider implements AIProvider {
@@ -66,7 +111,14 @@ export class AnthropicProvider implements AIProvider {
     this.client = new Anthropic({ apiKey });
   }
 
-  async complete(request: AICompletionRequest): Promise<AICompletionResponse> {
+  private withClaudeModel(request: AICompletionRequest): AICompletionRequest {
+    return { ...request, model: claudeModelFor(request.model, this.models) };
+  }
+
+  async complete(
+    requested: AICompletionRequest
+  ): Promise<AICompletionResponse> {
+    const request = this.withClaudeModel(requested);
     if (!this.client.apiKey) {
       throw new Error('Anthropic API key not configured');
     }
@@ -133,6 +185,7 @@ export class AnthropicProvider implements AIProvider {
             }
           : {
               ...baseParams,
+              ...thinkingOffParam(request.model),
               ...anthropicSamplingParams(request.model, request),
             }
       ) as Anthropic.MessageCreateParamsNonStreaming;
@@ -142,16 +195,22 @@ export class AnthropicProvider implements AIProvider {
       // validates the response against the schema and surfaces `parsed_output`.
       let parsed: unknown;
       let data: Anthropic.Message;
+      const cancelOption: [] | [{ signal: AbortSignal }] = request.signal
+        ? [{ signal: request.signal }]
+        : [];
 
       if (request.outputFormat) {
-        const message = await this.client.messages.parse({
-          ...params,
-          output_config: { format: request.outputFormat },
-        });
+        const message = await this.client.messages.parse(
+          {
+            ...params,
+            output_config: { format: request.outputFormat },
+          },
+          ...cancelOption
+        );
         parsed = message.parsed_output;
         data = message;
       } else {
-        data = await this.client.messages.create(params);
+        data = await this.client.messages.create(params, ...cancelOption);
       }
 
       // Map Anthropic response to the unified format — extract only text blocks
@@ -194,8 +253,9 @@ export class AnthropicProvider implements AIProvider {
   }
 
   async *stream(
-    request: AICompletionRequest
+    requested: AICompletionRequest
   ): AsyncGenerator<string, void, unknown> {
+    const request = this.withClaudeModel(requested);
     if (!this.client.apiKey) {
       throw new Error('Anthropic API key not configured');
     }
@@ -228,6 +288,7 @@ export class AnthropicProvider implements AIProvider {
         content: m.content,
       })),
       ...(systemParam !== undefined ? { system: systemParam } : {}),
+      ...(request.thinking ? {} : thinkingOffParam(request.model)),
       ...anthropicSamplingParams(request.model, request),
     };
 

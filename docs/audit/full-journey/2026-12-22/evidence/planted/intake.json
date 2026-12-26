@@ -1,0 +1,229 @@
+{
+  "config": {
+    "argv": [
+      "node",
+      "pw/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "playwright.config.ts",
+      "production.spec.ts",
+      "--project=mobile",
+      "-g",
+      "J9a"
+    ],
+    "configFile": "pw/playwright.config.ts",
+    "rootDir": "pw",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/syn-pl-intake",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "desktop",
+        "name": "desktop",
+        "testDir": "pw",
+        "testIgnore": [],
+        "testMatch": ["**/*.@(spec|test).?(c|m)[jt]s?(x)"],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/tmp/syn-pl-intake",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "tablet",
+        "name": "tablet",
+        "testDir": "pw",
+        "testIgnore": [],
+        "testMatch": ["**/*.@(spec|test).?(c|m)[jt]s?(x)"],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/tmp/syn-pl-intake",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "mobile",
+        "name": "mobile",
+        "testDir": "pw",
+        "testIgnore": [],
+        "testMatch": ["**/*.@(spec|test).?(c|m)[jt]s?(x)"],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/tmp/syn-pl-intake",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "mobile",
+        "testDir": "pw",
+        "snapshotDir": "pw",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 60000,
+        "use": {
+          "baseURL": "https://synthex.social",
+          "actionTimeout": 8000,
+          "trace": "retain-on-failure",
+          "serviceWorkers": "block",
+          "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+          "viewport": {
+            "width": 393,
+            "height": 659
+          },
+          "screen": {
+            "width": 393,
+            "height": 852
+          },
+          "deviceScaleFactor": 3,
+          "isMobile": true,
+          "hasTouch": true,
+          "defaultBrowserType": "webkit",
+          "browserName": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "mobile"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      ["list", null],
+      [
+        "json",
+        {
+          "outputFile": "../evidence/plant-intake/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.1",
+    "workers": 4,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "production.spec.ts",
+      "file": "production.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "J9a testimonial and intake links that were never issued are refused and show no form",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 11459,
+                  "error": {
+                    "message": "Error: /testimonial/audit-unknown-link\n\nexpect(locator).toHaveCount(expected) failed\n\nLocator:  locator('form')\nExpected: 0\nReceived: 1\nTimeout:  10000ms\n\nCall log:\n  - /testimonial/audit-unknown-link locator('form') with timeout 10000ms\n  - waiting for locator('form')\n    24 × locator resolved to 1 element\n       - unexpected value \"1\"\n",
+                    "stack": "Error: /testimonial/audit-unknown-link\n\nexpect(locator).toHaveCount(expected) failed\n\nLocator:  locator('form')\nExpected: 0\nReceived: 1\nTimeout:  10000ms\n\nCall log:\n  - /testimonial/audit-unknown-link locator('form') with timeout 10000ms\n  - waiting for locator('form')\n    24 × locator resolved to 1 element\n       - unexpected value \"1\"\n\n    at pw/production.spec.ts:151:45",
+                    "location": {
+                      "file": "pw/production.spec.ts",
+                      "column": 45,
+                      "line": 151
+                    },
+                    "snippet": "  149 |     await page.goto(url);\n  150 |     await expect(page.getByText(/no longer active|not valid|invalid|expired|not found|no longer available|Link unavailable/i).first(), url).toBeVisible();\n> 151 |     await expect(page.locator(\"form\"), url).toHaveCount(0);\n      |                                             ^\n  152 |     await shot(page, `J9a-${url.split(/[/?]/)[1]}`, info.project.name);\n  153 |   }\n  154 |   expect(watch.badResponses).toEqual([]);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "pw/production.spec.ts",
+                        "column": 45,
+                        "line": 151
+                      },
+                      "message": "Error: /testimonial/audit-unknown-link\n\nexpect(locator).toHaveCount(expected) failed\n\nLocator:  locator('form')\nExpected: 0\nReceived: 1\nTimeout:  10000ms\n\nCall log:\n  - /testimonial/audit-unknown-link locator('form') with timeout 10000ms\n  - waiting for locator('form')\n    24 × locator resolved to 1 element\n       - unexpected value \"1\"\n\n\n  149 |     await page.goto(url);\n  150 |     await expect(page.getByText(/no longer active|not valid|invalid|expired|not found|no longer available|Link unavailable/i).first(), url).toBeVisible();\n> 151 |     await expect(page.locator(\"form\"), url).toHaveCount(0);\n      |                                             ^\n  152 |     await shot(page, `J9a-${url.split(/[/?]/)[1]}`, info.project.name);\n  153 |   }\n  154 |   expect(watch.badResponses).toEqual([]);\n    at pw/production.spec.ts:151:45"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:58:06.407Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "watch.json",
+                      "contentType": "application/json",
+                      "body": "eyJibG9ja2VkIjpbIlBPU1QgaHR0cHM6Ly9zeW50aGV4LnNvY2lhbC9hcGkvYW5hbHl0aWNzL3BlcmZvcm1hbmNlIiwiUE9TVCBodHRwczovL3N5bnRoZXguc29jaWFsL2FwaS9hbmFseXRpY3MvcGVyZm9ybWFuY2UiXSwiY29uc29sZUVycm9ycyI6WyJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDEgKCkiLCJGYWlsZWQgdG8gbG9hZCByZXNvdXJjZTogdGhlIHNlcnZlciByZXNwb25kZWQgd2l0aCBhIHN0YXR1cyBvZiA0MDQgKCkiXSwiYmFkUmVzcG9uc2VzIjpbXX0="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "pw/production.spec.ts",
+                    "column": 45,
+                    "line": 151
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "ed69554c53210704c98c-0986d185c9b564c421b0",
+          "file": "production.spec.ts",
+          "line": 147,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-21T17:58:06.120Z",
+    "duration": 13463.069,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

@@ -5,17 +5,14 @@
  *
  * GET /api/health/ai — Returns connectivity status and latency
  *
- * Synthex defaults to OpenAI (OpenAI-only direction), so this probe prefers
- * OPENAI_API_KEY and falls back to OPENROUTER_API_KEY when OpenAI is not
- * configured. It reports unhealthy only when NO AI provider key is present.
- *
- * ENVIRONMENT VARIABLES:
- * - OPENAI_API_KEY: OpenAI API key (primary — unhealthy if no provider key)
- * - OPENROUTER_API_KEY: OpenRouter API key (legacy fallback)
+ * Probes the provider the platform would actually call (Claude unless
+ * AI_PROVIDER names another one that has a key; see lib/ai/platform-keys.ts).
  */
 
 import { NextResponse } from 'next/server';
 import { logger } from '@/lib/logger';
+import { hasPlatformAIKey } from '@/lib/ai/platform-keys';
+import { resolvePlatformProviderName } from '@/lib/ai/providers';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -23,48 +20,69 @@ export const maxDuration = 10;
 
 const NO_STORE = { 'Cache-Control': 'no-store, no-cache, must-revalidate' };
 
-/** Resolve which provider to probe, preferring OpenAI (OpenAI-only direction). */
-function resolveProvider(): {
-  provider: 'openai' | 'openrouter';
-  apiKey: string;
+/** The model-list request for the provider the platform would call. */
+function resolveProbe(): {
+  provider: string;
   url: string;
+  headers: Record<string, string>;
 } | null {
-  const openaiKey = process.env.OPENAI_API_KEY;
-  if (openaiKey) {
-    const base =
-      process.env.OPENAI_BASE_URL?.replace(/\/$/, '') ||
-      'https://api.openai.com/v1';
-    return { provider: 'openai', apiKey: openaiKey, url: `${base}/models` };
+  if (!hasPlatformAIKey()) return null;
+  const provider = resolvePlatformProviderName();
+  const bearer = (key?: string) => ({ Authorization: `Bearer ${key?.trim()}` });
+  switch (provider) {
+    case 'anthropic':
+      return {
+        provider,
+        url: 'https://api.anthropic.com/v1/models',
+        headers: {
+          'x-api-key': process.env.ANTHROPIC_API_KEY?.trim() ?? '',
+          'anthropic-version': '2023-06-01',
+        },
+      };
+    case 'openai': {
+      const base =
+        process.env.OPENAI_BASE_URL?.replace(/\/$/, '') ||
+        'https://api.openai.com/v1';
+      return {
+        provider,
+        url: `${base}/models`,
+        headers: bearer(process.env.OPENAI_API_KEY),
+      };
+    }
+    case 'openrouter':
+      return {
+        provider,
+        url: 'https://openrouter.ai/api/v1/models',
+        headers: bearer(process.env.OPENROUTER_API_KEY),
+      };
+    case 'google':
+      return {
+        provider,
+        url: 'https://generativelanguage.googleapis.com/v1beta/models',
+        headers: {
+          'x-goog-api-key': process.env.GOOGLE_AI_API_KEY?.trim() ?? '',
+        },
+      };
   }
-  const openRouterKey = process.env.OPENROUTER_API_KEY;
-  if (openRouterKey) {
-    return {
-      provider: 'openrouter',
-      apiKey: openRouterKey,
-      url: 'https://openrouter.ai/api/v1/models',
-    };
-  }
-  return null;
 }
 
 export async function GET() {
   const startTime = Date.now();
-  const resolved = resolveProvider();
+  const resolved = resolveProbe();
 
   if (!resolved) {
     return NextResponse.json(
       {
         status: 'unhealthy' as const,
         latencyMs: Date.now() - startTime,
-        error:
-          'No AI provider configured (OPENAI_API_KEY / OPENROUTER_API_KEY missing)',
+        error: 'No platform AI key configured',
         timestamp: new Date().toISOString(),
       },
       { status: 503, headers: NO_STORE }
     );
   }
 
-  const { provider, apiKey, url } = resolved;
+  const { provider, url, headers } = resolved;
 
   try {
     // Minimal API call: list models (lightweight, read-only, no tokens consumed)
@@ -75,9 +93,7 @@ export async function GET() {
     try {
       response = await fetch(url, {
         method: 'GET',
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-        },
+        headers,
         signal: controller.signal,
       });
     } finally {

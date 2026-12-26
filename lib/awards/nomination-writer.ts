@@ -5,11 +5,15 @@
  * Falls back to a template-based nomination if the AI call fails or no API
  * key is configured. Follows the same pattern as lib/pr/ai-generator.ts.
  *
- * Model: anthropic/claude-haiku-4-5 — fast, cost-effective for structured text.
+ * Model: Claude Haiku — fast, cost-effective for structured text.
  *
  * @module lib/awards/nomination-writer
  */
 
+import { hasPlatformAIKey } from '@/lib/ai/platform-keys';
+import { z } from 'zod';
+import { completePlatformText } from '@/lib/ai/platform-text';
+import { parseModelJson } from '@/lib/ai/parse-model-json';
 import { withAntiSlop } from '@/lib/ai/prompts/anti-slop-directive';
 import type { NominationDraft } from './types';
 
@@ -61,7 +65,7 @@ const SYSTEM_PROMPT = withAntiSlop(RAW_SYSTEM_PROMPT);
 // ---------------------------------------------------------------------------
 
 /**
- * Generate an award nomination using OpenRouter AI.
+ * Generate an award nomination using the platform AI account, or the user's own OpenRouter key.
  *
  * @param input - Award and brand details
  * @param byokApiKey - Optional user-supplied OpenRouter API key (BYOK)
@@ -71,11 +75,9 @@ export async function generateNomination(
   input: NominationInput,
   byokApiKey?: string
 ): Promise<NominationDraft> {
-  const apiKey = byokApiKey || process.env.OPENROUTER_API_KEY;
-
-  if (apiKey) {
+  if (byokApiKey || hasPlatformAIKey()) {
     try {
-      return await generateWithAI(input, apiKey);
+      return await generateWithAI(input, byokApiKey);
     } catch (err) {
       console.error(
         '[nomination-writer] AI generation failed, falling back to template:',
@@ -91,60 +93,32 @@ export async function generateNomination(
 // AI generation path
 // ---------------------------------------------------------------------------
 
+const NOMINATION_SHAPE = z.object({
+  title: z.string().trim().min(1),
+  body: z.string().trim().min(1),
+  keyPoints: z.array(z.string()).default([]),
+});
+
 async function generateWithAI(
   input: NominationInput,
-  apiKey: string
+  openRouterKey?: string
 ): Promise<NominationDraft> {
   const userPrompt = buildUserPrompt(input);
 
-  const response = await fetch(
-    'https://openrouter.ai/api/v1/chat/completions',
-    {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-        'HTTP-Referer':
-          process.env.OPENROUTER_SITE_URL ||
-          process.env.NEXT_PUBLIC_APP_URL ||
-          'https://synthex.social',
-        'X-Title': process.env.OPENROUTER_SITE_NAME || 'Synthex',
-      },
-      body: JSON.stringify({
-        model: 'anthropic/claude-haiku-4-5',
-        messages: [
-          { role: 'system', content: SYSTEM_PROMPT },
-          { role: 'user', content: userPrompt },
-        ],
-        temperature: 0.7,
-        max_tokens: 1400,
-      }),
-      signal: AbortSignal.timeout(30_000),
-    }
-  );
+  const { content } = await completePlatformText({
+    system: SYSTEM_PROMPT,
+    prompt: userPrompt,
+    maxTokens: 1400,
+    temperature: 0.7,
+    openRouterKey,
+  });
 
-  if (!response.ok) {
-    const text = await response.text().catch(() => '');
-    throw new Error(`OpenRouter error ${response.status}: ${text}`);
-  }
-
-  const data = (await response.json()) as {
-    choices: Array<{ message: { content: string } }>;
-  };
-
-  const content = data.choices?.[0]?.message?.content;
-  if (!content) throw new Error('Empty response from OpenRouter');
-
-  const parsed = JSON.parse(content) as {
-    title: string;
-    body: string;
-    keyPoints: string[];
-  };
+  const parsed = parseModelJson(content, NOMINATION_SHAPE);
 
   return {
     title: parsed.title,
     body: parsed.body,
-    keyPoints: parsed.keyPoints || [],
+    keyPoints: parsed.keyPoints,
     wordCount: parsed.body.split(/\s+/).length,
     isAiGenerated: true,
   };

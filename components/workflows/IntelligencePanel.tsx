@@ -76,18 +76,24 @@ function StepPatternCard({
   onApply,
 }: {
   pattern: PromptPattern;
-  onApply: (stepIndex: number, prompt: string) => Promise<void>;
+  onApply: (pattern: PromptPattern) => Promise<void>;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [applying, setApplying] = useState(false);
   const [applied, setApplied] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
 
   async function handleApply() {
     if (!pattern.improvementSuggestion) return;
     setApplying(true);
+    setProblem(null);
     try {
-      await onApply(pattern.stepIndex, pattern.improvementSuggestion);
+      await onApply(pattern);
       setApplied(true);
+    } catch (error) {
+      setProblem(
+        error instanceof Error ? error.message : 'The prompt was not updated.'
+      );
     } finally {
       setApplying(false);
     }
@@ -165,6 +171,11 @@ function StepPatternCard({
                   Apply Improvement
                 </Button>
               )}
+              {problem && (
+                <p role="alert" className="text-xs text-rose-400">
+                  {problem}
+                </p>
+              )}
             </div>
           )}
         </div>
@@ -182,13 +193,26 @@ export function IntelligencePanel({
     fetcher
   );
 
-  async function handleApply(stepIndex: number, newPrompt: string) {
-    await fetch('/api/workflows/intelligence', {
+  async function handleApply(pattern: PromptPattern) {
+    const res = await fetch('/api/workflows/intelligence', {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ templateId, stepIndex, newPrompt }),
+      body: JSON.stringify({
+        templateId,
+        stepIndex: pattern.stepIndex,
+        newPrompt: pattern.improvementSuggestion,
+        basedOn: pattern.promptTemplateHash,
+      }),
     });
+    if (!res.ok) {
+      const body = await res.json().catch(() => null);
+      throw new Error(
+        res.status === 409 && body?.error
+          ? body.error
+          : 'The prompt was not updated. Please try again.'
+      );
+    }
   }
 
   if (isLoading) {

@@ -44,6 +44,8 @@ import {
 import { ShadowLiveToggle } from '@/components/calendar/ShadowLiveToggle';
 import { FIRST_WEEK_GUIDANCE } from '@/lib/dashboard/first-week-guidance';
 import useSWR from 'swr';
+import { useOAuthReturnError } from '@/hooks/use-oauth-return-error';
+import { OAuthReturnNotice } from '@/components/dashboard/OAuthReturnNotice';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -520,6 +522,8 @@ function PlatformsPageContent() {
 
   const connectionMap = new Map(connections.map(c => [c.platform, c]));
   const highlightId = searchParams.get('highlight') ?? null;
+  const { notice: returnError, dismiss: dismissReturnError } =
+    useOAuthReturnError();
 
   useEffect(() => {
     const connected = searchParams.get('connected');
@@ -645,6 +649,7 @@ function PlatformsPageContent() {
 
   return (
     <div className="space-y-6">
+      <OAuthReturnNotice notice={returnError} onDismiss={dismissReturnError} />
       <PageHeader
         eyebrow="Social Media"
         title="Platforms"

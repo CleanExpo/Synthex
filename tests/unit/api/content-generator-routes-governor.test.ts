@@ -81,13 +81,6 @@ jest.mock('@/lib/ai/providers', () => ({
     complete: (...a: unknown[]) => mockComplete(...a),
   }),
 }));
-jest.mock('@/lib/ai/openrouter-client', () => ({
-  OpenRouterClient: class {
-    models = { ...MODELS, balanced: 'or-test-balanced' };
-    complete = (...a: unknown[]) => mockComplete(...a);
-  },
-}));
-
 // --- Auth, limiter, side services ----------------------------------------
 jest.mock('@/lib/middleware/require-api-key', () => ({
   requireApiKey: (_r: unknown, handler: (u: string) => unknown) =>
@@ -112,6 +105,10 @@ jest.mock('@/lib/ai/api-credential-injector', () => ({
 }));
 jest.mock('@/lib/multi-business/business-scope', () => ({
   getEffectiveOrganizationId: async () => 'org-1',
+  getWorkingBusiness: async () => ({
+    organizationId: 'org-1',
+    suspended: false,
+  }),
 }));
 jest.mock('@/lib/services/client-branded-content', () => ({
   ClientBrandedContentService: {
@@ -279,7 +276,7 @@ const ROUTES = {
       require('@/app/api/profile-analyser/generate-content/route').POST,
     req: () => createMockNextRequest({ method: 'POST', body: { profile } }),
     runner: 'profile-analyser',
-    model: 'or-test-balanced',
+    model: MODELS.balanced,
     calls: 1,
   },
 } as const;

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ArrowLeft, Home } from 'lucide-react';
 
 export default function NotFound() {
@@ -16,6 +17,16 @@ export default function NotFound() {
 // 1. Message Display
 function MessageDisplay() {
   const [isVisible, setIsVisible] = useState(false);
+  const router = useRouter();
+
+  // A page opened in a new tab has nothing to go back to, so go home instead.
+  const goBack = () => {
+    if (window.history.length > 1) {
+      router.back();
+    } else {
+      router.push('/');
+    }
+  };
 
   useEffect(() => {
     const timer = setTimeout(() => setIsVisible(true), 900);
@@ -41,13 +52,14 @@ function MessageDisplay() {
         </div>
 
         <div className="flex gap-4 mt-8">
-          <Link
-            href="javascript:history.back()"
+          <button
+            type="button"
+            onClick={goBack}
             className="inline-flex items-center gap-2 px-5 py-2 text-sm font-medium text-white/60 border-[0.5px] border-white/[0.06] rounded-sm hover:bg-white/[0.04] hover:text-white transition-all duration-200"
           >
             <ArrowLeft className="w-4 h-4" />
             Go Back
-          </Link>
+          </button>
           <Link
             href="/dashboard"
             className="inline-flex items-center gap-2 px-5 py-2 text-sm font-medium text-white bg-orange-500/[0.08] border-[0.5px] border-orange-500/20 rounded-sm hover:bg-orange-500/[0.15] transition-all duration-200"

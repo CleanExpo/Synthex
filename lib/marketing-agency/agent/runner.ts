@@ -24,7 +24,7 @@ import prisma from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { deriveEvidenceStatus } from '@/lib/marketing-agency/evidence-policy';
 import { listMarketingAgencyOpportunities } from '@/lib/marketing-agency/intelligence/opportunity-reader';
-import { openRouterClient } from '@/lib/ai/openrouter-client';
+import { getAIProvider } from '@/lib/ai/providers';
 import {
   recordGenerationCost,
   systemGenerationContext,
@@ -110,8 +110,9 @@ Return strict JSON with these keys ONLY:
 
 Do not include markdown. Do not include any text outside the JSON object.`;
 
-    const model = openRouterClient.models.creative;
-    const res = await openRouterClient.complete({
+    const ai = getAIProvider();
+    const model = ai.models.creative;
+    const res = await ai.complete({
       model,
       messages: [{ role: 'user', content: prompt }],
       temperature: 0.3,

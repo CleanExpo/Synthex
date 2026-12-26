@@ -97,6 +97,8 @@ beforeEach(() => {
   brandedGenerate.mockResolvedValue({
     content: 'Generated post body',
     variations: ['v1', 'v2'],
+    model: 'm',
+    metadata: { usageByModel: [] },
   });
   baseGenerate.mockResolvedValue({
     content: 'fallback body',
@@ -193,6 +195,19 @@ describe('POST /api/posts/quick-create', () => {
     const json = await res.json();
     expect(json.data.content).toBe('fallback body');
     expect(baseGenerate).toHaveBeenCalled();
+  });
+
+  test('switching brand mid-request cannot mix two brands', async () => {
+    getEffectiveOrganizationId
+      .mockResolvedValueOnce('org-1')
+      .mockResolvedValue('org-2');
+    const res = await POST(makeRequest({ intent: 'hi' }));
+    expect(res.status).toBe(200);
+    expect(getEffectiveOrganizationId).toHaveBeenCalledTimes(1);
+    expect(getUserAICredentials).toHaveBeenCalledWith('user-1', 'org-1');
+    expect(brandedGenerate).toHaveBeenCalledWith(
+      expect.objectContaining({ orgId: 'org-1' })
+    );
   });
 
   test('blank intent still produces a post (on-brand default)', async () => {

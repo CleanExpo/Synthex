@@ -82,8 +82,8 @@ function detectCorrelation(
   update: AlgorithmUpdate,
   snapshots: Array<{ date: string; totalClicks: number }> | undefined
 ): number | null {
-  if (!snapshots || snapshots.length < 2) return null;
-  const start = new Date(update.announcedAt);
+  if (!update.rolloutStart || !snapshots || snapshots.length < 2) return null;
+  const start = new Date(update.rolloutStart);
   const end = update.rolloutEnd ? new Date(update.rolloutEnd) : new Date();
 
   // Find snapshots before and during the update window
@@ -168,7 +168,9 @@ export function AlgorithmUpdateTimeline({
                   {formatDateShort(update.announcedAt)}
                   {update.rolloutEnd
                     ? ` — ${formatDateShort(update.rolloutEnd)}`
-                    : ' — ongoing'}
+                    : update.rolloutStart
+                      ? ' — ongoing'
+                      : ' — announced, not started'}
                 </div>
 
                 {/* Name + badges */}

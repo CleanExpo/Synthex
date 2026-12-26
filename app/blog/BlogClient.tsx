@@ -6,7 +6,7 @@ import Image from 'next/image';
 import useSWR from 'swr';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Mail, Edit3, Search } from '@/components/icons';
+import { Edit3, Search } from '@/components/icons';
 import MarketingLayout from '@/components/marketing/MarketingLayout';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -131,7 +131,7 @@ function PostCardSkeleton() {
   );
 }
 
-// ── Subscribe form (shown when no posts yet) ──────────────────────────────────
+// ── Shown when no posts yet ──────────────────────────────────
 
 function ComingSoon() {
   return (
@@ -144,27 +144,10 @@ function ComingSoon() {
           <h2 className="text-2xl font-bold text-white mb-3">
             First article coming soon
           </h2>
-          <p className="text-gray-400 mb-8">
+          <p className="text-gray-400">
             We&apos;re crafting in-depth guides on AI-powered social media
-            marketing. Subscribe to be notified when we publish.
+            marketing.
           </p>
-          <form
-            className="flex gap-2 max-w-sm mx-auto"
-            onSubmit={e => e.preventDefault()}
-          >
-            <input
-              type="email"
-              placeholder="your@email.com"
-              className="flex-1 px-4 py-3 bg-surface-dark/80 border border-orange-500/20 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-orange-400/50 transition-colors text-sm"
-            />
-            <Button
-              type="submit"
-              className="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-400 hover:to-orange-500 text-white shadow-lg shadow-orange-500/25"
-            >
-              <Mail className="w-4 h-4 mr-2" />
-              Notify me
-            </Button>
-          </form>
         </Card>
       </div>
     </section>

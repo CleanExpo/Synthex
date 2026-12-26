@@ -170,6 +170,30 @@ describe('POST /api/internal/sign-lead', () => {
     expect(mockSignLeadPayload).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['a page of HTML', '<h1>Hello</h1>'],
+    ['null', null],
+    ['a refusal', { ok: false }],
+    ['no lead', { ok: true }],
+    ['a blank lead', { ok: true, lead: { id: '' } }],
+  ])(
+    'returns 502 when the lead store answers 200 with %s',
+    async (_n, reply) => {
+      fetchSpy.mockResolvedValue({
+        ok: true,
+        status: 200,
+        headers: { get: () => null },
+        json: async () => {
+          if (typeof reply === 'string') throw new SyntaxError('not JSON');
+          return reply;
+        },
+      } as unknown as Response);
+      const { POST } = await import('@/app/api/internal/sign-lead/route');
+      const res = await POST(makeReq() as never);
+      expect(res.status).toBe(502);
+    }
+  );
+
   it('returns 429 with Retry-After when rate limit is breached', async () => {
     mockCheckRateLimit.mockResolvedValue({
       ok: false,

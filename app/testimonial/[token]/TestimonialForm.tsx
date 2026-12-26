@@ -8,8 +8,11 @@
  * video upload or YouTube URL.
  */
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Star, Upload, Video, CheckCircle, AlertCircle, X } from 'lucide-react';
+import { PublicForm } from '@/components/forms/PublicForm';
+import { isText, sendForm } from '@/lib/forms/form-reply';
+import { reveal } from '@/lib/forms/reveal';
 
 interface FormConfig {
   title: string;
@@ -21,10 +24,36 @@ interface Props {
   paramsPromise: Promise<{ token: string }>;
 }
 
+/** 'expired' and 'closed': the link itself is finished. 'busy' and 'unavailable': we could not check it. */
+const PROBLEMS = {
+  expired: {
+    title: 'This link has expired.',
+    next: 'Please ask the business for a new link.',
+  },
+  closed: {
+    title: 'This link is no longer active.',
+    next: 'Please ask the business for a new link.',
+  },
+  busy: {
+    title: 'This page is busy just now.',
+    next: 'Your link has not changed. Please wait a few minutes and try again.',
+  },
+  unavailable: {
+    title: 'We could not open this page just now.',
+    next: 'The fault is on our side and your link has not changed.',
+  },
+};
+
+const PROBLEM_BY_STATUS: Record<number, keyof typeof PROBLEMS | undefined> = {
+  404: 'closed',
+  410: 'expired',
+  429: 'busy',
+};
+
 export function TestimonialForm({ paramsPromise }: Props) {
   const [token, setToken] = useState<string | null>(null);
   const [config, setConfig] = useState<FormConfig | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [problem, setProblem] = useState<keyof typeof PROBLEMS | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -44,21 +73,23 @@ export function TestimonialForm({ paramsPromise }: Props) {
   const videoInputRef = useRef<HTMLInputElement>(null);
 
   // Resolve token and load config
-  useEffect(() => {
-    paramsPromise.then(({ token: t }) => {
-      setToken(t);
-      fetch(`/api/public/testimonials/${t}`)
-        .then(r => {
-          if (!r.ok)
-            return r.json().then(d => {
-              throw new Error(d.error ?? 'Not found');
-            });
-          return r.json();
-        })
-        .then((data: FormConfig) => setConfig(data))
-        .catch(err => setError((err as Error).message));
+  const load = useCallback(async () => {
+    setProblem(null);
+    const { token: t } = await paramsPromise;
+    setToken(t);
+    const reply = await sendForm(() => fetch(`/api/public/testimonials/${t}`), {
+      receipt: body =>
+        isText(body.title) &&
+        isText(body.businessName) &&
+        typeof body.subtitle === 'string',
     });
+    if (reply.received) setConfig(reply.body as unknown as FormConfig);
+    else setProblem(PROBLEM_BY_STATUS[reply.status] ?? 'unavailable');
   }, [paramsPromise]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   function handlePhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? []);
@@ -81,6 +112,10 @@ export function TestimonialForm({ paramsPromise }: Props) {
     if (rating === 0) errs.push('Please select a star rating.');
     if (text.trim().length < 10)
       errs.push('Please write at least 10 characters.');
+    for (const file of video ? [...photos, video] : photos) {
+      if (file.size === 0)
+        errs.push(`${file.name} is empty. Please choose the file again.`);
+    }
     if (errs.length > 0) {
       setValidationErrors(errs);
       return;
@@ -97,26 +132,29 @@ export function TestimonialForm({ paramsPromise }: Props) {
     if (video) fd.append('video', video);
     if (youtubeUrl.trim()) fd.append('youtube_url', youtubeUrl.trim());
 
-    try {
-      const res = await fetch(`/api/public/testimonials/${token}`, {
-        method: 'POST',
-        body: fd,
-      });
-      if (!res.ok) {
-        const d = (await res.json()) as { error?: string };
-        throw new Error(d.error ?? 'Submission failed');
+    const reply = await sendForm(
+      () =>
+        fetch(`/api/public/testimonials/${token}`, {
+          method: 'POST',
+          body: fd,
+        }),
+      {
+        receipt: body => isText(body.id),
+        refusals: {
+          400: 'Please check your name, rating, words, email address and any files. Photos can be JPEG, PNG or WebP up to 10 MB each, and video can be MP4 up to 100 MB.',
+          404: 'This link is no longer active.',
+          410: 'This link has expired.',
+        },
       }
-      setSubmitted(true);
-    } catch (err) {
-      setValidationErrors([(err as Error).message]);
-    } finally {
-      setSubmitting(false);
-    }
+    );
+    if (reply.received) setSubmitted(true);
+    else setValidationErrors([reply.message]);
+    setSubmitting(false);
   }
 
   // ── Loading / error states ─────────────────────────────────────────────────
 
-  if (!config && !error) {
+  if (!config && !problem) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-neutral-950">
         <div className="w-6 h-6 border-2 border-orange-500/50 border-t-orange-500 rounded-full animate-spin" />
@@ -124,15 +162,24 @@ export function TestimonialForm({ paramsPromise }: Props) {
     );
   }
 
-  if (error) {
+  if (problem) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-neutral-950 px-4">
         <div className="max-w-md w-full text-center space-y-4">
           <AlertCircle className="h-12 w-12 text-red-400 mx-auto" />
-          <h1 className="text-xl font-light text-white">{error}</h1>
-          <p className="text-sm text-white/50">
-            This link may have expired or been removed.
-          </p>
+          <h1 className="text-xl font-light text-white">
+            {PROBLEMS[problem].title}
+          </h1>
+          <p className="text-sm text-white/70">{PROBLEMS[problem].next}</p>
+          {(problem === 'unavailable' || problem === 'busy') && (
+            <button
+              type="button"
+              onClick={() => void load()}
+              className="min-h-11 rounded-sm bg-orange-500 px-5 text-sm font-medium text-black transition-colors hover:bg-orange-400"
+            >
+              Try again
+            </button>
+          )}
         </div>
       </div>
     );
@@ -141,7 +188,11 @@ export function TestimonialForm({ paramsPromise }: Props) {
   if (submitted) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-neutral-950 px-4">
-        <div className="max-w-md w-full text-center space-y-4">
+        <div
+          ref={reveal}
+          role="status"
+          className="max-w-md w-full text-center space-y-4"
+        >
           <CheckCircle className="h-12 w-12 text-emerald-400 mx-auto" />
           <h1 className="text-2xl font-light text-white">Thank you!</h1>
           <p className="text-sm text-white/60">
@@ -168,10 +219,18 @@ export function TestimonialForm({ paramsPromise }: Props) {
           <p className="text-sm text-white/50">{config!.subtitle}</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <PublicForm
+          busy={submitting}
+          fieldsClassName="min-w-0 space-y-5"
+          onSubmit={handleSubmit}
+        >
           {/* Validation errors */}
           {validationErrors.length > 0 && (
-            <div className="border border-red-500/30 bg-red-500/5 rounded-sm p-3 space-y-1">
+            <div
+              ref={reveal}
+              role="alert"
+              className="border border-red-500/30 bg-red-500/5 rounded-sm p-3 space-y-1"
+            >
               {validationErrors.map((e, i) => (
                 <p key={i} className="text-xs text-red-400">
                   {e}
@@ -216,6 +275,7 @@ export function TestimonialForm({ paramsPromise }: Props) {
               type="text"
               value={name}
               onChange={e => setName(e.target.value)}
+              maxLength={120}
               placeholder="Jane Smith"
               className="w-full bg-white/[0.04] border border-white/[0.08] rounded-sm px-3 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-orange-500/40 focus:bg-white/[0.06] transition-colors"
             />
@@ -243,6 +303,7 @@ export function TestimonialForm({ paramsPromise }: Props) {
             <textarea
               value={text}
               onChange={e => setText(e.target.value)}
+              maxLength={2000}
               placeholder="Tell us about your experience..."
               rows={5}
               className="w-full bg-white/[0.04] border border-white/[0.08] rounded-sm px-3 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-orange-500/40 focus:bg-white/[0.06] transition-colors resize-none"
@@ -347,7 +408,7 @@ export function TestimonialForm({ paramsPromise }: Props) {
           >
             {submitting ? 'Submitting…' : 'Submit Testimonial'}
           </button>
-        </form>
+        </PublicForm>
 
         <p className="text-center text-[10px] text-white/25">
           Powered by Synthex

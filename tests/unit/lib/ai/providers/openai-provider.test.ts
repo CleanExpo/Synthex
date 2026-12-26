@@ -55,13 +55,13 @@ describe('OpenAIProvider', () => {
     process.env = ORIGINAL_ENV;
   });
 
-  it('exposes sensible default OpenAI model presets', () => {
+  it('exposes the gpt-6-luna default on every preset (SYN-1504)', () => {
     const p = new OpenAIProvider();
     expect(p.name).toBe('OpenAI');
-    expect(p.models.fast).toBe('gpt-4o-mini');
-    expect(p.models.balanced).toBe('gpt-4o-mini');
-    expect(p.models.creative).toBe('gpt-4o');
-    expect(p.models.premium).toBe('gpt-4o');
+    expect(p.models.fast).toBe('gpt-6-luna');
+    expect(p.models.balanced).toBe('gpt-6-luna');
+    expect(p.models.creative).toBe('gpt-6-luna');
+    expect(p.models.premium).toBe('gpt-6-luna');
   });
 
   it('honours OPENAI_MODEL_* env overrides for presets', () => {

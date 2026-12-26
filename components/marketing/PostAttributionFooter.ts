@@ -35,6 +35,12 @@ export type AttributionPlatform =
 export interface AttributionInput {
   platform: AttributionPlatform;
   existingBody: string;
+  /**
+   * The post belongs to one of Unite-Group's own portfolio businesses
+   * (decided by the caller via portfolioBrandForOrg). Such a post speaks for
+   * that business and never sends its readers to Synthex (SYN-1438).
+   */
+  ownBusinessPost?: boolean;
 }
 
 export interface AttributionOutput {
@@ -78,9 +84,9 @@ function isFeatureEnabled(): boolean {
  * posts must not be retroactively mutated — that is a hardcoded board rule.
  */
 export function buildAttribution(input: AttributionInput): AttributionOutput {
-  const { platform, existingBody } = input;
+  const { platform, existingBody, ownBusinessPost } = input;
 
-  if (!isFeatureEnabled()) {
+  if (ownBusinessPost || !isFeatureEnabled()) {
     return { body: existingBody };
   }
 

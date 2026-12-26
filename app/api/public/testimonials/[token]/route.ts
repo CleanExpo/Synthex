@@ -72,10 +72,10 @@ const MAX_PHOTO_SIZE = 10 * 1024 * 1024; // 10 MB
 const MAX_VIDEO_SIZE = 100 * 1024 * 1024; // 100 MB
 
 const FieldSchema = z.object({
-  name: z.string().min(1).max(120),
+  name: z.string().trim().min(1).max(120),
   email: z.string().email().optional().or(z.literal('')),
   rating: z.coerce.number().int().min(1).max(5),
-  text: z.string().min(10).max(2000),
+  text: z.string().trim().min(10).max(2000),
 });
 
 export async function POST(
@@ -134,7 +134,14 @@ export async function POST(
   const photoUrls: string[] = [];
   for (let i = 0; i < MAX_PHOTOS; i++) {
     const file = formData.get(`photo_${i}`) as File | null;
-    if (!file || file.size === 0) continue;
+    if (!file) continue;
+
+    if (file.size === 0) {
+      return NextResponse.json(
+        { error: `Photo ${i + 1}: the file is empty.` },
+        { status: 400 }
+      );
+    }
 
     if (!ALLOWED_PHOTO_TYPES.includes(file.type)) {
       return NextResponse.json(
@@ -174,7 +181,13 @@ export async function POST(
 
   if (youtubeUrl && youtubeUrl.trim()) {
     videoUrl = youtubeUrl.trim();
-  } else if (videoFile && videoFile.size > 0) {
+  } else if (videoFile) {
+    if (videoFile.size === 0) {
+      return NextResponse.json(
+        { error: 'Video: the file is empty.' },
+        { status: 400 }
+      );
+    }
     if (!ALLOWED_VIDEO_TYPES.includes(videoFile.type)) {
       return NextResponse.json(
         { error: 'Video: only MP4 is supported.' },

@@ -108,6 +108,52 @@ export interface OpportunityMap {
   };
 }
 
+const text = z.string();
+const texts = z.array(text);
+
+/** What the page and the download read, so a broken reply is refused before it is drawn. */
+export const opportunityMapSchema = z.object({
+  brandContext: z.object({
+    businessName: text.min(1),
+    website: text,
+    industry: text.nullable(),
+    description: text.nullable(),
+    audience: text.nullable(),
+    tone: text.nullable(),
+    topics: texts,
+  }),
+  evidence: z.array(
+    z.object({ id: text, kind: text, label: text, value: text, state: text })
+  ),
+  signals: z.array(z.object({ label: text, value: text, state: text })),
+  gaps: z.array(z.object({ label: text, detail: text, state: text })),
+  opportunities: z
+    .array(
+      z.object({
+        id: text,
+        rank: z.number(),
+        title: text,
+        direction: text,
+        whyNow: text,
+        score: z.number(),
+        value: text,
+        effort: text,
+        evidence: texts,
+        assumptions: texts,
+        outcome: text,
+      })
+    )
+    .min(1),
+  fit: z.object({ score: z.number(), state: text, explanation: text }),
+  recommendedNextMove: text,
+  serviceRecommendation: z.object({
+    title: text,
+    summary: text,
+    included: texts,
+    boundaries: texts,
+  }),
+});
+
 function cleanUrlToken(value: string): string {
   return value.replace(/[),.;!?]+$/, '');
 }

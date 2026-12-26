@@ -140,21 +140,42 @@ describe('budget preflight', () => {
 
 describe('idempotency (tenant-scoped, Redis memory fallback)', () => {
   it('first acquire wins; an in-flight duplicate reports pending', async () => {
-    const first = await acquireIdempotencyKey('t-scope', 'user-a', 'key-0001');
+    const first = await acquireIdempotencyKey(
+      't-scope',
+      { userId: 'user-a', organizationId: 'org-1' },
+      'key-0001'
+    );
     expect(first.state).toBe('acquired');
 
-    const dup = await acquireIdempotencyKey('t-scope', 'user-a', 'key-0001');
+    const dup = await acquireIdempotencyKey(
+      't-scope',
+      { userId: 'user-a', organizationId: 'org-1' },
+      'key-0001'
+    );
     expect(dup.state).toBe('pending');
   });
 
   it('replays the stored payload after completion', async () => {
-    const acq = await acquireIdempotencyKey('t-scope', 'user-b', 'key-0002');
+    const acq = await acquireIdempotencyKey(
+      't-scope',
+      { userId: 'user-b', organizationId: 'org-1' },
+      'key-0002'
+    );
     expect(acq.state).toBe('acquired');
 
     const envelope = JSON.stringify({ success: true, data: { id: 'gen-1' } });
-    await storeIdempotentResponse('t-scope', 'user-b', 'key-0002', envelope);
+    await storeIdempotentResponse(
+      't-scope',
+      { userId: 'user-b', organizationId: 'org-1' },
+      'key-0002',
+      envelope
+    );
 
-    const replay = await acquireIdempotencyKey('t-scope', 'user-b', 'key-0002');
+    const replay = await acquireIdempotencyKey(
+      't-scope',
+      { userId: 'user-b', organizationId: 'org-1' },
+      'key-0002'
+    );
     expect(replay.state).toBe('replayed');
     if (replay.state === 'replayed') {
       expect(JSON.parse(replay.payload)).toEqual({
@@ -165,27 +186,47 @@ describe('idempotency (tenant-scoped, Redis memory fallback)', () => {
   });
 
   it('NEVER dedupes across users — same key, different user acquires fresh', async () => {
-    const a = await acquireIdempotencyKey('t-scope', 'user-c', 'shared-key-1');
+    const a = await acquireIdempotencyKey(
+      't-scope',
+      { userId: 'user-c', organizationId: 'org-1' },
+      'shared-key-1'
+    );
     expect(a.state).toBe('acquired');
     await storeIdempotentResponse(
       't-scope',
-      'user-c',
+      { userId: 'user-c', organizationId: 'org-1' },
       'shared-key-1',
       JSON.stringify({ secret: 'user-c-data' })
     );
 
     // user-d re-using user-c's key must NOT see user-c's cached response.
-    const b = await acquireIdempotencyKey('t-scope', 'user-d', 'shared-key-1');
+    const b = await acquireIdempotencyKey(
+      't-scope',
+      { userId: 'user-d', organizationId: 'org-1' },
+      'shared-key-1'
+    );
     expect(b.state).toBe('acquired');
   });
 
   it('release makes the key re-acquirable (failed-generation retry path)', async () => {
-    const acq = await acquireIdempotencyKey('t-scope', 'user-e', 'key-0003');
+    const acq = await acquireIdempotencyKey(
+      't-scope',
+      { userId: 'user-e', organizationId: 'org-1' },
+      'key-0003'
+    );
     expect(acq.state).toBe('acquired');
 
-    await releaseIdempotencyKey('t-scope', 'user-e', 'key-0003');
+    await releaseIdempotencyKey(
+      't-scope',
+      { userId: 'user-e', organizationId: 'org-1' },
+      'key-0003'
+    );
 
-    const retry = await acquireIdempotencyKey('t-scope', 'user-e', 'key-0003');
+    const retry = await acquireIdempotencyKey(
+      't-scope',
+      { userId: 'user-e', organizationId: 'org-1' },
+      'key-0003'
+    );
     expect(retry.state).toBe('acquired');
   });
 });

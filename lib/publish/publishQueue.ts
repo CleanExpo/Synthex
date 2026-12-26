@@ -32,6 +32,7 @@ import { runSafetyChecks } from './safetyChecks';
 import { publishToInstagram } from './platformAdapters/instagram';
 import { publishToFacebook } from './platformAdapters/facebook';
 import { publishToLinkedIn } from './platformAdapters/linkedin';
+import { linkedInAuthorUrn } from '@/lib/social/linkedin-organization';
 import { publishToTwitter } from './platformAdapters/twitter';
 import { isTwitterOAuth2Connection } from '@/lib/social/twitter-oauth-credentials';
 import { publishToThreads } from './platformAdapters/threads';
@@ -39,6 +40,7 @@ import { publishToYouTube } from './platformAdapters/youtube';
 import { publishToTikTok } from './platformAdapters/tiktok';
 import { decryptField } from '@/lib/security/field-encryption';
 import { buildAttribution } from '@/components/marketing/PostAttributionFooter';
+import { portfolioBrandForOrg } from '@/lib/marketing-calendar/prompt-guard';
 import type { ContentCalendarData, CalendarSlot } from '@/lib/calendar/types';
 import { extractCampaignAuthorityManifest } from '@/lib/marketing-agency/campaign-authority-manifest';
 import { assertCampaignPublishable } from '@/lib/marketing-agency/publish-gate';
@@ -146,6 +148,27 @@ async function notifyOrgUsers(
   });
 }
 
+/**
+ * Whether a post belongs to one of Unite-Group's own portfolio businesses,
+ * decided by the single owner of that rule (portfolioBrandForOrg). A failed
+ * read answers true: leaving the Synthex footer off is harmless, sending a
+ * business's readers to Synthex is not (SYN-1438).
+ */
+async function isOwnBusinessPost(
+  organizationId: string | undefined
+): Promise<boolean> {
+  if (!organizationId) return false;
+  try {
+    return (await portfolioBrandForOrg(prisma, organizationId)) !== undefined;
+  } catch (error) {
+    logger.warn(
+      'publishQueue: portfolio membership read failed; posting without the Synthex footer',
+      { organizationId, error: error instanceof Error ? error.message : error }
+    );
+    return true;
+  }
+}
+
 /** Dispatch to the correct platform adapter.
  *
  * Applies the attribution footer (SYN-779) to new outgoing posts only. The
@@ -194,6 +217,8 @@ export async function dispatchToPlatform(
     connectionId?: string;
     articleUrl?: string;
     articleTitle?: string;
+    /** Owning organisation: decides whether the Synthex footer applies. */
+    organizationId?: string;
   }
 ): Promise<{
   success: boolean;
@@ -205,6 +230,7 @@ export async function dispatchToPlatform(
   const attribution = buildAttribution({
     platform,
     existingBody: caption,
+    ownBusinessPost: await isOwnBusinessPost(media?.organizationId),
   });
   const finalBody = attribution.body ?? caption;
 
@@ -244,10 +270,16 @@ export async function dispatchToPlatform(
       });
 
     case 'linkedin': {
-      // profileId for LinkedIn is the person/org ID; construct the URN
-      const authorUrn = profileId.startsWith('urn:li:')
-        ? profileId
-        : `urn:li:person:${profileId}`;
+      // SYN-1144: the author URN has one owner. A company page is stored as
+      // its urn:li:organization URN; a bare id posts as the member.
+      const authorUrn = linkedInAuthorUrn(profileId);
+      if (!authorUrn) {
+        return {
+          success: false,
+          error:
+            'LinkedIn connection has no profile id; reconnect LinkedIn or set the organisation id',
+        };
+      }
       return publishToLinkedIn({
         accessToken,
         authorUrn,
@@ -702,6 +734,7 @@ export async function processPublishQueue(): Promise<ProcessQueueResult> {
       accessTokenSecret,
       {
         ...publishMedia,
+        organizationId: item.organizationId,
         refreshToken: oauthRefreshToken,
         // Any platform that can refresh mid-publish needs the connection id
         // so BasePlatformService can use the advisory lock and persist the
