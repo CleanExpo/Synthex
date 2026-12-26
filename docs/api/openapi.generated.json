@@ -35169,7 +35169,7 @@
         "x-synthex-auth-exempt-prefix": "app/api/credential-intake",
         "x-synthex-schema": "resolved",
         "x-synthex-success": "unresolved",
-        "x-synthex-success-reason": "returns ObjectLiteralExpression, PropertyAccessExpression, variable response"
+        "x-synthex-success-reason": "returns NullKeyword, ObjectLiteralExpression, PropertyAccessExpression, variable response"
       },
       "post": {
         "operationId": "post_credential_intake",
@@ -35200,12 +35200,10 @@
                           "type": "string"
                         },
                         "secretType": {
-                          "default": "custom",
                           "enum": [
                             "api_key",
                             "oauth_token",
-                            "oauth_refresh_token",
-                            "custom"
+                            "oauth_refresh_token"
                           ],
                           "type": "string"
                         },
@@ -35218,6 +35216,7 @@
                       "required": [
                         "provider",
                         "label",
+                        "secretType",
                         "value"
                       ],
                       "type": "object"
@@ -35276,7 +35275,7 @@
         "x-synthex-auth-exempt-prefix": "app/api/credential-intake",
         "x-synthex-schema": "resolved",
         "x-synthex-success": "unresolved",
-        "x-synthex-success-reason": "returns ObjectLiteralExpression, PropertyAccessExpression, provider.split('-').map(part=>part.slice(0,1).toUpperCase()+part.slice(1)).join(), variable response"
+        "x-synthex-success-reason": "returns NullKeyword, ObjectLiteralExpression, PropertyAccessExpression, provider.split('-').map(part=>part.slice(0,1).toUpperCase()+part.slice(1)).join(), variable limited, variable response"
       },
       "x-synthex-route-file": "app/api/credential-intake/route.ts"
     },
@@ -49326,6 +49325,16 @@
             },
             "description": "Conflict"
           },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Gone"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -49367,7 +49376,7 @@
         ],
         "x-synthex-schema": "resolved",
         "x-synthex-success": "unresolved",
-        "x-synthex-success-reason": "returns variable response"
+        "x-synthex-success-reason": "returns BinaryExpression, rankOfRole(), variable response"
       },
       "x-synthex-route-file": "app/api/invite/accept/route.ts"
     },

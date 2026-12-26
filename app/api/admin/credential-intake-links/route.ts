@@ -1,9 +1,8 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import {
-  getUserIdFromRequestOrCookies,
-  isOwnerEmail,
-} from '@/lib/auth/jwt-utils';
+import { getUserIdFromRequestOrCookies } from '@/lib/auth/jwt-utils';
+import { isOrganizationAdmin } from '@/lib/auth/org-admin';
+import { resolveIssuerRole } from '@/lib/auth/rbac/issuer-rank';
 import { prisma } from '@/lib/prisma';
 import {
   CREDENTIAL_INTAKE_PROVIDERS,
@@ -12,6 +11,18 @@ import {
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+
+/**
+ * An owner of several businesses has one home organisation, and
+ * isOrganizationAdmin only looks there, so ownership of the target counts too.
+ */
+async function mayCreateLink(
+  userId: string,
+  organizationId: string
+): Promise<boolean> {
+  if (await isOrganizationAdmin(userId, organizationId)) return true;
+  return (await resolveIssuerRole(userId, organizationId)) === 'owner';
+}
 
 const createLinkSchema = z.object({
   organizationId: z.string().min(1),
@@ -30,18 +41,35 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorised' }, { status: 401 });
   }
 
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { email: true },
-  });
-  if (!user?.email || !isOwnerEmail(user.email)) {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+  }
+
+  // Org-scoped RBAC before validation: must be an owner/admin of the TARGET
+  // organisation. A caller with no target org, or not an admin of it, is
+  // refused without seeing schema details.
+  const claimedOrgId =
+    body && typeof body === 'object' && !Array.isArray(body)
+      ? (body as { organizationId?: unknown }).organizationId
+      : undefined;
+  if (
+    typeof claimedOrgId !== 'string' ||
+    claimedOrgId.length === 0 ||
+    !(await mayCreateLink(userId, claimedOrgId))
+  ) {
     return NextResponse.json(
-      { error: 'Forbidden', message: 'Owner access required' },
+      {
+        error: 'Forbidden',
+        message: 'Organisation owner or admin access required',
+      },
       { status: 403 }
     );
   }
 
-  const parsed = createLinkSchema.safeParse(await request.json());
+  const parsed = createLinkSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
       { error: 'Validation failed', details: parsed.error.flatten() },

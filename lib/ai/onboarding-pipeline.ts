@@ -19,6 +19,7 @@ import {
 } from '@/lib/ai/website-analyzer';
 import { getAIProvider } from '@/lib/ai/providers';
 import { logger } from '@/lib/logger';
+import { fetchExternalUrl } from '@/lib/security/validate-url';
 import { checkSearchUpdateRisk } from '@/lib/seo/search-update-risk';
 
 // ============================================================================
@@ -142,6 +143,34 @@ async function runWebsiteAnalysis(
   }
 }
 
+const MAX_HTML_BYTES = 2 * 1024 * 1024;
+
+/**
+ * Read at most 2 MB of a response body. `complete` is false when the page is
+ * larger, so a caller that counts things can refuse to count half a page.
+ */
+async function readCappedText(
+  res: Response
+): Promise<{ html: string; complete: boolean }> {
+  if (!res.body) return { html: '', complete: true };
+  const reader = res.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  while (total <= MAX_HTML_BYTES) {
+    const { done, value } = await reader.read();
+    if (done || !value) break;
+    chunks.push(value);
+    total += value.byteLength;
+  }
+  await reader.cancel().catch(() => undefined);
+  return {
+    html: new TextDecoder().decode(
+      Buffer.concat(chunks).subarray(0, MAX_HTML_BYTES)
+    ),
+    complete: total <= MAX_HTML_BYTES,
+  };
+}
+
 /**
  * Agent 2: PageSpeed Insights — optional, never blocks the scan.
  * Mobile only, 6s cap. Desktop is skipped so onboarding stays snappy.
@@ -177,7 +206,7 @@ async function runPageSpeedAnalysis(url: string): Promise<PageSpeedScores> {
  */
 async function runSEOScrape(url: string): Promise<SEOSignals | null> {
   try {
-    const res = await fetch(url, {
+    const res = await fetchExternalUrl(url, {
       headers: {
         'User-Agent': 'SynthexBot/1.0 (+https://synthex.social)',
         Accept: 'text/html',
@@ -187,7 +216,8 @@ async function runSEOScrape(url: string): Promise<SEOSignals | null> {
 
     if (!res.ok) return null;
 
-    const html = await res.text();
+    const { html, complete } = await readCappedText(res);
+    if (!complete) return null;
     const { load } = await import('cheerio');
     const $ = load(html);
 
@@ -254,7 +284,7 @@ async function runEnhancedScrape(url: string): Promise<{
   };
 
   try {
-    const res = await fetch(url, {
+    const res = await fetchExternalUrl(url, {
       headers: {
         'User-Agent': 'SynthexBot/1.0 (+https://synthex.social)',
         Accept: 'text/html',
@@ -264,7 +294,7 @@ async function runEnhancedScrape(url: string): Promise<{
 
     if (!res.ok) return result;
 
-    const html = await res.text();
+    const { html } = await readCappedText(res);
     const { load } = await import('cheerio');
     const $ = load(html);
     const baseUrl = new URL(url);
@@ -410,10 +440,9 @@ async function verifySocialUrls(urls: string[]): Promise<SocialProfile[]> {
   const results = await Promise.allSettled(
     unique.map(async url => {
       try {
-        const res = await fetch(url, {
+        const res = await fetchExternalUrl(url, {
           method: 'HEAD',
           signal: AbortSignal.timeout(2500),
-          redirect: 'follow',
         });
         return { url, verified: res.ok };
       } catch {
