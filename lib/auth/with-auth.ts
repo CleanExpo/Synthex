@@ -31,14 +31,17 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import prisma from '@/lib/prisma';
 import { getUserIdFromRequestOrCookies } from '@/lib/auth/jwt-utils';
+import {
+  resolveSessionBusiness,
+  type BusinessOptions,
+} from '@/lib/auth/session-business';
 
 /** Full auth context injected into every protected route handler. */
 export interface AuthContext {
   /** Supabase / Prisma user ID */
   userId: string;
-  /** Organisation ID — named clientId for API-layer consistency */
+  /** The business the user is working in — named clientId for API-layer consistency */
   clientId: string;
   /** 'owner' if the user created/directly owns the org; 'collaborator' if invited */
   role: 'owner' | 'collaborator';
@@ -78,7 +81,9 @@ export function resolveRole(
  * Higher-order function that wraps an API route handler with full auth resolution.
  *
  * Returns 401 if no valid session exists.
- * Returns 403 if the authenticated user has no linked organisation.
+ * Returns 403 if the authenticated user has no linked organisation, or it is
+ * suspended. `clientId` is the business the user has switched to, or their home
+ * business with `HOME_BUSINESS` (see lib/auth/session-business.ts).
  *
  * @example
  * export const GET = withAuth(async (request, { userId, clientId, role }) => {
@@ -86,7 +91,7 @@ export function resolveRole(
  *   return NextResponse.json({ data });
  * });
  */
-export function withAuth(handler: RouteHandler) {
+export function withAuth(handler: RouteHandler, options?: BusinessOptions) {
   return async function (request: NextRequest): Promise<NextResponse> {
     // 1. Authenticate — resolve userId from cookie or Authorization header
     const userId = await getUserIdFromRequestOrCookies(request);
@@ -97,53 +102,17 @@ export function withAuth(handler: RouteHandler) {
       );
     }
 
-    // 2. Resolve org and team membership in one query
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-      select: {
-        organizationId: true,
-        organization: { select: { status: true } },
-        teamMemberships: {
-          where: { acceptedAt: { not: null } },
-          select: { role: true, organizationId: true },
-        },
-      },
-    });
-
-    if (!user?.organizationId) {
-      return NextResponse.json(
-        { error: 'No organisation found' },
-        { status: 403 }
-      );
-    }
-
-    // 2b. Suspended-org refusal (Track B S6'(c) offboard chokepoint): an
-    //     offboarded/deleted tenant is refused on the human session plane.
-    //     Response shape matches the TENANT_SUSPENDED middleware contract
-    //     (lib/multi-tenant/tenant-middleware.ts).
-    const orgStatus = user.organization?.status;
-    if (orgStatus === 'suspended' || orgStatus === 'deleted') {
-      return NextResponse.json(
-        {
-          error: 'Tenant suspended',
-          code: 'TENANT_SUSPENDED',
-          message:
-            'This organization has been suspended. Please contact support.',
-        },
-        { status: 403 }
-      );
-    }
-
-    const clientId = user.organizationId;
+    // 2. Resolve the business, refusing a missing or suspended one.
+    const business = await resolveSessionBusiness(userId, options);
+    if (business instanceof NextResponse) return business;
 
     // 3. Resolve role — fail closed. An accepted membership row is authoritative
     //    via its EXPLICIT role; an unknown role string fails closed to the least
     //    privileged role instead of silently becoming owner. Absence of a row is
-    //    the direct-creator (owner) signal — see the resolution notes above.
-    const membership = user.teamMemberships.find(
-      m => m.organizationId === clientId
-    );
-    const role: 'owner' | 'collaborator' = resolveRole(membership?.role);
+    //    the direct-creator (owner) signal — see the resolution notes above. For
+    //    a business switched to, active ownership has just been checked.
+    const clientId = business.organizationId;
+    const role = resolveRole(business.membershipRole);
 
     return handler(request, { userId, clientId, role });
   };
