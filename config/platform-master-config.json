@@ -457,7 +457,7 @@
   },
   "automation_settings": {
     "voice_processing": {
-      "speech_to_text": "whisper-1",
+      "speech_to_text": "gpt-transcribe",
       "reasoning_model": "claude-3-haiku",
       "idea_extraction": "llama-70b-instruct",
       "context_understanding": "gpt-4-turbo",

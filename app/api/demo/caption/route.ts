@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { aiGeneration, withRateLimit } from '@/lib/rate-limit';
+import {
+  OPENAI_DEFAULT_TEXT_MODEL,
+  openAIChatParams,
+} from '@/lib/ai/providers/openai-provider';
 
 const RequestSchema = z.object({
   businessName: z.string().trim().min(1).max(80),
@@ -152,10 +156,16 @@ async function generateViaAnthropic(
   }
 }
 
+/** SYN-1504: the OpenAI model the demo uses; one default, shared with the provider. */
+function demoOpenAIModel(): string {
+  return process.env.OPENAI_MODEL_FAST || OPENAI_DEFAULT_TEXT_MODEL;
+}
+
 async function generateViaOpenAI(
   businessName: string,
   apiKey: string
 ): Promise<string | null> {
+  const model = demoOpenAIModel();
   try {
     const res = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
@@ -164,15 +174,14 @@ async function generateViaOpenAI(
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: process.env.OPENAI_MODEL_FAST || 'gpt-4o-mini',
+        model,
         messages: [
           {
             role: 'user',
             content: `Write a single Instagram caption (2-3 sentences, 1-2 hashtags) for a business called "${businessName}". Australian voice, no emojis, conversational. Return only the caption text, nothing else.`,
           },
         ],
-        max_tokens: 200,
-        temperature: 0.8,
+        ...openAIChatParams(model, { max_tokens: 200, temperature: 0.8 }),
       }),
     });
     if (!res.ok) return null;
@@ -226,7 +235,7 @@ async function _handlePost(req: NextRequest) {
     if (!caption && openaiKey) {
       caption = await generateViaOpenAI(businessName, openaiKey);
       if (caption) {
-        model = process.env.OPENAI_MODEL_FAST || 'gpt-4o-mini';
+        model = demoOpenAIModel();
         tier = 'demo';
       }
     }

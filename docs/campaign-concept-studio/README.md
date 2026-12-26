@@ -38,7 +38,6 @@ Required:
 
 Recommended:
 
-- `CAMPAIGN_CONCEPT_TEXT_MODEL` (default: `gpt-4o-mini`)
 - `CAMPAIGN_CONCEPT_IMAGE_MODEL` (default: `dall-e-3`)
 - `CAMPAIGN_CONCEPT_IMAGE_SIZE` (default: `1024x1024`)
 - `CAMPAIGN_CONCEPT_IMAGE_QUALITY` (optional for DALLÂ·E family, default: `standard`)
@@ -102,7 +101,7 @@ If deploying to Vercel, use the same environment variables in Project Settings â
 
 ## How to adjust models/prompts later
 
-- **Text model:** set `CAMPAIGN_CONCEPT_TEXT_MODEL`.
+- **Text model:** the platform AI provider's balanced model (Claude first). There is no separate setting.
 - **Image model:** set `CAMPAIGN_CONCEPT_IMAGE_MODEL`.
 - **Image size/quality:** set `CAMPAIGN_CONCEPT_IMAGE_SIZE` and `CAMPAIGN_CONCEPT_IMAGE_QUALITY`.
 - **Prompt behavior:** edit the structured prompt in:

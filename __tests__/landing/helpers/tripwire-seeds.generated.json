@@ -883,6 +883,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "2026-10-23 gpt-4-o",
+      "file": "lib/ai/model-registry.ts",
+      "firstSeen": "e03eeb58"
+    },
+    {
       "text": "2,365",
       "file": "app/analytics/AnalyticsClient.tsx",
       "firstSeen": "base"
@@ -1896,6 +1901,11 @@
       "text": "App-store review by Anthropic and OpenAI typically adds 2–4 weeks.",
       "file": "app/add-ons/mcp-app-development/page.tsx",
       "firstSeen": "base"
+    },
+    {
+      "text": "application/json gpt-4o-mini",
+      "file": "app/api/demo/caption/route.ts",
+      "firstSeen": "9d979490"
     },
     {
       "text": "application/json Ollama API error",
@@ -3058,6 +3068,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "free gpt-4o-mini",
+      "file": "app/api/demo/caption/route.ts",
+      "firstSeen": "9d979490"
+    },
+    {
       "text": "Free tier available, no credit card required",
       "file": "app/compare/hootsuite/page.tsx",
       "firstSeen": "base"
@@ -3383,6 +3398,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "gpt-4-o gpt-4-o",
+      "file": "lib/ai/model-registry.ts",
+      "firstSeen": "e03eeb58"
+    },
+    {
       "text": "gpt-4-turbo-preview",
       "file": "lib/services/client-branded-content.ts",
       "firstSeen": "base"
@@ -3390,6 +3410,46 @@
     {
       "text": "gpt-4-turbo-preview client_vault",
       "file": "lib/services/client-branded-content.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "gpt-4o-mini",
+      "file": "lib/ai/providers/openai-provider.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "gpt-4o-mini demo",
+      "file": "app/api/demo/caption/route.ts",
+      "firstSeen": "9d979490"
+    },
+    {
+      "text": "gpt-4o-mini gpt-4o",
+      "file": "lib/ai/providers/openai-provider.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "gpt-4o-mini gpt-4o-mini",
+      "file": "lib/ai/providers/openai-provider.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "gpt-4o-mini OpenAI",
+      "file": "lib/ai/providers/openai-provider.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "gpt-4o-mini user",
+      "file": "app/api/demo/caption/route.ts",
+      "firstSeen": "9d979490"
+    },
+    {
+      "text": "gpt-4o gpt-4o",
+      "file": "lib/ai/providers/openai-provider.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "gpt-4o gpt-4o-mini",
+      "file": "lib/ai/providers/openai-provider.ts",
       "firstSeen": "base"
     },
     {
