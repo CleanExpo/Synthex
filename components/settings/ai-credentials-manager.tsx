@@ -110,15 +110,16 @@ const OPENROUTER_MODELS = [
   { id: 'deepseek/deepseek-r1', name: 'DeepSeek R1', tier: 'budget' },
 ];
 
+/** Preselected when the form opens, and again after a key is saved. */
+const DEFAULT_OPENROUTER_MODEL = 'anthropic/claude-opus-4.6';
+
 export function AICredentialsManager() {
   const [credentials, setCredentials] = useState<AICredential[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showAddForm, setShowAddForm] = useState(false);
   const [selectedProvider, setSelectedProvider] = useState('');
   const [apiKeyInput, setApiKeyInput] = useState('');
-  const [selectedModel, setSelectedModel] = useState(
-    'anthropic/claude-opus-4.6'
-  );
+  const [selectedModel, setSelectedModel] = useState(DEFAULT_OPENROUTER_MODEL);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
@@ -184,7 +185,7 @@ export function AICredentialsManager() {
         setShowAddForm(false);
         setSelectedProvider('');
         setApiKeyInput('');
-        setSelectedModel('openai/gpt-4o');
+        setSelectedModel(DEFAULT_OPENROUTER_MODEL);
         await loadCredentials();
       } else {
         toast.error(data.error || 'Failed to save API key');

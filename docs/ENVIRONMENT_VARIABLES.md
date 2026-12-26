@@ -124,25 +124,24 @@ These variables MUST be set for the application to function:
 
 These variables enable additional features:
 
-| Variable                         | Description                                                                     | Security Level | Default       |
-| -------------------------------- | ------------------------------------------------------------------------------- | -------------- | ------------- |
-| `OPENAI_API_KEY`                 | OpenAI API key (fallback to OpenRouter)                                         | **SECRET**     | None          |
-| `CAMPAIGN_CONCEPT_TEXT_MODEL`    | Model for Responses API text generation in Campaign Concept Studio              | INTERNAL       | `gpt-4o-mini` |
-| `CAMPAIGN_CONCEPT_IMAGE_MODEL`   | Image model for campaign image generation                                       | INTERNAL       | `dall-e-3`    |
-| `CAMPAIGN_CONCEPT_IMAGE_SIZE`    | Image output size for generated visuals (`1024x1024`, `1024x1792`, `1792x1024`) | INTERNAL       | `1024x1024`   |
-| `CAMPAIGN_CONCEPT_IMAGE_QUALITY` | Image quality for supported providers (`standard` or `hd`)                      | INTERNAL       | `standard`    |
-| `CAMPAIGN_CONCEPT_MAX_TOKENS`    | Max text output tokens for concept generation                                   | INTERNAL       | `1400`        |
-| `ANTHROPIC_API_KEY`              | Anthropic Claude API key                                                        | **SECRET**     | None          |
-| `STRIPE_SECRET_KEY`              | Stripe secret key for payment processing                                        | **CRITICAL**   | None          |
-| `STRIPE_PUBLISHABLE_KEY`         | Stripe publishable key (safe for client)                                        | PUBLIC         | None          |
-| `SENDGRID_API_KEY`               | SendGrid API key for email                                                      | **SECRET**     | None          |
-| `SENDGRID_FROM_EMAIL`            | Sender email address                                                            | INTERNAL       | None          |
-| `SENDGRID_FROM_NAME`             | Sender display name                                                             | INTERNAL       | None          |
-| `SENTRY_DSN`                     | Sentry error tracking DSN                                                       | INTERNAL       | None          |
-| `SENTRY_AUTH_TOKEN`              | Sentry auth token for sourcemaps                                                | **SECRET**     | None          |
-| `NEXT_PUBLIC_POSTHOG_KEY`        | PostHog project API key                                                         | PUBLIC         | None          |
-| `NEXT_PUBLIC_POSTHOG_HOST`       | PostHog host URL                                                                | PUBLIC         | None          |
-| `NODE_ENV`                       | Node environment                                                                | INTERNAL       | development   |
+| Variable                         | Description                                                                     | Security Level | Default     |
+| -------------------------------- | ------------------------------------------------------------------------------- | -------------- | ----------- |
+| `OPENAI_API_KEY`                 | OpenAI API key (fallback to OpenRouter)                                         | **SECRET**     | None        |
+| `CAMPAIGN_CONCEPT_IMAGE_MODEL`   | Image model for campaign image generation                                       | INTERNAL       | `dall-e-3`  |
+| `CAMPAIGN_CONCEPT_IMAGE_SIZE`    | Image output size for generated visuals (`1024x1024`, `1024x1792`, `1792x1024`) | INTERNAL       | `1024x1024` |
+| `CAMPAIGN_CONCEPT_IMAGE_QUALITY` | Image quality for supported providers (`standard` or `hd`)                      | INTERNAL       | `standard`  |
+| `CAMPAIGN_CONCEPT_MAX_TOKENS`    | Max text output tokens for concept generation                                   | INTERNAL       | `1400`      |
+| `ANTHROPIC_API_KEY`              | Anthropic Claude API key                                                        | **SECRET**     | None        |
+| `STRIPE_SECRET_KEY`              | Stripe secret key for payment processing                                        | **CRITICAL**   | None        |
+| `STRIPE_PUBLISHABLE_KEY`         | Stripe publishable key (safe for client)                                        | PUBLIC         | None        |
+| `SENDGRID_API_KEY`               | SendGrid API key for email                                                      | **SECRET**     | None        |
+| `SENDGRID_FROM_EMAIL`            | Sender email address                                                            | INTERNAL       | None        |
+| `SENDGRID_FROM_NAME`             | Sender display name                                                             | INTERNAL       | None        |
+| `SENTRY_DSN`                     | Sentry error tracking DSN                                                       | INTERNAL       | None        |
+| `SENTRY_AUTH_TOKEN`              | Sentry auth token for sourcemaps                                                | **SECRET**     | None        |
+| `NEXT_PUBLIC_POSTHOG_KEY`        | PostHog project API key                                                         | PUBLIC         | None        |
+| `NEXT_PUBLIC_POSTHOG_HOST`       | PostHog host URL                                                                | PUBLIC         | None        |
+| `NODE_ENV`                       | Node environment                                                                | INTERNAL       | development |
 
 ---
 
