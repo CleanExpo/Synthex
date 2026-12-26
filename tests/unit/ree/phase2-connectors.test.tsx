@@ -32,7 +32,11 @@ jest.mock('@/lib/prisma', () => ({
   __esModule: true,
   default: {
     gSCProperty: { findMany: jest.fn() },
-    gSCSnapshot: { upsert: jest.fn(), findFirst: jest.fn() },
+    gSCSnapshot: {
+      findMany: jest.fn(),
+      createMany: jest.fn(),
+      update: jest.fn(),
+    },
     gBPLocation: { findFirst: jest.fn(), findMany: jest.fn() },
     gBPSnapshot: { upsert: jest.fn() },
     gBPReview: { findMany: jest.fn() },
@@ -229,23 +233,22 @@ it('persists the exact property aggregate with web-only collection', async () =>
     .mockResolvedValue([
       { organizationId: 'org', connectionId: 'conn', siteUrl: 'site' },
     ] as never);
-  respond({ rows: [row] });
-  await monitor(new NextRequest('http://localhost/api'));
-  expect(
-    JSON.parse(String(jest.mocked(fetch).mock.calls[0][1]?.body))
-  ).toMatchObject({ dimensions: [], type: 'web' });
-  expect(
-    JSON.parse(String(jest.mocked(fetch).mock.calls[0][1]?.body)).rowLimit
-  ).not.toBe(1);
-  expect(prisma.gSCSnapshot.upsert).toHaveBeenCalledWith(
+  jest.mocked(prisma.gSCSnapshot.findMany).mockResolvedValue([]);
+  jest.mocked(prisma.gSCSnapshot.createMany).mockResolvedValue({ count: 1 });
+  respond({ rows: [{ ...row, keys: [day] }] });
+  const body = await (
+    await monitor(new NextRequest('http://localhost/api'))
+  ).json();
+  expect(body).toMatchObject({ snapshotted: 1, daysCreated: 1, failed: 0 });
+  const sent = JSON.parse(String(jest.mocked(fetch).mock.calls[0][1]?.body));
+  expect(sent).toMatchObject({ dimensions: ['date'], type: 'web' });
+  // The client default of 25 rows would silently cut the history short.
+  expect(sent.rowLimit).toBeGreaterThanOrEqual(500);
+  expect(prisma.gSCSnapshot.createMany).toHaveBeenCalledWith(
     expect.objectContaining({
-      update: row,
-      where: {
-        organizationId_siteUrl_date: expect.objectContaining({
-          organizationId: 'org',
-          siteUrl: 'site',
-        }),
-      },
+      data: [
+        { organizationId: 'org', siteUrl: 'site', date: new Date(day), ...row },
+      ],
     })
   );
 });
