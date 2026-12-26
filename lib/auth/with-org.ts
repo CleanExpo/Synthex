@@ -11,6 +11,7 @@
  *
  *   - no session                 → 401
  *   - no resolvable active org    → 403  (never a silent fall-through)
+ *   - suspended org               → 403
  *   - unknown / corrupt role      → 'collaborator' (least privilege, via resolveRole)
  *
  * It reuses the same authentication + role resolution as `withAuth` so the two
@@ -23,8 +24,8 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import prisma from '@/lib/prisma';
 import { getUserIdFromRequestOrCookies } from '@/lib/auth/jwt-utils';
+import { resolveSessionBusiness } from '@/lib/auth/session-business';
 import { resolveRole } from '@/lib/auth/with-auth';
 
 /** Org-scoped context injected into every withOrg() route handler. */
@@ -71,33 +72,13 @@ export function withOrg(handler: OrgRouteHandler) {
       );
     }
 
-    // 2. Resolve the active org + accepted memberships in one query.
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-      select: {
-        organizationId: true,
-        teamMemberships: {
-          where: { acceptedAt: { not: null } },
-          select: { role: true, organizationId: true },
-        },
-      },
-    });
-
-    // FAIL CLOSED: no resolvable active org → deny. Never default to an org.
-    if (!user?.organizationId) {
-      return NextResponse.json(
-        { error: 'No organisation found' },
-        { status: 403 }
-      );
-    }
-
-    const orgId = user.organizationId;
+    // 2. Resolve the active org. FAIL CLOSED: none, or a suspended one → deny.
+    const business = await resolveSessionBusiness(userId);
+    if (business instanceof NextResponse) return business;
+    const orgId = business.organizationId;
 
     // 3. Resolve role, fail-closed (shared with withAuth via resolveRole).
-    const membership = user.teamMemberships.find(
-      (m) => m.organizationId === orgId
-    );
-    const role = resolveRole(membership?.role);
+    const role = resolveRole(business.membershipRole);
 
     return handler(request, {
       userId,

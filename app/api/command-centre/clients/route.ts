@@ -21,6 +21,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import prisma from '@/lib/prisma';
 import { logger } from '@/lib/logger';
+import { HOME_BUSINESS } from '@/lib/auth/session-business';
 import { withAuth } from '@/lib/auth/with-auth';
 import {
   provisionClientOrg,
@@ -120,7 +121,7 @@ export const POST = withAuth(async (request, { userId, clientId, role }) => {
       { status: 500 }
     );
   }
-});
+}, HOME_BUSINESS);
 
 /**
  * GET — the caller-org's child organisations. Scoped to `clientId` (the
@@ -151,4 +152,4 @@ export const GET = withAuth(async (_request, { clientId }) => {
       createdAt: c.createdAt,
     })),
   });
-});
+}, HOME_BUSINESS);

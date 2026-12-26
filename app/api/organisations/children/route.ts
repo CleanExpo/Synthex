@@ -16,6 +16,7 @@
  */
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { HOME_BUSINESS } from '@/lib/auth/session-business';
 import { withAuth } from '@/lib/auth/with-auth';
 
 export const runtime = 'nodejs';
@@ -70,4 +71,4 @@ export const GET = withAuth(async (_request, { clientId }) => {
       },
     })),
   });
-});
+}, HOME_BUSINESS);
