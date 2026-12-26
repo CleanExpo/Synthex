@@ -41,7 +41,7 @@ search visibility problems using Synthex infrastructure.
 | Auth            | `lib/google/google-auth.ts`            | `getOAuthAccessToken`, `getServiceAccountAccessToken`, `findOAuthConnection`, `hasServiceAccountCredentials`                   |
 | Hook (SWR)      | `hooks/useGSCProperties.ts`            | `useGSCProperties` — returns `properties`, `primaryProperty`, `syncProperties`, `refresh`                                      |
 | Hook (state)    | `hooks/useSearchConsole.ts`            | `useSearchConsole` — returns `fetchAnalytics`, `checkIndexingStatus`, `fetchSitemaps`                                          |
-| Cron (4 AM UTC) | `app/api/cron/gsc-monitor/route.ts`    | Snapshots metrics per GSCProperty, detects coverage regressions, creates notifications on >50% click drop                      |
+| Cron (4 AM UTC) | `app/api/cron/gsc-monitor/route.ts`    | Fills every missing or wrong day of Google's ~16-month record per GSCProperty; notifies on >50% click drop                     |
 | Cron (6 AM UTC) | `app/api/cron/gsc-auto-index/route.ts` | Auto-submits new published URLs to Indexing API (DAILY_QUOTA = 200/day)                                                        |
 | Models          | Prisma: `GSCProperty`, `GSCSnapshot`   | Per-org property records + daily metric snapshots                                                                              |
 
