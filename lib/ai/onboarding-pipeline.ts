@@ -145,27 +145,30 @@ async function runWebsiteAnalysis(
 
 const MAX_HTML_BYTES = 2 * 1024 * 1024;
 
-/** Read a response body as text, refusing/truncating anything above 2 MB. */
-async function readCappedText(res: Response): Promise<string> {
-  const declared = Number(res.headers.get('content-length') ?? 0);
-  if (declared > MAX_HTML_BYTES) {
-    await res.body?.cancel().catch(() => undefined);
-    return '';
-  }
-  if (!res.body) return (await res.text()).slice(0, MAX_HTML_BYTES);
+/**
+ * Read at most 2 MB of a response body. `complete` is false when the page is
+ * larger, so a caller that counts things can refuse to count half a page.
+ */
+async function readCappedText(
+  res: Response
+): Promise<{ html: string; complete: boolean }> {
+  if (!res.body) return { html: '', complete: true };
   const reader = res.body.getReader();
   const chunks: Uint8Array[] = [];
   let total = 0;
-  while (total < MAX_HTML_BYTES) {
+  while (total <= MAX_HTML_BYTES) {
     const { done, value } = await reader.read();
     if (done || !value) break;
     chunks.push(value);
     total += value.byteLength;
   }
   await reader.cancel().catch(() => undefined);
-  return new TextDecoder()
-    .decode(Buffer.concat(chunks))
-    .slice(0, MAX_HTML_BYTES);
+  return {
+    html: new TextDecoder().decode(
+      Buffer.concat(chunks).subarray(0, MAX_HTML_BYTES)
+    ),
+    complete: total <= MAX_HTML_BYTES,
+  };
 }
 
 /**
@@ -213,7 +216,8 @@ async function runSEOScrape(url: string): Promise<SEOSignals | null> {
 
     if (!res.ok) return null;
 
-    const html = await readCappedText(res);
+    const { html, complete } = await readCappedText(res);
+    if (!complete) return null;
     const { load } = await import('cheerio');
     const $ = load(html);
 
@@ -290,7 +294,7 @@ async function runEnhancedScrape(url: string): Promise<{
 
     if (!res.ok) return result;
 
-    const html = await readCappedText(res);
+    const { html } = await readCappedText(res);
     const { load } = await import('cheerio');
     const $ = load(html);
     const baseUrl = new URL(url);

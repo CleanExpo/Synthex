@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getUserIdFromRequestOrCookies } from '@/lib/auth/jwt-utils';
 import { isOrganizationAdmin } from '@/lib/auth/org-admin';
+import { resolveIssuerRole } from '@/lib/auth/rbac/issuer-rank';
 import { prisma } from '@/lib/prisma';
 import {
   CREDENTIAL_INTAKE_PROVIDERS,
@@ -10,6 +11,18 @@ import {
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+
+/**
+ * An owner of several businesses has one home organisation, and
+ * isOrganizationAdmin only looks there, so ownership of the target counts too.
+ */
+async function mayCreateLink(
+  userId: string,
+  organizationId: string
+): Promise<boolean> {
+  if (await isOrganizationAdmin(userId, organizationId)) return true;
+  return (await resolveIssuerRole(userId, organizationId)) === 'owner';
+}
 
 const createLinkSchema = z.object({
   organizationId: z.string().min(1),
@@ -45,7 +58,7 @@ export async function POST(request: NextRequest) {
   if (
     typeof claimedOrgId !== 'string' ||
     claimedOrgId.length === 0 ||
-    !(await isOrganizationAdmin(userId, claimedOrgId))
+    !(await mayCreateLink(userId, claimedOrgId))
   ) {
     return NextResponse.json(
       {

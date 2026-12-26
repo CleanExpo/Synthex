@@ -287,9 +287,8 @@ describe('POST /api/invite/accept — status and expiry', () => {
     }
   );
 
-  it('rejects an invitation older than INVITE_TTL_DAYS with 410 "Invitation expired"', async () => {
-    const { INVITE_TTL_DAYS } = await import('@/app/api/invite/accept/route');
-    const sentAt = new Date(Date.now() - (INVITE_TTL_DAYS + 1) * 86_400_000);
+  it('rejects an invitation 15 days old with 410 "Invitation expired"', async () => {
+    const sentAt = new Date(Date.now() - 15 * 86_400_000);
     mockTeamInvitationFindUnique.mockResolvedValue(makeInvitation({ sentAt }));
     const { POST } = await import('@/app/api/invite/accept/route');
     const res = await POST(makeRequest() as never);
@@ -298,9 +297,8 @@ describe('POST /api/invite/accept — status and expiry', () => {
     expect(mockTeamMemberUpsert).not.toHaveBeenCalled();
   });
 
-  it('accepts a fresh invitation just inside the TTL', async () => {
-    const { INVITE_TTL_DAYS } = await import('@/app/api/invite/accept/route');
-    const sentAt = new Date(Date.now() - (INVITE_TTL_DAYS - 1) * 86_400_000);
+  it('accepts an invitation 13 days old', async () => {
+    const sentAt = new Date(Date.now() - 13 * 86_400_000);
     mockTeamInvitationFindUnique.mockResolvedValue(makeInvitation({ sentAt }));
     const { POST } = await import('@/app/api/invite/accept/route');
     const res = await POST(makeRequest() as never);

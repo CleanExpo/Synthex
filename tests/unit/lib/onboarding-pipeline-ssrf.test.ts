@@ -1,5 +1,7 @@
 /**
  * SSRF regression tests for the outbound fetches in lib/ai/onboarding-pipeline.ts.
+ *
+ * @jest-environment node
  */
 jest.mock('node:dns/promises', () => ({ lookup: jest.fn() }));
 jest.mock('@/lib/ai/providers', () => ({
@@ -78,5 +80,31 @@ describe('onboarding-pipeline SSRF guard', () => {
     expect(
       fetchMock.mock.calls.some(c => String(c[0]).includes('169.254.169.254'))
     ).toBe(false);
+  });
+});
+
+describe('onboarding-pipeline page size limit', () => {
+  const HEAD = '<html><head><title>Big</title></head><body>';
+  const TWO_MB = 2 * 1024 * 1024;
+
+  const page = (body: string) =>
+    fetchMock.mockImplementation(async () => new Response(body));
+
+  it('gives no SEO figures for a page it could only read part of', async () => {
+    page(HEAD + 'x'.repeat(TWO_MB));
+    const result = await run('https://example.com');
+    expect(result?.seoSignals).toBeNull();
+  });
+
+  it('still reads contact details from the part of a large page it has', async () => {
+    page(`${HEAD}<a href="tel:0700000000">Call</a>` + 'x'.repeat(TWO_MB));
+    const result = await run('https://example.com');
+    expect(result?.structuredData.phone).toBe('0700000000');
+  });
+
+  it('gives SEO figures for a page under the limit', async () => {
+    page(`${HEAD}<h1>One</h1></body></html>`);
+    const result = await run('https://example.com');
+    expect(result?.seoSignals).toMatchObject({ title: 'Big', h1Count: 1 });
   });
 });

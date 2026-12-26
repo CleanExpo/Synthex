@@ -46,6 +46,12 @@ jest.mock('@/lib/auth/org-admin', () => ({
   isOrganizationAdmin: (...a: unknown[]) => mockIsOrgAdmin(...a),
 }));
 
+const mockIssuerRole = jest.fn();
+jest.mock('@/lib/auth/rbac/issuer-rank', () => ({
+  ...jest.requireActual('@/lib/auth/rbac/issuer-rank'),
+  resolveIssuerRole: (...a: unknown[]) => mockIssuerRole(...a),
+}));
+
 jest.mock('@/lib/logger', () => ({
   logger: { error: jest.fn(), info: jest.fn(), warn: jest.fn() },
 }));
@@ -99,6 +105,7 @@ beforeEach(() => {
     status: 'active',
   });
   mockUserFind.mockResolvedValue({ id: 'user-1' });
+  mockIssuerRole.mockResolvedValue('viewer');
   mockCheckRateLimit.mockResolvedValue({ status: 'allowed' });
   mockClaimLink.mockResolvedValue('claimed');
   mockPrepare.mockReturnValue({ encrypted: 'enc', masked: '****' });
@@ -247,6 +254,28 @@ describe('POST /api/admin/credential-intake-links', () => {
     expect(res.status).toBe(400);
     expect(mockIsOrgAdmin).toHaveBeenCalledWith('user-1', 'org-1');
   });
+
+  // An owner of several businesses has one home organisation, so the member
+  // check says no for the others. Ownership of the target must still count.
+  it('creates a link for the owner of a second business', async () => {
+    mockGetUserId.mockResolvedValue('user-1');
+    mockIsOrgAdmin.mockResolvedValue(false);
+    mockIssuerRole.mockResolvedValue('owner');
+    const res = await CREATE_LINK(req({ organizationId: 'org-1' }));
+    expect(res.status).toBe(200);
+    expect(mockIssuerRole).toHaveBeenCalledWith('user-1', 'org-1');
+  });
+
+  it.each(['admin', 'editor', 'viewer'])(
+    '403s a %s who does not belong to the target org',
+    async rank => {
+      mockGetUserId.mockResolvedValue('user-1');
+      mockIsOrgAdmin.mockResolvedValue(false);
+      mockIssuerRole.mockResolvedValue(rank);
+      const res = await CREATE_LINK(req({ organizationId: 'org-1' }));
+      expect(res.status).toBe(403);
+    }
+  );
 
   it('creates a link for an org admin', async () => {
     mockGetUserId.mockResolvedValue('user-1');

@@ -33,6 +33,7 @@ interface InvitationUpdateData {
   role?: string;
   message?: string;
   campaignAccess?: string[];
+  sentAt?: Date;
 }
 
 /** Extended Prisma client with team models */
@@ -338,6 +339,8 @@ export async function PATCH(
     if (role !== undefined) updateData.role = role;
     if (message !== undefined) updateData.message = message;
     if (campaignAccess !== undefined) updateData.campaignAccess = campaignAccess;
+    // The link works for 14 days from sentAt, so a resend starts them again.
+    if (resend) updateData.sentAt = new Date();
 
     // Update invitation
     const updatedInvitation = await extendedPrisma.teamInvitation.update({

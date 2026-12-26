@@ -34,7 +34,7 @@ const BodySchema = z.object({
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
 
 /** Invitations older than this (from sentAt) can no longer be accepted. */
-export const INVITE_TTL_DAYS = 14;
+const INVITE_TTL_DAYS = 14;
 const INVITE_TTL_MS = INVITE_TTL_DAYS * 24 * 60 * 60 * 1000;
 
 /**
