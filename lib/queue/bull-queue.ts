@@ -254,11 +254,6 @@ export async function addJob<T extends QueueJobData>(
   options?: {
     delay?: number;
     priority?: number;
-    repeat?: {
-      pattern?: string;
-      every?: number;
-      limit?: number;
-    };
     jobId?: string;
   }
 ): Promise<Job<T>> {
@@ -275,10 +270,6 @@ export async function addJob<T extends QueueJobData>(
 
   if (options?.priority) {
     jobOptions.priority = options.priority;
-  }
-
-  if (options?.repeat) {
-    jobOptions.repeat = options.repeat;
   }
 
   if (options?.jobId) {
@@ -301,32 +292,6 @@ export async function addJob<T extends QueueJobData>(
 // `lib/social/schedule-via-post` (Post table) and is published by the Vercel cron
 // `/api/cron/publish-scheduled`. The QUEUE_NAMES.SCHEDULED_POSTS entry and the
 // ScheduledPostJobData type are retained only for backwards type-compatibility.
-
-/**
- * Schedule recurring analytics collection
- */
-export async function scheduleAnalyticsCollection(
-  userId: string,
-  platform: string,
-  connectionId: string,
-  intervalMs: number = 60 * 60 * 1000 // Default: hourly
-): Promise<Job<AnalyticsJobData>> {
-  return addJob<AnalyticsJobData>(
-    QUEUE_NAMES.ANALYTICS_COLLECTION,
-    {
-      type: 'collect-analytics',
-      userId,
-      platform,
-      connectionId,
-    },
-    {
-      repeat: {
-        every: intervalMs,
-      },
-      jobId: `analytics-${userId}-${platform}`,
-    }
-  );
-}
 
 /**
  * Queue a notification for delivery

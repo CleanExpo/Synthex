@@ -70,37 +70,38 @@ export function getResearchQueue(): Queue {
   return researchQueue;
 }
 
+/** The repeating jobs, each under the one id its schedule is stored by. */
+const SCHEDULES = {
+  daily_trends: '0 3 * * *', // 3:00 AM UTC every day
+  weekly_deep: '0 2 * * 0', // Sunday 2:00 AM UTC
+} as const;
+
 /**
  * Register the recurring scheduled jobs.
  * Call this once at application startup (from the worker process).
+ *
+ * Upserting by id replaces a schedule rather than adding another, so a restart,
+ * or two workers starting together, cannot double a job.
  */
 export async function registerScheduledJobs(): Promise<void> {
   const queue = getResearchQueue();
 
-  // Remove any existing repeating jobs to avoid duplicates on restart
-  const existingJobs = await queue.getRepeatableJobs();
-  for (const job of existingJobs) {
-    await queue.removeRepeatableByKey(job.key);
+  // Drop schedules this list no longer names. That includes those saved by
+  // earlier versions, which bullmq keyed by a hash instead of an id.
+  const wanted = Object.keys(SCHEDULES);
+  for (const { key } of await queue.getJobSchedulers()) {
+    if (!wanted.includes(key)) await queue.removeJobScheduler(key);
   }
 
-  // Daily trends: 3:00 AM UTC every day
-  await queue.add(
-    'daily_trends',
-    { type: 'daily_trends', orgId: undefined },
-    { repeat: { pattern: '0 3 * * *' } }
-  );
+  for (const [type, pattern] of Object.entries(SCHEDULES)) {
+    await queue.upsertJobScheduler(
+      type,
+      { pattern },
+      { name: type, data: { type } }
+    );
+  }
 
-  // Weekly deep: Sunday 2:00 AM UTC
-  await queue.add(
-    'weekly_deep',
-    { type: 'weekly_deep', orgId: undefined },
-    { repeat: { pattern: '0 2 * * 0' } }
-  );
-
-  logger.info('AutoResearch: scheduled jobs registered', {
-    daily: '0 3 * * * (daily_trends)',
-    weekly: '0 2 * * 0 (weekly_deep)',
-  });
+  logger.info('AutoResearch: scheduled jobs registered', SCHEDULES);
 }
 
 /**
