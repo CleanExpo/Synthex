@@ -146,7 +146,10 @@ export async function generateKickstartContent(
     return result;
   }
 
-  const userCreds = await getUserAICredentials(input.userId);
+  const userCreds = await getUserAICredentials(
+    input.userId,
+    input.organizationId
+  );
   const ai = userCreds
     ? getAIProvider({
         apiKey: userCreds.apiKey,

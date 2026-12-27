@@ -68,7 +68,16 @@ New business connecting to Synthex?
   |   runSentinelCheck(userId, orgId) to create first health snapshot
   |   Verify crons are running (gsc-monitor 4AM, gbp-monitor 5AM, sentinel)
   |
-  Step 7: Generate first month plan from gaps
+  Step 7: Check search history before planning any page
+  |   Ask: has Google traffic dropped, and from what date?
+  |   Ask: were bulk pages, AI articles or paid links added before?
+  |   Ask: who is the one main customer, and which real jobs, photos
+  |        and prices can we show?
+  |   Read: Manual actions, then noindex / robots.txt / 404 faults
+  |   Read: the intake scan's page-pattern findings
+  |   Site already hit? Repair first (google-updates-sentinel). No new pages.
+  |
+  Step 8: Generate first month plan from gaps
        Combine: GSC quick wins + GBP fixes + competitive gaps
        Prioritise by impact and effort
        Output: 4-week action plan
@@ -89,7 +98,8 @@ Export the full query list. Categorise each by intent and local relevance.
 
 ### Step 2: Identify Local Modifiers
 
-For each core service, create keyword variants:
+For each core service, list how people word the search. These are wordings one
+page should answer, not a list of pages to build:
 
 - "[service] [suburb]" — e.g. "plumber Parramatta"
 - "[service] near me" — e.g. "plumber near me"
@@ -100,22 +110,28 @@ For each core service, create keyword variants:
 ### Step 3: Cross-Reference Competitor Gaps
 
 Use `identifyContentGaps` from `competitive-local-strategy` skill.
-Topics covered by 3+ competitors with >5% engagement that you do not cover = priority targets.
+A gap is a question to answer only when the client has first-hand knowledge of it. Copying a competitor's topic list is how sites drift off their subject.
 
 ### Step 4: Categorise by Intent
 
-| Intent        | Pattern                                               | Page Type               |
-| ------------- | ----------------------------------------------------- | ----------------------- |
-| Transactional | "hire [service]", "[service] quote", "book [service]" | Service page with CTA   |
-| Informational | "how to [topic]", "what is [topic]", "[topic] guide"  | Blog post or FAQ        |
-| Navigational  | "[business name]", "[business name] reviews"          | Homepage or GBP listing |
-| Local         | "[service] [suburb]", "near me"                       | Service-area page       |
+| Intent        | Pattern                                               | Page Type                |
+| ------------- | ----------------------------------------------------- | ------------------------ |
+| Transactional | "hire [service]", "[service] quote", "book [service]" | Service page with CTA    |
+| Informational | "how to [topic]", "what is [topic]", "[topic] guide"  | Blog post or FAQ         |
+| Navigational  | "[business name]", "[business name] reviews"          | Homepage or GBP listing  |
+| Local         | "[service] [suburb]", "near me"                       | Service page (see below) |
 
 ### Step 5: Map Keywords to Pages
 
-Each target keyword needs a dedicated page. Never target the same keyword on multiple pages (cannibalisation). Create a keyword-to-URL mapping document.
+Give each customer need one page that answers all of its wordings, and record it in a keyword-to-URL map. A page per keyword is scaled content abuse under Google's spam policies (developers.google.com/search/docs/essentials/spam-policies).
+
+A new site starts with about three pages for people ready to buy (our house rule; Google publishes no number). Add more only once those are indexed and answer the search. Never publish a "best [service]" list that ranks the client first.
 
 ## Service-Area Page Structure
+
+Build a suburb page only when a verified job, with its own photos, happened there.
+Otherwise name the suburb on the main service page. Swap test: if the page still
+reads true with another suburb's name in it, do not publish it.
 
 ### Template
 
@@ -145,7 +161,7 @@ H2: What Our [Suburb] Customers Say
 ### Anti-Pattern: Thin Suburb Pages
 
 NEVER create pages that are identical content with only the suburb name swapped.
-This is a thin content signal that triggers the helpful content classifier.
+Google's spam policies call this doorway abuse.
 
 Each suburb page must have:
 
@@ -279,10 +295,10 @@ Every unreplied review is a missed opportunity. Target 100% response rate.
 
 ### Phase 2: Foundation (Weeks 5-8)
 
-- Close citation gaps — submit to all directories where competitors are listed
+- Close citation gaps in directories customers really use; no bulk or paid submissions
 - Match competitor review count — begin review generation campaign
 - Fix all GBP listing issues from 12-point checklist
-- Publish first 2-3 service-area pages targeting highest-volume local keywords
+- Publish service-area pages only where a verified job supports one
 
 ### Phase 3: Content Offensive (Weeks 9-12)
 

@@ -113,16 +113,14 @@ jest.mock('@/lib/intelligence/accuracy-ledger', () => ({
 const mockComplete = jest.fn();
 jest.mock('@/lib/ai/providers/anthropic-provider', () => ({
   AnthropicProvider: class {
+    models = {
+      fast: 'claude-haiku-4-5-20251001',
+      balanced: 'claude-sonnet-5',
+      premium: 'claude-opus-4-8',
+    };
     complete(...a: unknown[]) {
       return mockComplete(...a);
     }
-  },
-}));
-const mockMessagesCreate = jest.fn();
-jest.mock('@anthropic-ai/sdk', () => ({
-  __esModule: true,
-  default: class {
-    messages = { create: (...a: unknown[]) => mockMessagesCreate(...a) };
   },
 }));
 
@@ -354,10 +352,9 @@ describe('paid text calls go through the Governor (shadow mode)', () => {
   });
 
   it('ask-synthex: one receipt, and the router no longer writes a second row', async () => {
-    mockMessagesCreate.mockResolvedValue({
-      content: [{ type: 'text', text: 'Post on Tuesdays.' }],
-      usage: { input_tokens: USAGE_IN, output_tokens: USAGE_OUT },
-    });
+    mockComplete.mockResolvedValue(
+      completion('Post on Tuesdays.', 'claude-sonnet-5')
+    );
     const prevFlag = process.env.ENABLE_ASK_SYNTHEX_CLIENT_ROLLOUT;
     process.env.ENABLE_ASK_SYNTHEX_CLIENT_ROLLOUT = 'true';
     const res = await askPOST(
@@ -372,10 +369,10 @@ describe('paid text calls go through the Governor (shadow mode)', () => {
       answer: 'Post on Tuesdays.',
       answered: true,
     });
-    expect(mockMessagesCreate).toHaveBeenCalledTimes(1);
+    expect(mockComplete).toHaveBeenCalledTimes(1);
     expectReceipt(onlyReceipt(), {
       runner: 'ask-synthex',
-      model: expect.stringMatching(/^anthropic\//) as unknown as string,
+      model: expect.stringMatching(/^claude-/) as unknown as string,
       clientId: 'org-A',
       brandSlug: 'ra',
     });

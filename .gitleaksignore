@@ -50,3 +50,8 @@ c496b3fec26e2c9e05215138a4708631cbaa0e42:tests/eval/jev/families/j11.jev.test.ts
 # paths (SYN-1395), so any other secret on the same line is still reported.
 c652ed4e9de445457f037d1af0eb60a7ccb5c3d0:business-card/site/index.html:generic-api-key:261
 c652ed4e9de445457f037d1af0eb60a7ccb5c3d0:business-card/site/preview.html:generic-api-key:246
+# Synthex #1151 (25/12/2026): a made-up Facebook-style token in the credential intake test.
+# It was only ever in that one test file and, at 43 characters, is far shorter than a real token
+# of that kind. Commit e15d7727 replaced it with an obviously fake value.
+# Pinned to that commit, file and line, so any new finding is still reported.
+bc72879caf63a18ea2b6f1bea94d8fbdcbdf11f9:tests/unit/api/credential-intake.test.ts:generic-api-key:61

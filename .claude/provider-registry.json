@@ -9,8 +9,8 @@
       "notes": "Direct Anthropic API — requires ANTHROPIC_API_KEY or user BYOK"
     },
     "openai": {
-      "fast": "gpt-4o-mini",
-      "balanced": "gpt-4o",
+      "fast": "gpt-6-luna",
+      "balanced": "gpt-6-luna",
       "advanced": "o3",
       "notes": "Direct OpenAI API — requires OPENAI_API_KEY or user BYOK"
     },

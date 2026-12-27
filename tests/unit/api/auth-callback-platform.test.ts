@@ -56,12 +56,33 @@ jest.mock('@/lib/logger', () => ({
   logger: { error: jest.fn(), warn: jest.fn(), info: jest.fn() },
 }));
 
+// The callback now requires a live session matching the signed state's user
+// (OAuth connection-linking CSRF guard). These tests exercise the persistence
+// path, so simulate a session belonging to the user named in the signed state.
+jest.mock('@/lib/auth/jwt-utils', () => ({
+  ...jest.requireActual('@/lib/auth/jwt-utils'),
+  getUserIdFromRequestOrCookies: async (req: { url: string }) => {
+    const state = new URL(req.url).searchParams.get('state') ?? '';
+    try {
+      return (
+        JSON.parse(Buffer.from(state.split('.')[0], 'base64url').toString())
+          .userId ?? null
+      );
+    } catch {
+      return null;
+    }
+  },
+}));
+
 import { GET } from '@/app/api/auth/callback/[platform]/route';
 
 /** Sign a state object exactly as the OAuth starter does (HMAC-SHA256, base64url). */
 function signState(obj: Record<string, unknown>): string {
   const payload = Buffer.from(JSON.stringify(obj)).toString('base64url');
-  const sig = crypto.createHmac('sha256', STATE_SECRET).update(payload).digest('base64url');
+  const sig = crypto
+    .createHmac('sha256', STATE_SECRET)
+    .update(payload)
+    .digest('base64url');
   return `${payload}.${sig}`;
 }
 
@@ -112,7 +133,11 @@ describe('GET /api/auth/callback/[platform] — state gate (SYN-1000)', () => {
   });
 
   it('redirects and writes no connection when the authorization code is missing', async () => {
-    const state = signState({ flow: 'integration', userId: 'u1', timestamp: Date.now() });
+    const state = signState({
+      flow: 'integration',
+      userId: 'u1',
+      timestamp: Date.now(),
+    });
     const res = await GET(
       callbackRequest(`state=${encodeURIComponent(state)}`),
       platformParams()
@@ -130,7 +155,9 @@ describe('GET /api/auth/callback/[platform] — state gate (SYN-1000)', () => {
       timestamp: Date.now() - 5 * 60 * 1000,
     });
     const res = await GET(
-      callbackRequest(`code=auth-code&state=${encodeURIComponent(expiredState)}`),
+      callbackRequest(
+        `code=auth-code&state=${encodeURIComponent(expiredState)}`
+      ),
       platformParams()
     );
     // integration flow returns an HTML postMessage error (status 200), not a redirect —
@@ -142,7 +169,10 @@ describe('GET /api/auth/callback/[platform] — state gate (SYN-1000)', () => {
 
 describe('GET /api/auth/callback/[platform] — valid connect (SYN-1000)', () => {
   beforeEach(() => {
-    mockGetCreds.mockResolvedValue({ clientId: 'client-id', clientSecret: 'client-secret' });
+    mockGetCreds.mockResolvedValue({
+      clientId: 'client-id',
+      clientSecret: 'client-secret',
+    });
     mockRetrievePKCEState.mockResolvedValue({
       state: 'stored-state',
       codeVerifier: '',
@@ -175,11 +205,20 @@ describe('GET /api/auth/callback/[platform] — valid connect (SYN-1000)', () =>
         return {
           ok: true,
           status: 200,
-          json: async () => ({ sub: 'li-123', name: 'Test User', email: 't@example.com' }),
+          json: async () => ({
+            sub: 'li-123',
+            name: 'Test User',
+            email: 't@example.com',
+          }),
           text: async () => '',
         };
       }
-      return { ok: false, status: 404, json: async () => ({}), text: async () => 'not found' };
+      return {
+        ok: false,
+        status: 404,
+        json: async () => ({}),
+        text: async () => 'not found',
+      };
     }) as unknown as typeof global.fetch;
   });
 
@@ -245,7 +284,9 @@ describe('GET /api/auth/callback/[platform] — valid connect (SYN-1000)', () =>
   });
 
   it('updates an existing organisation connection instead of creating a duplicate', async () => {
-    mockPrisma.platformConnection.findFirst.mockResolvedValue({ id: 'existing-1' });
+    mockPrisma.platformConnection.findFirst.mockResolvedValue({
+      id: 'existing-1',
+    });
     const goodState = signState({
       flow: 'integration',
       userId: 'user-42',

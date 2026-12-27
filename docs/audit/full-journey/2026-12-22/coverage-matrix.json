@@ -1,0 +1,1324 @@
+{
+  "app": "synthex",
+  "production": {
+    "url": "https://synthex.social",
+    "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+    "sha_source": "https://synthex.social/api/health buildId, read by both lanes at run time"
+  },
+  "lanes": {
+    "lane-a": {
+      "tool": "Claude Code",
+      "model": "claude-opus-5-5",
+      "status": "run",
+      "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+      "report": "evidence/lane-a/results.json"
+    },
+    "lane-b": {
+      "tool": "Cursor CLI",
+      "model": "grok-4.7-high",
+      "status": "run",
+      "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+      "report": "evidence/lane-b/results.json"
+    }
+  },
+  "journeys": [
+    {
+      "id": "J1",
+      "name": "Contact enquiry reaches the team",
+      "roles": ["visitor"],
+      "viewports": ["desktop", "tablet", "mobile"],
+      "handoffs": [
+        {
+          "from": "contact form",
+          "to": "team inbox",
+          "check": "not run on production",
+          "status": "unproven"
+        }
+      ],
+      "not_tested": "a message really delivered and answered",
+      "built_by": "claude",
+      "verdicts": {
+        "claude": {
+          "result": "PARTIAL",
+          "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+          "url": "https://synthex.social",
+          "evidence": [
+            "evidence/lane-a/J1a-desktop.jpg",
+            "evidence/lane-a/J1a-mobile.jpg",
+            "evidence/lane-a/J1a-tablet.jpg",
+            "evidence/lane-a/results.json"
+          ]
+        },
+        "cursor": {
+          "result": "PARTIAL",
+          "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+          "url": "https://synthex.social",
+          "evidence": [
+            "evidence/lane-b/J1a-desktop.jpg",
+            "evidence/lane-b/J1a-mobile.jpg",
+            "evidence/lane-b/J1a-tablet.jpg",
+            "evidence/lane-b/results.json"
+          ],
+          "model": "grok-4.7-high"
+        }
+      }
+    },
+    {
+      "id": "J2",
+      "name": "Support request reaches the team",
+      "roles": ["visitor"],
+      "viewports": ["desktop", "tablet", "mobile"],
+      "handoffs": [
+        {
+          "from": "support form",
+          "to": "team inbox",
+          "check": "not run on production",
+          "status": "unproven"
+        }
+      ],
+      "not_tested": "a message really delivered and answered",
+      "built_by": "claude",
+      "verdicts": {
+        "claude": {
+          "result": "PARTIAL",
+          "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+          "url": "https://synthex.social",
+          "evidence": [
+            "evidence/lane-a/J2a-desktop.jpg",
+            "evidence/lane-a/J2a-mobile.jpg",
+            "evidence/lane-a/J2a-tablet.jpg",
+            "evidence/lane-a/results.json"
+          ]
+        },
+        "cursor": {
+          "result": "PARTIAL",
+          "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+          "url": "https://synthex.social",
+          "evidence": [
+            "evidence/lane-b/J2a-desktop.jpg",
+            "evidence/lane-b/J2a-mobile.jpg",
+            "evidence/lane-b/J2a-tablet.jpg",
+            "evidence/lane-b/results.json"
+          ],
+          "model": "grok-4.7-high"
+        }
+      }
+    },
+    {
+      "id": "J3",
+      "name": "Waitlist sign-up is stored",
+      "roles": ["visitor"],
+      "viewports": ["desktop", "tablet", "mobile"],
+      "handoffs": [
+        {
+          "from": "waitlist form",
+          "to": "waitlist row",
+          "check": "not run on production",
+          "status": "unproven"
+        }
+      ],
+      "not_tested": "a real sign-up and its stored row",
+      "built_by": "claude",
+      "verdicts": {
+        "claude": {
+          "result": "PARTIAL",
+          "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+          "url": "https://synthex.social",
+          "evidence": [
+            "evidence/lane-a/J3a-desktop.jpg",
+            "evidence/lane-a/J3a-mobile.jpg",
+            "evidence/lane-a/J3a-tablet.jpg",
+            "evidence/lane-a/results.json"
+          ]
+        },
+        "cursor": {
+          "result": "PARTIAL",
+          "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+          "url": "https://synthex.social",
+          "evidence": [
+            "evidence/lane-b/J3a-desktop.jpg",
+            "evidence/lane-b/J3a-mobile.jpg",
+            "evidence/lane-b/J3a-tablet.jpg",
+            "evidence/lane-b/results.json"
+          ],
+          "model": "grok-4.7-high"
+        }
+      }
+    },
+    {
+      "id": "J4",
+      "name": "Opportunity map scan leads to an enquiry",
+      "roles": ["visitor"],
+      "viewports": [],
+      "handoffs": [
+        {
+          "from": "website scan",
+          "to": "map",
+          "check": "not run on production",
+          "status": "unproven"
+        },
+        {
+          "from": "map",
+          "to": "lead record",
+          "check": "not run on production",
+          "status": "unproven"
+        }
+      ],
+      "not_tested": "everything",
+      "built_by": "claude",
+      "verdicts": {
+        "claude": {
+          "result": "NOT RUN",
+          "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+          "url": "https://synthex.social",
+          "evidence": []
+        },
+        "cursor": {
+          "result": "NOT RUN",
+          "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+          "url": "https://synthex.social",
+          "evidence": [],
+          "model": "grok-4.7-high"
+        }
+      }
+    },
+    {
+      "id": "J5",
+      "name": "Idea explorer leads to a brief",
+      "roles": ["visitor"],
+      "viewports": [],
+      "handoffs": [
+        {
+          "from": "idea",
+          "to": "brief",
+          "check": "not run on production",
+          "status": "unproven"
+        },
+        {
+          "from": "brief",
+          "to": "team inbox",
+          "check": "not run on production",
+          "status": "unproven"
+        }
+      ],
+      "not_tested": "everything",
+      "built_by": "claude",
+      "verdicts": {
+        "claude": {
+          "result": "NOT RUN",
+          "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+          "url": "https://synthex.social",
+          "evidence": []
+        },
+        "cursor": {
+          "result": "NOT RUN",
+          "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+          "url": "https://synthex.social",
+          "evidence": [],
+          "model": "grok-4.7-high"
+        }
+      }
+    },
+    {
+      "id": "J6",
+      "name": "Caption demo writes a caption",
+      "roles": ["visitor"],
+      "viewports": ["desktop", "tablet", "mobile"],
+      "handoffs": [
+        {
+          "from": "business name",
+          "to": "caption",
+          "check": "not run on production",
+          "status": "unproven"
+        }
+      ],
+      "not_tested": "a real caption",
+      "built_by": "claude",
+      "verdicts": {
+        "claude": {
+          "result": "PARTIAL",
+          "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+          "url": "https://synthex.social",
+          "evidence": [
+            "evidence/lane-a/J6a-desktop.jpg",
+            "evidence/lane-a/J6a-mobile.jpg",
+            "evidence/lane-a/J6a-tablet.jpg",
+            "evidence/lane-a/results.json"
+          ]
+        },
+        "cursor": {
+          "result": "PARTIAL",
+          "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+          "url": "https://synthex.social",
+          "evidence": [
+            "evidence/lane-b/J6a-desktop.jpg",
+            "evidence/lane-b/J6a-mobile.jpg",
+            "evidence/lane-b/J6a-tablet.jpg",
+            "evidence/lane-b/results.json"
+          ],
+          "model": "grok-4.7-high"
+        }
+      }
+    },
+    {
+      "id": "J7",
+      "name": "Operator signs in and works in the right business",
+      "roles": ["operator"],
+      "viewports": ["desktop", "tablet", "mobile"],
+      "handoffs": [
+        {
+          "from": "sign-in",
+          "to": "session",
+          "check": "not run on production",
+          "status": "unproven"
+        },
+        {
+          "from": "session",
+          "to": "business data",
+          "check": "not run on production",
+          "status": "unproven"
+        }
+      ],
+      "not_tested": "signing in, switching business, signing out",
+      "built_by": "claude",
+      "verdicts": {
+        "claude": {
+          "result": "PARTIAL",
+          "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+          "url": "https://synthex.social",
+          "evidence": [
+            "evidence/lane-a/J7a-desktop.jpg",
+            "evidence/lane-a/J7a-mobile.jpg",
+            "evidence/lane-a/J7a-tablet.jpg",
+            "evidence/lane-a/J7b-desktop.jpg",
+            "evidence/lane-a/J7b-mobile.jpg",
+            "evidence/lane-a/J7b-tablet.jpg",
+            "evidence/lane-a/results.json"
+          ]
+        },
+        "cursor": {
+          "result": "PARTIAL",
+          "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+          "url": "https://synthex.social",
+          "evidence": [
+            "evidence/lane-b/J7a-desktop.jpg",
+            "evidence/lane-b/J7a-mobile.jpg",
+            "evidence/lane-b/J7a-tablet.jpg",
+            "evidence/lane-b/J7b-desktop.jpg",
+            "evidence/lane-b/J7b-mobile.jpg",
+            "evidence/lane-b/J7b-tablet.jpg",
+            "evidence/lane-b/results.json"
+          ],
+          "model": "grok-4.7-high"
+        }
+      }
+    },
+    {
+      "id": "J8",
+      "name": "Operator resets a forgotten password",
+      "roles": ["operator"],
+      "viewports": ["desktop", "tablet", "mobile"],
+      "handoffs": [
+        {
+          "from": "reset request",
+          "to": "email",
+          "check": "not run on production",
+          "status": "unproven"
+        },
+        {
+          "from": "email link",
+          "to": "new password",
+          "check": "not run on production",
+          "status": "unproven"
+        }
+      ],
+      "not_tested": "the reset email and the new password",
+      "built_by": "claude",
+      "verdicts": {
+        "claude": {
+          "result": "PARTIAL",
+          "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+          "url": "https://synthex.social",
+          "evidence": [
+            "evidence/lane-a/J8a-desktop.jpg",
+            "evidence/lane-a/J8a-mobile.jpg",
+            "evidence/lane-a/J8a-tablet.jpg",
+            "evidence/lane-a/results.json"
+          ]
+        },
+        "cursor": {
+          "result": "PARTIAL",
+          "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+          "url": "https://synthex.social",
+          "evidence": [
+            "evidence/lane-b/J8a-desktop.jpg",
+            "evidence/lane-b/J8a-mobile.jpg",
+            "evidence/lane-b/J8a-tablet.jpg",
+            "evidence/lane-b/results.json"
+          ],
+          "model": "grok-4.7-high"
+        }
+      }
+    },
+    {
+      "id": "J9",
+      "name": "Invited person uses a private link",
+      "roles": ["invited person"],
+      "viewports": ["desktop", "tablet", "mobile"],
+      "handoffs": [
+        {
+          "from": "testimonial link",
+          "to": "testimonial row",
+          "check": "not run on production",
+          "status": "unproven"
+        },
+        {
+          "from": "invitation",
+          "to": "membership",
+          "check": "not run on production",
+          "status": "unproven"
+        },
+        {
+          "from": "credential link",
+          "to": "stored credential",
+          "check": "not run on production",
+          "status": "unproven"
+        }
+      ],
+      "not_tested": "links that were really issued",
+      "built_by": "claude",
+      "verdicts": {
+        "claude": {
+          "result": "FAIL",
+          "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+          "url": "https://synthex.social",
+          "evidence": [
+            "evidence/lane-a/J9a-credential-intake-desktop.jpg",
+            "evidence/lane-a/J9a-credential-intake-mobile.jpg",
+            "evidence/lane-a/J9a-credential-intake-tablet.jpg",
+            "evidence/lane-a/J9a-testimonial-desktop.jpg",
+            "evidence/lane-a/J9a-testimonial-mobile.jpg",
+            "evidence/lane-a/J9a-testimonial-tablet.jpg",
+            "evidence/lane-a/J9b-desktop.jpg",
+            "evidence/lane-a/J9b-mobile.jpg",
+            "evidence/lane-a/J9b-tablet.jpg",
+            "evidence/lane-a/results.json"
+          ]
+        },
+        "cursor": {
+          "result": "FAIL",
+          "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+          "url": "https://synthex.social",
+          "evidence": [
+            "evidence/lane-b/J9a-desktop.jpg",
+            "evidence/lane-b/J9a-mobile.jpg",
+            "evidence/lane-b/J9a-tablet.jpg",
+            "evidence/lane-b/J9b-desktop.jpg",
+            "evidence/lane-b/J9b-mobile.jpg",
+            "evidence/lane-b/J9b-tablet.jpg",
+            "evidence/lane-b/results.json"
+          ],
+          "model": "grok-4.7-high"
+        }
+      }
+    },
+    {
+      "id": "J10",
+      "name": "Operator drafts, approves and publishes content",
+      "roles": ["operator"],
+      "viewports": [],
+      "handoffs": [
+        {
+          "from": "draft",
+          "to": "approved slot",
+          "check": "not run on production",
+          "status": "unproven"
+        },
+        {
+          "from": "approved slot",
+          "to": "publish queue",
+          "check": "not run on production",
+          "status": "unproven"
+        },
+        {
+          "from": "publish queue",
+          "to": "social post",
+          "check": "not run on production",
+          "status": "unproven"
+        },
+        {
+          "from": "social post",
+          "to": "analytics",
+          "check": "not run on production",
+          "status": "unproven"
+        }
+      ],
+      "not_tested": "everything",
+      "built_by": "claude",
+      "verdicts": {
+        "claude": {
+          "result": "NOT RUN",
+          "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+          "url": "https://synthex.social",
+          "evidence": []
+        },
+        "cursor": {
+          "result": "NOT RUN",
+          "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+          "url": "https://synthex.social",
+          "evidence": [],
+          "model": "grok-4.7-high"
+        }
+      }
+    },
+    {
+      "id": "J11",
+      "name": "A wrong address leads back to the site",
+      "roles": ["visitor"],
+      "viewports": ["desktop", "tablet", "mobile"],
+      "handoffs": [
+        {
+          "from": "not-found page",
+          "to": "previous page",
+          "check": "not run on production",
+          "status": "unproven"
+        }
+      ],
+      "not_tested": "the home and dashboard links",
+      "built_by": "claude",
+      "verdicts": {
+        "claude": {
+          "result": "FAIL",
+          "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+          "url": "https://synthex.social",
+          "evidence": [
+            "evidence/lane-a/J11a-desktop.jpg",
+            "evidence/lane-a/J11a-mobile.jpg",
+            "evidence/lane-a/J11a-tablet.jpg",
+            "evidence/lane-a/results.json"
+          ]
+        },
+        "cursor": {
+          "result": "FAIL",
+          "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+          "url": "https://synthex.social",
+          "evidence": [
+            "evidence/lane-b/J11a-desktop.jpg",
+            "evidence/lane-b/J11a-mobile.jpg",
+            "evidence/lane-b/J11a-tablet.jpg",
+            "evidence/lane-b/results.json"
+          ],
+          "model": "grok-4.7-high"
+        }
+      }
+    },
+    {
+      "id": "J12",
+      "name": "A New Zealand business can enquire",
+      "roles": ["visitor (New Zealand)"],
+      "viewports": ["desktop", "tablet", "mobile"],
+      "handoffs": [
+        {
+          "from": "enquiry page",
+          "to": "team inbox",
+          "check": "not run on production",
+          "status": "unproven"
+        }
+      ],
+      "not_tested": "a real enquiry from New Zealand",
+      "built_by": "claude",
+      "verdicts": {
+        "claude": {
+          "result": "FAIL",
+          "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+          "url": "https://synthex.social",
+          "evidence": [
+            "evidence/lane-a/J12a-desktop.jpg",
+            "evidence/lane-a/J12a-mobile.jpg",
+            "evidence/lane-a/J12a-tablet.jpg",
+            "evidence/lane-a/results.json"
+          ]
+        },
+        "cursor": {
+          "result": "FAIL",
+          "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+          "url": "https://synthex.social",
+          "evidence": [
+            "evidence/lane-b/J12a-desktop.jpg",
+            "evidence/lane-b/J12a-mobile.jpg",
+            "evidence/lane-b/J12a-tablet.jpg",
+            "evidence/lane-b/results.json"
+          ],
+          "model": "grok-4.7-high"
+        }
+      }
+    },
+    {
+      "id": "J13",
+      "name": "The operator can trust the health checks",
+      "roles": ["operator"],
+      "viewports": ["desktop", "tablet", "mobile"],
+      "handoffs": [
+        {
+          "from": "health check",
+          "to": "alert",
+          "check": "not run on production",
+          "status": "unproven"
+        }
+      ],
+      "not_tested": "the alert that a failed check should send",
+      "built_by": "claude",
+      "verdicts": {
+        "claude": {
+          "result": "FAIL",
+          "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+          "url": "https://synthex.social",
+          "evidence": [
+            "evidence/lane-a/J13a-desktop.jpg",
+            "evidence/lane-a/J13a-mobile.jpg",
+            "evidence/lane-a/J13a-tablet.jpg",
+            "evidence/lane-a/J13b-desktop.jpg",
+            "evidence/lane-a/J13b-mobile.jpg",
+            "evidence/lane-a/J13b-tablet.jpg",
+            "evidence/lane-a/J13c-desktop.jpg",
+            "evidence/lane-a/J13c-mobile.jpg",
+            "evidence/lane-a/J13c-tablet.jpg",
+            "evidence/lane-a/J13d-desktop.jpg",
+            "evidence/lane-a/J13d-mobile.jpg",
+            "evidence/lane-a/J13d-tablet.jpg",
+            "evidence/lane-a/J13e-desktop.jpg",
+            "evidence/lane-a/J13e-mobile.jpg",
+            "evidence/lane-a/J13e-tablet.jpg",
+            "evidence/lane-a/results.json"
+          ]
+        },
+        "cursor": {
+          "result": "FAIL",
+          "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+          "url": "https://synthex.social",
+          "evidence": [
+            "evidence/lane-b/J13a-desktop.jpg",
+            "evidence/lane-b/J13a-mobile.jpg",
+            "evidence/lane-b/J13a-tablet.jpg",
+            "evidence/lane-b/J13b-desktop.jpg",
+            "evidence/lane-b/J13b-mobile.jpg",
+            "evidence/lane-b/J13b-tablet.jpg",
+            "evidence/lane-b/J13c-desktop.jpg",
+            "evidence/lane-b/J13c-mobile.jpg",
+            "evidence/lane-b/J13c-tablet.jpg",
+            "evidence/lane-b/J13d-desktop.jpg",
+            "evidence/lane-b/J13d-mobile.jpg",
+            "evidence/lane-b/J13d-tablet.jpg",
+            "evidence/lane-b/J13e-desktop.jpg",
+            "evidence/lane-b/J13e-mobile.jpg",
+            "evidence/lane-b/J13e-tablet.jpg",
+            "evidence/lane-b/results.json"
+          ],
+          "model": "grok-4.7-high"
+        }
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "J1a",
+      "journey": "J1",
+      "role": "visitor",
+      "expected": "Contact refuses a blank name and a bad email, keeps the message and sends nothing",
+      "defect": null,
+      "lanes": {
+        "lane-a": {
+          "result": "PASS",
+          "devices": {
+            "desktop": "PASS",
+            "tablet": "PASS",
+            "mobile": "PASS"
+          },
+          "evidence": [
+            "evidence/lane-a/J1a-desktop.jpg",
+            "evidence/lane-a/J1a-mobile.jpg",
+            "evidence/lane-a/J1a-tablet.jpg",
+            "evidence/lane-a/results.json"
+          ]
+        },
+        "lane-b": {
+          "result": "PASS",
+          "devices": {
+            "desktop": "PASS",
+            "tablet": "PASS",
+            "mobile": "PASS"
+          },
+          "evidence": [
+            "evidence/lane-b/J1a-desktop.jpg",
+            "evidence/lane-b/J1a-mobile.jpg",
+            "evidence/lane-b/J1a-tablet.jpg",
+            "evidence/lane-b/results.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "J2a",
+      "journey": "J2",
+      "role": "visitor",
+      "expected": "The support form sends a completed message to the server",
+      "defect": null,
+      "lanes": {
+        "lane-a": {
+          "result": "PASS",
+          "devices": {
+            "desktop": "PASS",
+            "tablet": "PASS",
+            "mobile": "PASS"
+          },
+          "evidence": [
+            "evidence/lane-a/J2a-desktop.jpg",
+            "evidence/lane-a/J2a-mobile.jpg",
+            "evidence/lane-a/J2a-tablet.jpg",
+            "evidence/lane-a/results.json"
+          ]
+        },
+        "lane-b": {
+          "result": "PASS",
+          "devices": {
+            "desktop": "PASS",
+            "tablet": "PASS",
+            "mobile": "PASS"
+          },
+          "evidence": [
+            "evidence/lane-b/J2a-desktop.jpg",
+            "evidence/lane-b/J2a-mobile.jpg",
+            "evidence/lane-b/J2a-tablet.jpg",
+            "evidence/lane-b/results.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "J3a",
+      "journey": "J3",
+      "role": "visitor",
+      "expected": "The waitlist refuses a bad email and sends nothing",
+      "defect": null,
+      "lanes": {
+        "lane-a": {
+          "result": "PASS",
+          "devices": {
+            "desktop": "PASS",
+            "tablet": "PASS",
+            "mobile": "PASS"
+          },
+          "evidence": [
+            "evidence/lane-a/J3a-desktop.jpg",
+            "evidence/lane-a/J3a-mobile.jpg",
+            "evidence/lane-a/J3a-tablet.jpg",
+            "evidence/lane-a/results.json"
+          ]
+        },
+        "lane-b": {
+          "result": "PASS",
+          "devices": {
+            "desktop": "PASS",
+            "tablet": "PASS",
+            "mobile": "PASS"
+          },
+          "evidence": [
+            "evidence/lane-b/J3a-desktop.jpg",
+            "evidence/lane-b/J3a-mobile.jpg",
+            "evidence/lane-b/J3a-tablet.jpg",
+            "evidence/lane-b/results.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "J6a",
+      "journey": "J6",
+      "role": "visitor",
+      "expected": "The caption demo refuses a blank business name and sends nothing",
+      "defect": null,
+      "lanes": {
+        "lane-a": {
+          "result": "PASS",
+          "devices": {
+            "desktop": "PASS",
+            "tablet": "PASS",
+            "mobile": "PASS"
+          },
+          "evidence": [
+            "evidence/lane-a/J6a-desktop.jpg",
+            "evidence/lane-a/J6a-mobile.jpg",
+            "evidence/lane-a/J6a-tablet.jpg",
+            "evidence/lane-a/results.json"
+          ]
+        },
+        "lane-b": {
+          "result": "PASS",
+          "devices": {
+            "desktop": "PASS",
+            "tablet": "PASS",
+            "mobile": "PASS"
+          },
+          "evidence": [
+            "evidence/lane-b/J6a-desktop.jpg",
+            "evidence/lane-b/J6a-mobile.jpg",
+            "evidence/lane-b/J6a-tablet.jpg",
+            "evidence/lane-b/results.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "J7a",
+      "journey": "J7",
+      "role": "operator",
+      "expected": "Six work areas send a signed-out operator to sign in and remember the page",
+      "defect": null,
+      "lanes": {
+        "lane-a": {
+          "result": "PASS",
+          "devices": {
+            "desktop": "PASS",
+            "tablet": "PASS",
+            "mobile": "PASS"
+          },
+          "evidence": [
+            "evidence/lane-a/J7a-desktop.jpg",
+            "evidence/lane-a/J7a-mobile.jpg",
+            "evidence/lane-a/J7a-tablet.jpg",
+            "evidence/lane-a/results.json"
+          ]
+        },
+        "lane-b": {
+          "result": "PASS",
+          "devices": {
+            "desktop": "PASS",
+            "tablet": "PASS",
+            "mobile": "PASS"
+          },
+          "evidence": [
+            "evidence/lane-b/J7a-desktop.jpg",
+            "evidence/lane-b/J7a-mobile.jpg",
+            "evidence/lane-b/J7a-tablet.jpg",
+            "evidence/lane-b/results.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "J7b",
+      "journey": "J7",
+      "role": "operator",
+      "expected": "Sign-in refuses a bad email and an empty password, and sends nothing",
+      "defect": null,
+      "lanes": {
+        "lane-a": {
+          "result": "PASS",
+          "devices": {
+            "desktop": "PASS",
+            "tablet": "PASS",
+            "mobile": "PASS"
+          },
+          "evidence": [
+            "evidence/lane-a/J7b-desktop.jpg",
+            "evidence/lane-a/J7b-mobile.jpg",
+            "evidence/lane-a/J7b-tablet.jpg",
+            "evidence/lane-a/results.json"
+          ]
+        },
+        "lane-b": {
+          "result": "PASS",
+          "devices": {
+            "desktop": "PASS",
+            "tablet": "PASS",
+            "mobile": "PASS"
+          },
+          "evidence": [
+            "evidence/lane-b/J7b-desktop.jpg",
+            "evidence/lane-b/J7b-mobile.jpg",
+            "evidence/lane-b/J7b-tablet.jpg",
+            "evidence/lane-b/results.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "J8a",
+      "journey": "J8",
+      "role": "operator",
+      "expected": "Password reset refuses a bad email, and a reset link that was never issued",
+      "defect": null,
+      "lanes": {
+        "lane-a": {
+          "result": "PASS",
+          "devices": {
+            "desktop": "PASS",
+            "tablet": "PASS",
+            "mobile": "PASS"
+          },
+          "evidence": [
+            "evidence/lane-a/J8a-desktop.jpg",
+            "evidence/lane-a/J8a-mobile.jpg",
+            "evidence/lane-a/J8a-tablet.jpg",
+            "evidence/lane-a/results.json"
+          ]
+        },
+        "lane-b": {
+          "result": "PASS",
+          "devices": {
+            "desktop": "PASS",
+            "tablet": "PASS",
+            "mobile": "PASS"
+          },
+          "evidence": [
+            "evidence/lane-b/J8a-desktop.jpg",
+            "evidence/lane-b/J8a-mobile.jpg",
+            "evidence/lane-b/J8a-tablet.jpg",
+            "evidence/lane-b/results.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "J9a",
+      "journey": "J9",
+      "role": "invited person",
+      "expected": "Testimonial and credential links that were never issued are refused and show no form",
+      "defect": null,
+      "lanes": {
+        "lane-a": {
+          "result": "PASS",
+          "devices": {
+            "desktop": "PASS",
+            "tablet": "PASS",
+            "mobile": "PASS"
+          },
+          "evidence": [
+            "evidence/lane-a/J9a-credential-intake-desktop.jpg",
+            "evidence/lane-a/J9a-credential-intake-mobile.jpg",
+            "evidence/lane-a/J9a-credential-intake-tablet.jpg",
+            "evidence/lane-a/J9a-testimonial-desktop.jpg",
+            "evidence/lane-a/J9a-testimonial-mobile.jpg",
+            "evidence/lane-a/J9a-testimonial-tablet.jpg",
+            "evidence/lane-a/results.json"
+          ]
+        },
+        "lane-b": {
+          "result": "PASS",
+          "devices": {
+            "desktop": "PASS",
+            "tablet": "PASS",
+            "mobile": "PASS"
+          },
+          "evidence": [
+            "evidence/lane-b/J9a-desktop.jpg",
+            "evidence/lane-b/J9a-mobile.jpg",
+            "evidence/lane-b/J9a-tablet.jpg",
+            "evidence/lane-b/results.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "J9b",
+      "journey": "J9",
+      "role": "invited person",
+      "expected": "Pages opened from a private link tell search engines not to list them",
+      "defect": "D-10",
+      "lanes": {
+        "lane-a": {
+          "result": "FAIL",
+          "devices": {
+            "desktop": "FAIL",
+            "tablet": "FAIL",
+            "mobile": "FAIL"
+          },
+          "evidence": [
+            "evidence/lane-a/J9b-desktop.jpg",
+            "evidence/lane-a/J9b-mobile.jpg",
+            "evidence/lane-a/J9b-tablet.jpg",
+            "evidence/lane-a/results.json"
+          ]
+        },
+        "lane-b": {
+          "result": "FAIL",
+          "devices": {
+            "desktop": "FAIL",
+            "tablet": "FAIL",
+            "mobile": "FAIL"
+          },
+          "evidence": [
+            "evidence/lane-b/J9b-desktop.jpg",
+            "evidence/lane-b/J9b-mobile.jpg",
+            "evidence/lane-b/J9b-tablet.jpg",
+            "evidence/lane-b/results.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "J11a",
+      "journey": "J11",
+      "role": "visitor",
+      "expected": "Go Back on the page-not-found screen returns to the page before",
+      "defect": "D-09",
+      "lanes": {
+        "lane-a": {
+          "result": "FAIL",
+          "devices": {
+            "desktop": "FAIL",
+            "tablet": "FAIL",
+            "mobile": "FAIL"
+          },
+          "evidence": [
+            "evidence/lane-a/J11a-desktop.jpg",
+            "evidence/lane-a/J11a-mobile.jpg",
+            "evidence/lane-a/J11a-tablet.jpg",
+            "evidence/lane-a/results.json"
+          ]
+        },
+        "lane-b": {
+          "result": "FAIL",
+          "devices": {
+            "desktop": "FAIL",
+            "tablet": "FAIL",
+            "mobile": "FAIL"
+          },
+          "evidence": [
+            "evidence/lane-b/J11a-desktop.jpg",
+            "evidence/lane-b/J11a-mobile.jpg",
+            "evidence/lane-b/J11a-tablet.jpg",
+            "evidence/lane-b/results.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "J12a",
+      "journey": "J12",
+      "role": "visitor (New Zealand)",
+      "expected": "At least one enquiry page names New Zealand",
+      "defect": "D-06",
+      "lanes": {
+        "lane-a": {
+          "result": "FAIL",
+          "devices": {
+            "desktop": "FAIL",
+            "tablet": "FAIL",
+            "mobile": "FAIL"
+          },
+          "evidence": [
+            "evidence/lane-a/J12a-desktop.jpg",
+            "evidence/lane-a/J12a-mobile.jpg",
+            "evidence/lane-a/J12a-tablet.jpg",
+            "evidence/lane-a/results.json"
+          ]
+        },
+        "lane-b": {
+          "result": "FAIL",
+          "devices": {
+            "desktop": "FAIL",
+            "tablet": "FAIL",
+            "mobile": "FAIL"
+          },
+          "evidence": [
+            "evidence/lane-b/J12a-desktop.jpg",
+            "evidence/lane-b/J12a-mobile.jpg",
+            "evidence/lane-b/J12a-tablet.jpg",
+            "evidence/lane-b/results.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "J13a",
+      "journey": "J13",
+      "role": "operator",
+      "expected": "The live health check says healthy",
+      "defect": "D-05",
+      "lanes": {
+        "lane-a": {
+          "result": "FAIL",
+          "devices": {
+            "desktop": "FAIL",
+            "tablet": "FAIL",
+            "mobile": "FAIL"
+          },
+          "evidence": [
+            "evidence/lane-a/J13a-desktop.jpg",
+            "evidence/lane-a/J13a-mobile.jpg",
+            "evidence/lane-a/J13a-tablet.jpg",
+            "evidence/lane-a/results.json"
+          ]
+        },
+        "lane-b": {
+          "result": "FAIL",
+          "devices": {
+            "desktop": "FAIL",
+            "tablet": "FAIL",
+            "mobile": "FAIL"
+          },
+          "evidence": [
+            "evidence/lane-b/J13a-desktop.jpg",
+            "evidence/lane-b/J13a-mobile.jpg",
+            "evidence/lane-b/J13a-tablet.jpg",
+            "evidence/lane-b/results.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "J13b",
+      "journey": "J13",
+      "role": "operator",
+      "expected": "An AI provider is set up for drafting",
+      "defect": "D-04",
+      "lanes": {
+        "lane-a": {
+          "result": "FAIL",
+          "devices": {
+            "desktop": "FAIL",
+            "tablet": "FAIL",
+            "mobile": "FAIL"
+          },
+          "evidence": [
+            "evidence/lane-a/J13b-desktop.jpg",
+            "evidence/lane-a/J13b-mobile.jpg",
+            "evidence/lane-a/J13b-tablet.jpg",
+            "evidence/lane-a/results.json"
+          ]
+        },
+        "lane-b": {
+          "result": "FAIL",
+          "devices": {
+            "desktop": "FAIL",
+            "tablet": "FAIL",
+            "mobile": "FAIL"
+          },
+          "evidence": [
+            "evidence/lane-b/J13b-desktop.jpg",
+            "evidence/lane-b/J13b-mobile.jpg",
+            "evidence/lane-b/J13b-tablet.jpg",
+            "evidence/lane-b/results.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "J13c",
+      "journey": "J13",
+      "role": "operator",
+      "expected": "The email provider accepts our key",
+      "defect": "D-03",
+      "lanes": {
+        "lane-a": {
+          "result": "FAIL",
+          "devices": {
+            "desktop": "FAIL",
+            "tablet": "FAIL",
+            "mobile": "FAIL"
+          },
+          "evidence": [
+            "evidence/lane-a/J13c-desktop.jpg",
+            "evidence/lane-a/J13c-mobile.jpg",
+            "evidence/lane-a/J13c-tablet.jpg",
+            "evidence/lane-a/results.json"
+          ]
+        },
+        "lane-b": {
+          "result": "FAIL",
+          "devices": {
+            "desktop": "FAIL",
+            "tablet": "FAIL",
+            "mobile": "FAIL"
+          },
+          "evidence": [
+            "evidence/lane-b/J13c-desktop.jpg",
+            "evidence/lane-b/J13c-mobile.jpg",
+            "evidence/lane-b/J13c-tablet.jpg",
+            "evidence/lane-b/results.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "J13d",
+      "journey": "J13",
+      "role": "operator",
+      "expected": "The database answers",
+      "defect": null,
+      "lanes": {
+        "lane-a": {
+          "result": "PASS",
+          "devices": {
+            "desktop": "PASS",
+            "tablet": "PASS",
+            "mobile": "PASS"
+          },
+          "evidence": [
+            "evidence/lane-a/J13d-desktop.jpg",
+            "evidence/lane-a/J13d-mobile.jpg",
+            "evidence/lane-a/J13d-tablet.jpg",
+            "evidence/lane-a/results.json"
+          ]
+        },
+        "lane-b": {
+          "result": "PASS",
+          "devices": {
+            "desktop": "PASS",
+            "tablet": "PASS",
+            "mobile": "PASS"
+          },
+          "evidence": [
+            "evidence/lane-b/J13d-desktop.jpg",
+            "evidence/lane-b/J13d-mobile.jpg",
+            "evidence/lane-b/J13d-tablet.jpg",
+            "evidence/lane-b/results.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "J13e",
+      "journey": "J13",
+      "role": "operator",
+      "expected": "The queue store answers",
+      "defect": null,
+      "lanes": {
+        "lane-a": {
+          "result": "PASS",
+          "devices": {
+            "desktop": "PASS",
+            "tablet": "PASS",
+            "mobile": "PASS"
+          },
+          "evidence": [
+            "evidence/lane-a/J13e-desktop.jpg",
+            "evidence/lane-a/J13e-mobile.jpg",
+            "evidence/lane-a/J13e-tablet.jpg",
+            "evidence/lane-a/results.json"
+          ]
+        },
+        "lane-b": {
+          "result": "PASS",
+          "devices": {
+            "desktop": "PASS",
+            "tablet": "PASS",
+            "mobile": "PASS"
+          },
+          "evidence": [
+            "evidence/lane-b/J13e-desktop.jpg",
+            "evidence/lane-b/J13e-mobile.jpg",
+            "evidence/lane-b/J13e-tablet.jpg",
+            "evidence/lane-b/results.json"
+          ]
+        }
+      }
+    }
+  ],
+  "defects": [
+    {
+      "id": "D-01",
+      "severity": "P1",
+      "ticket": "UNI-4240",
+      "title": "Password reset says an email was sent, but production never sends it",
+      "found_by": "code and setting names",
+      "status": "open"
+    },
+    {
+      "id": "D-02",
+      "severity": "P1",
+      "ticket": "SYN-1206",
+      "title": "Approved calendar content never reaches the publish queue, and nothing runs that queue",
+      "found_by": "code",
+      "status": "open"
+    },
+    {
+      "id": "D-03",
+      "severity": "P1",
+      "ticket": "SYN-1225",
+      "title": "The email provider refuses our key (401). The move to Mailtrap is not done",
+      "found_by": "both lanes, production",
+      "status": "open"
+    },
+    {
+      "id": "D-04",
+      "severity": "P2",
+      "ticket": "SYN-1467",
+      "title": "No AI provider is set, by the founder ruling to use accounts and not keys. Scheduled AI jobs still try and fail; the off switch is not finished",
+      "found_by": "both lanes, production, and logs",
+      "status": "open"
+    },
+    {
+      "id": "D-05",
+      "severity": "P2",
+      "ticket": "SYN-1191",
+      "title": "The health check says unhealthy because it still requires OPENROUTER_API_KEY, so it cannot show a real fault. A fix is built and waits for review",
+      "found_by": "both lanes, production",
+      "status": "open"
+    },
+    {
+      "id": "D-06",
+      "severity": "P2",
+      "ticket": "UNI-4242",
+      "title": "The enquiry pages never mention New Zealand",
+      "found_by": "both lanes, production",
+      "status": "open"
+    },
+    {
+      "id": "D-07",
+      "severity": "P2",
+      "ticket": "UNI-4197",
+      "title": "In an outage, sign-in blames the password",
+      "found_by": "local run, 21/12/2026",
+      "status": "open"
+    },
+    {
+      "id": "D-08",
+      "severity": "P2",
+      "ticket": "UNI-4199",
+      "title": "Support and password reset still show the old orange logo",
+      "found_by": "lane A pictures",
+      "status": "open"
+    },
+    {
+      "id": "D-09",
+      "severity": "P3",
+      "ticket": "UNI-4241",
+      "title": "Go Back on the page-not-found screen does nothing",
+      "found_by": "both lanes, production",
+      "status": "open"
+    },
+    {
+      "id": "D-10",
+      "severity": "P3",
+      "ticket": "UNI-4243",
+      "title": "The invitation and credential link pages ask search engines to list them",
+      "found_by": "both lanes, production",
+      "status": "open"
+    },
+    {
+      "id": "D-12",
+      "severity": "P2",
+      "ticket": "UNI-4247",
+      "title": "Pages send speed readings before anyone accepts the cookie banner, which says nothing loads until then",
+      "found_by": "lane B, confirmed in lane A log",
+      "status": "open"
+    },
+    {
+      "id": "D-11",
+      "severity": "P3",
+      "ticket": "UNI-4201",
+      "title": "Small follow-ups, including an invitation page that hangs when the network drops",
+      "found_by": "code",
+      "status": "open"
+    }
+  ],
+  "disagreements": [],
+  "blocked_external": [
+    {
+      "item": "signed-in, email and publishing journeys on production",
+      "needs": "Phill names the test accounts in docs/audit/test-accounts.md"
+    }
+  ]
+}

@@ -8,20 +8,38 @@ import {
   verifyCredentialIntakeToken,
 } from '@/lib/credential-intake/tokens';
 import { slugify, type VaultActor } from '@/lib/vault/types';
+import {
+  CREDENTIAL_INTAKE_SECRET_TYPES,
+  validateApiKeyShape,
+} from '@/lib/credential-intake/validate-key';
+import {
+  checkRateLimit,
+  claimLink,
+  getClientIp,
+  isLinkConsumed,
+  releaseLink,
+  type GuardResult,
+} from '@/lib/credential-intake/guard';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const tokenSchema = z.string().min(20);
-const intakeEntrySchema = z.object({
-  provider: CredentialIntakeProviderSchema,
-  label: z.string().min(2).max(80),
-  secretType: z
-    .enum(['api_key', 'oauth_token', 'oauth_refresh_token', 'custom'])
-    .default('custom'),
-  value: z.string().min(1).max(20_000),
-  notes: z.string().max(500).optional(),
-});
+const intakeEntrySchema = z
+  .object({
+    provider: CredentialIntakeProviderSchema,
+    label: z.string().min(2).max(80),
+    secretType: z.enum(CREDENTIAL_INTAKE_SECRET_TYPES),
+    value: z.string().min(1).max(20_000),
+    notes: z.string().max(500).optional(),
+  })
+  .superRefine((entry, ctx) => {
+    const check = validateApiKeyShape(entry.secretType, entry.value);
+    // Message is static: never echo the submitted value back.
+    if (!check.ok) {
+      ctx.addIssue({ code: 'custom', path: ['value'], message: check.reason });
+    }
+  });
 
 const submitSchema = z.object({
   token: tokenSchema,
@@ -36,6 +54,24 @@ function noStoreJson(body: unknown, status = 200) {
   );
   response.headers.set('X-Content-Type-Options', 'nosniff');
   return response;
+}
+
+function guardResponse(result: GuardResult) {
+  if (result.status === 'limited') {
+    const response = noStoreJson(
+      { error: 'Too many requests. Please try again later.' },
+      429
+    );
+    response.headers.set('Retry-After', String(result.retryAfterSeconds));
+    return response;
+  }
+  if (result.status === 'unavailable') {
+    return noStoreJson(
+      { error: 'Credential intake is temporarily unavailable' },
+      503
+    );
+  }
+  return null;
 }
 
 function providerLabel(provider: string): string {
@@ -67,8 +103,21 @@ export async function GET(request: NextRequest) {
     return noStoreJson({ error: 'Missing credential intake token' }, 400);
   }
 
+  // GET only shows the form. If Redis is down it fails open; POST still
+  // enforces the limit and single use, so nothing can be stored meanwhile.
+  const resolveLimit = await checkRateLimit(request, 'resolve', token.data);
+  if (resolveLimit.status === 'limited') return guardResponse(resolveLimit);
+
   const verified = verifyTokenOrResponse(token.data);
   if (!verified.payload) return verified.response;
+
+  const consumed = await isLinkConsumed(token.data);
+  if (consumed === 'consumed') {
+    return noStoreJson(
+      { error: 'This credential intake link has already been used' },
+      410
+    );
+  }
 
   const org = await prisma.organization.findUnique({
     where: { id: verified.payload.organizationId },
@@ -89,8 +138,26 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const parsed = submitSchema.safeParse(await request.json());
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return noStoreJson({ error: 'Invalid JSON body' }, 400);
+  }
+
+  const rawToken = (body as { token?: unknown } | null)?.token;
+  const limited = guardResponse(
+    await checkRateLimit(
+      request,
+      'submit',
+      typeof rawToken === 'string' ? rawToken : undefined
+    )
+  );
+  if (limited) return limited;
+
+  const parsed = submitSchema.safeParse(body);
   if (!parsed.success) {
+    // flatten() carries only schema messages, never the submitted values.
     return noStoreJson(
       { error: 'Validation failed', details: parsed.error.flatten() },
       400
@@ -130,75 +197,90 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  // Single use: claim the link atomically before storing anything.
+  const claim = await claimLink(parsed.data.token, verified.payload.exp);
+  if (claim === 'consumed') {
+    return noStoreJson(
+      { error: 'This credential intake link has already been used' },
+      410
+    );
+  }
+  if (claim === 'unavailable') return guardResponse({ status: 'unavailable' });
+
   const actor: VaultActor = {
     id: `credential-intake:${verified.payload.createdByUserId}`,
     type: 'system',
-    ipAddress:
-      request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
-      request.headers.get('x-real-ip') ??
-      undefined,
+    ipAddress: getClientIp(request),
     userAgent: request.headers.get('user-agent') ?? undefined,
   };
 
   const saved = [];
-  for (const entry of parsed.data.entries) {
-    const prepared = VaultService.prepareSecret(entry.value);
-    if (!prepared) {
-      return noStoreJson(
-        {
-          error: `Unable to encrypt ${providerLabel(entry.provider)} credential`,
-        },
-        500
-      );
-    }
-
-    const slug = slugify(
-      `secure-intake-${entry.provider}-${entry.secretType}-${entry.label}`
-    );
-    const existing = await VaultService.getSecretMetadata(org.id, slug);
-    const description = [
-      'Submitted through secure credential intake.',
-      `Purpose: ${verified.payload.purpose}.`,
-      entry.notes?.trim() ? `Notes: ${entry.notes.trim()}` : null,
-    ]
-      .filter(Boolean)
-      .join(' ');
-
-    const result = existing
-      ? await VaultService.rotateSecret(org.id, slug, entry.value, actor)
-      : await VaultService.createSecret(
+  let completed = false;
+  try {
+    for (const entry of parsed.data.entries) {
+      const prepared = VaultService.prepareSecret(entry.value);
+      if (!prepared) {
+        return noStoreJson(
           {
-            organizationId: org.id,
-            name: `${providerLabel(entry.provider)} - ${entry.label.trim()}`,
-            slug,
-            description,
-            secretType: entry.secretType,
-            provider: entry.provider,
-            encryptedValue: prepared.encrypted,
-            maskedValue: prepared.masked,
-            isRotatable: true,
-            source: 'manual',
-            createdBy: creator.id,
+            error: `Unable to encrypt ${providerLabel(entry.provider)} credential`,
           },
-          actor
+          500
         );
+      }
 
-    if (!result) {
-      return noStoreJson(
-        {
-          error: `Unable to store ${providerLabel(entry.provider)} credential`,
-        },
-        500
+      const slug = slugify(
+        `secure-intake-${entry.provider}-${entry.secretType}-${entry.label}`
       );
+      const existing = await VaultService.getSecretMetadata(org.id, slug);
+      const description = [
+        'Submitted through secure credential intake.',
+        `Purpose: ${verified.payload.purpose}.`,
+        entry.notes?.trim() ? `Notes: ${entry.notes.trim()}` : null,
+      ]
+        .filter(Boolean)
+        .join(' ');
+
+      const result = existing
+        ? await VaultService.rotateSecret(org.id, slug, entry.value, actor)
+        : await VaultService.createSecret(
+            {
+              organizationId: org.id,
+              name: `${providerLabel(entry.provider)} - ${entry.label.trim()}`,
+              slug,
+              description,
+              secretType: entry.secretType,
+              provider: entry.provider,
+              encryptedValue: prepared.encrypted,
+              maskedValue: prepared.masked,
+              isRotatable: true,
+              source: 'manual',
+              createdBy: creator.id,
+            },
+            actor
+          );
+
+      if (!result) {
+        return noStoreJson(
+          {
+            error: `Unable to store ${providerLabel(entry.provider)} credential`,
+          },
+          500
+        );
+      }
+
+      saved.push({
+        provider: entry.provider,
+        label: entry.label,
+        slug: result.slug,
+        maskedValue: result.maskedValue,
+        action: existing ? 'rotated' : 'created',
+      });
     }
 
-    saved.push({
-      provider: entry.provider,
-      label: entry.label,
-      slug: result.slug,
-      maskedValue: result.maskedValue,
-      action: existing ? 'rotated' : 'created',
-    });
+    completed = true;
+  } finally {
+    // Let the client retry if nothing was fully stored.
+    if (!completed) await releaseLink(parsed.data.token);
   }
 
   return noStoreJson({

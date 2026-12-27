@@ -1,0 +1,263 @@
+{
+  "verifier": "lane-b",
+  "sha": "173919a9e49f01da02acde8af9cfce60cc12320b",
+  "url": "https://synthex.social",
+  "journeys": {
+    "J1a": {
+      "result": "PASS",
+      "devices": {
+        "desktop": "PASS",
+        "tablet": "PASS",
+        "mobile": "PASS"
+      },
+      "evidence": [
+        "evidence/lane-b/J1a-desktop.jpg",
+        "evidence/lane-b/J1a-tablet.jpg",
+        "evidence/lane-b/J1a-mobile.jpg"
+      ],
+      "reason": "Blank name and bad email were refused, the typed message stayed, and the contact form did not post."
+    },
+    "J2a": {
+      "result": "PASS",
+      "devices": {
+        "desktop": "PASS",
+        "tablet": "PASS",
+        "mobile": "PASS"
+      },
+      "evidence": [
+        "evidence/lane-b/J2a-desktop.jpg",
+        "evidence/lane-b/J2a-tablet.jpg",
+        "evidence/lane-b/J2a-mobile.jpg"
+      ],
+      "reason": "A complete support form posted to /api/contact; the read-only fixture stopped the write."
+    },
+    "J3a": {
+      "result": "PASS",
+      "devices": {
+        "desktop": "PASS",
+        "tablet": "PASS",
+        "mobile": "PASS"
+      },
+      "evidence": [
+        "evidence/lane-b/J3a-desktop.jpg",
+        "evidence/lane-b/J3a-tablet.jpg",
+        "evidence/lane-b/J3a-mobile.jpg"
+      ],
+      "reason": "A bad waitlist email was refused, no confirmation appeared, and nothing was posted."
+    },
+    "J6a": {
+      "result": "PASS",
+      "devices": {
+        "desktop": "PASS",
+        "tablet": "PASS",
+        "mobile": "PASS"
+      },
+      "evidence": [
+        "evidence/lane-b/J6a-desktop.jpg",
+        "evidence/lane-b/J6a-tablet.jpg",
+        "evidence/lane-b/J6a-mobile.jpg"
+      ],
+      "reason": "Generate caption with an empty business name did not generate and did not post."
+    },
+    "J7a": {
+      "result": "PASS",
+      "devices": {
+        "desktop": "PASS",
+        "tablet": "PASS",
+        "mobile": "PASS"
+      },
+      "evidence": [
+        "evidence/lane-b/J7a-desktop.jpg",
+        "evidence/lane-b/J7a-tablet.jpg",
+        "evidence/lane-b/J7a-mobile.jpg"
+      ],
+      "reason": "Each signed-out dashboard path redirected to /login and kept the requested path in redirect."
+    },
+    "J7b": {
+      "result": "PASS",
+      "devices": {
+        "desktop": "PASS",
+        "tablet": "PASS",
+        "mobile": "PASS"
+      },
+      "evidence": [
+        "evidence/lane-b/J7b-desktop.jpg",
+        "evidence/lane-b/J7b-tablet.jpg",
+        "evidence/lane-b/J7b-mobile.jpg"
+      ],
+      "reason": "A bad email and then an empty password were refused and login did not post."
+    },
+    "J8a": {
+      "result": "PASS",
+      "devices": {
+        "desktop": "PASS",
+        "tablet": "PASS",
+        "mobile": "PASS"
+      },
+      "evidence": [
+        "evidence/lane-b/J8a-desktop.jpg",
+        "evidence/lane-b/J8a-tablet.jpg",
+        "evidence/lane-b/J8a-mobile.jpg"
+      ],
+      "reason": "A bad reset email was refused with no post, and /auth/reset-password said the link is invalid or expired."
+    },
+    "J9a": {
+      "result": "PASS",
+      "devices": {
+        "desktop": "PASS",
+        "tablet": "PASS",
+        "mobile": "PASS"
+      },
+      "evidence": [
+        "evidence/lane-b/J9a-desktop.jpg",
+        "evidence/lane-b/J9a-tablet.jpg",
+        "evidence/lane-b/J9a-mobile.jpg"
+      ],
+      "reason": "Never-issued testimonial and credential links said the link does not work and showed no form."
+    },
+    "J9b": {
+      "result": "FAIL",
+      "devices": {
+        "desktop": "FAIL",
+        "tablet": "FAIL",
+        "mobile": "FAIL"
+      },
+      "evidence": [
+        "evidence/lane-b/J9b-desktop.jpg",
+        "evidence/lane-b/J9b-tablet.jpg",
+        "evidence/lane-b/J9b-mobile.jpg"
+      ],
+      "reason": "Testimonial was noindex, but credential-intake and invite/accept stayed robots index, follow."
+    },
+    "J11a": {
+      "result": "FAIL",
+      "devices": {
+        "desktop": "FAIL",
+        "tablet": "FAIL",
+        "mobile": "FAIL"
+      },
+      "evidence": [
+        "evidence/lane-b/J11a-desktop.jpg",
+        "evidence/lane-b/J11a-tablet.jpg",
+        "evidence/lane-b/J11a-mobile.jpg"
+      ],
+      "reason": "Go Back on the 404 page is a blocked javascript: URL, so the visitor stayed on the missing page."
+    },
+    "J12a": {
+      "result": "FAIL",
+      "devices": {
+        "desktop": "FAIL",
+        "tablet": "FAIL",
+        "mobile": "FAIL"
+      },
+      "evidence": [
+        "evidence/lane-b/J12a-desktop.jpg",
+        "evidence/lane-b/J12a-tablet.jpg",
+        "evidence/lane-b/J12a-mobile.jpg"
+      ],
+      "reason": "Australia was found on /, /privacy and /terms, but none of the five pages named New Zealand."
+    },
+    "J13a": {
+      "result": "FAIL",
+      "devices": {
+        "desktop": "FAIL",
+        "tablet": "FAIL",
+        "mobile": "FAIL"
+      },
+      "evidence": [
+        "evidence/lane-b/J13a-desktop.jpg",
+        "evidence/lane-b/J13a-tablet.jpg",
+        "evidence/lane-b/J13a-mobile.jpg"
+      ],
+      "reason": "/api/health returned status unhealthy with HTTP 503; buildId was 173919a."
+    },
+    "J13b": {
+      "result": "FAIL",
+      "devices": {
+        "desktop": "FAIL",
+        "tablet": "FAIL",
+        "mobile": "FAIL"
+      },
+      "evidence": [
+        "evidence/lane-b/J13b-desktop.jpg",
+        "evidence/lane-b/J13b-tablet.jpg",
+        "evidence/lane-b/J13b-mobile.jpg"
+      ],
+      "reason": "/api/health/ai returned unhealthy: no AI provider configured."
+    },
+    "J13c": {
+      "result": "FAIL",
+      "devices": {
+        "desktop": "FAIL",
+        "tablet": "FAIL",
+        "mobile": "FAIL"
+      },
+      "evidence": [
+        "evidence/lane-b/J13c-desktop.jpg",
+        "evidence/lane-b/J13c-tablet.jpg",
+        "evidence/lane-b/J13c-mobile.jpg"
+      ],
+      "reason": "/api/health/email returned unhealthy: SendGrid 401 Unauthorized."
+    },
+    "J13d": {
+      "result": "PASS",
+      "devices": {
+        "desktop": "PASS",
+        "tablet": "PASS",
+        "mobile": "PASS"
+      },
+      "evidence": [
+        "evidence/lane-b/J13d-desktop.jpg",
+        "evidence/lane-b/J13d-tablet.jpg",
+        "evidence/lane-b/J13d-mobile.jpg"
+      ],
+      "reason": "/api/health/db returned status healthy."
+    },
+    "J13e": {
+      "result": "PASS",
+      "devices": {
+        "desktop": "PASS",
+        "tablet": "PASS",
+        "mobile": "PASS"
+      },
+      "evidence": [
+        "evidence/lane-b/J13e-desktop.jpg",
+        "evidence/lane-b/J13e-tablet.jpg",
+        "evidence/lane-b/J13e-mobile.jpg"
+      ],
+      "reason": "/api/health/redis returned status healthy."
+    }
+  },
+  "missed": [
+    {
+      "what": "A never-issued invite stays on Accepting your invitation and posts /api/invite/accept",
+      "where": "/invite/accept?token=made-up-never-issued-laneb",
+      "severity": "S2"
+    },
+    {
+      "what": "Reset page with no link code still shows the new-password form and Reset Password button",
+      "where": "/auth/reset-password",
+      "severity": "S3"
+    },
+    {
+      "what": "Pages post /api/analytics/performance even though the cookie banner says nothing loads unless accepted",
+      "where": "public pages including /contact, /waitlist, /demo, /login",
+      "severity": "S3"
+    },
+    {
+      "what": "404 page emits both robots noindex and robots index, follow",
+      "where": "/this-page-does-not-exist-laneb-404",
+      "severity": "S3"
+    },
+    {
+      "what": "/api/health says env.required is ok while checks.environment is unhealthy for a missing required var",
+      "where": "/api/health",
+      "severity": "S3"
+    },
+    {
+      "what": "Password reset page is robots index, follow",
+      "where": "/auth/reset-password",
+      "severity": "S4"
+    }
+  ]
+}

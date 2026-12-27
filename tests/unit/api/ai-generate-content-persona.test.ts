@@ -80,6 +80,15 @@ jest.mock('@/lib/auth/monitoring', () => ({
 jest.mock('@/lib/scoring/visibility-score', () => ({
   calculateVisibilityScore: (...a: unknown[]) => mockVisibilityScore(...a),
 }));
+jest.mock('@/lib/multi-business/business-scope', () => ({
+  getWorkingBusiness: async (id: string) => {
+    const user = await mockUserFindUnique({ where: { id } });
+    return {
+      organizationId: user?.organizationId ?? null,
+      suspended: user?.suspended ?? false,
+    };
+  },
+}));
 jest.mock('@/lib/logger', () => ({
   logger: { error: jest.fn(), info: jest.fn(), warn: jest.fn() },
 }));
@@ -127,7 +136,7 @@ describe('POST /api/ai/generate-content — persona forwarding', () => {
       content: 'branded',
       variations: [],
       model: 'm',
-      metadata: { tokensUsed: 1 },
+      metadata: { tokensUsed: 1, usageByModel: [] },
     });
   });
 
@@ -190,7 +199,7 @@ describe('POST /api/ai/generate-content — persona forwarding', () => {
         'Stuff happens. Things are good. Very nice. Really.',
       ],
       model: 'm',
-      metadata: { tokensUsed: 1 },
+      metadata: { tokensUsed: 1, usageByModel: [] },
     });
 
     const body = {
@@ -240,7 +249,7 @@ describe('POST /api/ai/generate-content — persona forwarding', () => {
         'Stuff happens. Things are good. Very nice. Really.',
       ],
       model: 'm',
-      metadata: { tokensUsed: 1 },
+      metadata: { tokensUsed: 1, usageByModel: [] },
     });
 
     const res = await POST(

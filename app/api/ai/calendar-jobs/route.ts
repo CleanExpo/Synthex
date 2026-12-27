@@ -10,11 +10,12 @@
  * that is the persistence the GET reads from.
  */
 
+import { getWorkingBusiness } from '@/lib/multi-business/business-scope';
+import { suspendedBusinessResponse } from '@/lib/multi-business/suspended-response';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getUserIdFromRequestOrCookies } from '@/lib/auth/jwt-utils';
 import { withRateLimit } from '@/lib/middleware/rate-limiter';
-import { prisma } from '@/lib/prisma';
 import { getJob, recoverJobsFromRedis } from '@/lib/queue';
 import {
   queueCalendarGeneration,
@@ -84,14 +85,22 @@ export async function POST(request: NextRequest) {
       }
       const { days, platforms, postsPerDay, idempotencyKey } = validation.data;
 
+      // The business decides the brand, the budget and whose stored job may be
+      // replayed, so it is settled before the key is claimed. Generation still
+      // works for a user with no business, matching generate-content.
+      const business = await getWorkingBusiness(userId);
+      if (business.suspended) return suspendedBusinessResponse();
+      const organizationId = business.organizationId ?? undefined;
+      const replayOwner = { userId, organizationId };
+
       // SYN-MCP-003: tenant-scoped dedupe — a duplicate submission with the
-      // same idempotencyKey (same user) returns the original job envelope
+      // same idempotencyKey (same user and business) returns the original job envelope
       // instead of fanning out a second days×platforms×postsPerDay run.
       let acquiredIdempotencyKey: string | null = null;
       if (idempotencyKey) {
         const acquisition = await acquireIdempotencyKey(
           IDEMPOTENCY_SCOPE,
-          userId,
+          replayOwner,
           idempotencyKey
         );
         if (acquisition.state === 'replayed') {
@@ -115,24 +124,6 @@ export async function POST(request: NextRequest) {
         acquiredIdempotencyKey = idempotencyKey;
       }
 
-      // Resolve org for brand context (best-effort — generation still works
-      // without it, matching the generate-content path).
-      let organizationId: string | undefined;
-      try {
-        const userRecord = await prisma.user.findUnique({
-          where: { id: userId },
-          select: { organizationId: true },
-        });
-        organizationId = userRecord?.organizationId ?? undefined;
-      } catch (orgLookupError) {
-        logger.warn('calendar-jobs: organisation lookup failed', {
-          error:
-            orgLookupError instanceof Error
-              ? orgLookupError.message
-              : String(orgLookupError),
-        });
-      }
-
       // BUDGET-ENFORCER: read-only fast-fail against the org's daily/monthly
       // ceilings BEFORE enqueuing an expensive days×platforms×postsPerDay
       // run. No reservation is held here — the worker re-checks
@@ -149,7 +140,7 @@ export async function POST(request: NextRequest) {
           if (acquiredIdempotencyKey) {
             await releaseIdempotencyKey(
               IDEMPOTENCY_SCOPE,
-              userId,
+              replayOwner,
               acquiredIdempotencyKey
             ).catch(() => {});
           }
@@ -165,7 +156,7 @@ export async function POST(request: NextRequest) {
           if (acquiredIdempotencyKey) {
             await releaseIdempotencyKey(
               IDEMPOTENCY_SCOPE,
-              userId,
+              replayOwner,
               acquiredIdempotencyKey
             ).catch(() => {});
           }
@@ -199,7 +190,7 @@ export async function POST(request: NextRequest) {
         if (acquiredIdempotencyKey) {
           await releaseIdempotencyKey(
             IDEMPOTENCY_SCOPE,
-            userId,
+            replayOwner,
             acquiredIdempotencyKey
           ).catch(() => {});
         }
@@ -214,7 +205,7 @@ export async function POST(request: NextRequest) {
       if (acquiredIdempotencyKey) {
         await storeIdempotentResponse(
           IDEMPOTENCY_SCOPE,
-          userId,
+          replayOwner,
           acquiredIdempotencyKey,
           JSON.stringify(envelope)
         ).catch(() => {});
@@ -247,6 +238,9 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Missing job id' }, { status: 400 });
     }
 
+    const business = await getWorkingBusiness(userId);
+    if (business.suspended) return suspendedBusinessResponse();
+
     // Read the job record from the queue's persistence: in-memory first,
     // then recover from Redis (another instance may have enqueued it).
     let job = getJob(id);
@@ -255,10 +249,14 @@ export async function GET(request: NextRequest) {
       job = getJob(id);
     }
 
-    // 404 both for unknown jobs and jobs owned by another user — do not
-    // leak other tenants' job existence.
+    // 404 for unknown jobs, jobs owned by another user, and jobs made for a
+    // business the user is not working in now: do not leak their existence.
     const jobData = job?.data as CalendarGenerationJobData | undefined;
-    if (!job || jobData?.userId !== userId) {
+    if (
+      !job ||
+      jobData?.userId !== userId ||
+      (jobData.organizationId ?? null) !== business.organizationId
+    ) {
       return NextResponse.json({ error: 'Job not found' }, { status: 404 });
     }
 

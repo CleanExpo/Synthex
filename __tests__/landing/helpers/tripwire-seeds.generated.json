@@ -123,6 +123,16 @@
       "firstSeen": "base"
     },
     {
+      "text": "- Rate limits, `docs/api/rate-limits.md`: 40 limiters, their limits and windows, and the routes that use them.",
+      "file": "public/llms.txt",
+      "firstSeen": "c4468de4"
+    },
+    {
+      "text": "- Route-specific RateLimiter instances: 18; see docs/api/rate-limits.md",
+      "file": "public/llms.txt",
+      "firstSeen": "3fb450d8"
+    },
+    {
       "text": "- Routes that return 429 without a limiter this scan reads: 23; see docs/api/rate-limits.md",
       "file": "public/llms.txt",
       "firstSeen": "3fb450d8"
@@ -883,6 +893,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "2026-10-23 gpt-4-o",
+      "file": "lib/ai/model-registry.ts",
+      "firstSeen": "e03eeb58"
+    },
+    {
       "text": "2,365",
       "file": "app/analytics/AnalyticsClient.tsx",
       "firstSeen": "base"
@@ -1618,6 +1633,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "adaptive-thinking claude-opus-4-6",
+      "file": "lib/ai/model-registry.ts",
+      "firstSeen": "base"
+    },
+    {
       "text": "Add 1-2 relevant emojis to increase visual appeal and reach",
       "file": "lib/ai/content-scorer.ts",
       "firstSeen": "base"
@@ -1636,6 +1656,11 @@
       "text": "Add Payment Method",
       "file": "app/demo/settings/page.tsx",
       "firstSeen": "base"
+    },
+    {
+      "text": "Add your full public website link, for example https://example.com.au, and try again.",
+      "file": "components/opportunity-map/OpportunityMapExperience.tsx",
+      "firstSeen": "13974106"
     },
     {
       "text": "Advanced analytics",
@@ -1740,6 +1765,11 @@
     {
       "text": "AI Overviews answer 60%+ of US search queries and CTR drops up to 65% where they appear.",
       "file": "app/add-ons/mcp-app-development/page.tsx",
+      "firstSeen": "base"
+    },
+    {
+      "text": "AI service unavailable OPENAI_API_KEY is not configured.",
+      "file": "app/api/ai/generate-content/route.ts",
       "firstSeen": "base"
     },
     {
@@ -1873,9 +1903,19 @@
       "firstSeen": "base"
     },
     {
+      "text": "anthropic claude-sonnet-4-6",
+      "file": "lib/services/client-branded-content.ts",
+      "firstSeen": "base"
+    },
+    {
       "text": "App-store review by Anthropic and OpenAI typically adds 2–4 weeks.",
       "file": "app/add-ons/mcp-app-development/page.tsx",
       "firstSeen": "base"
+    },
+    {
+      "text": "application/json gpt-4o-mini",
+      "file": "app/api/demo/caption/route.ts",
+      "firstSeen": "9d979490"
     },
     {
       "text": "application/json Ollama API error",
@@ -2095,6 +2135,11 @@
     {
       "text": "Brand consistency is not just about looking good.",
       "file": "lib/remotion/educational-content.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "Browse FAQs, contact support, or explore our documentation.",
+      "file": "app/support/page.tsx",
       "firstSeen": "base"
     },
     {
@@ -2323,6 +2368,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "Chat with our support team",
+      "file": "app/support/SupportClient.tsx",
+      "firstSeen": "base"
+    },
+    {
       "text": "Check out our <a href=\"",
       "file": "lib/email/email-service.ts",
       "firstSeen": "base"
@@ -2330,6 +2380,16 @@
     {
       "text": "Check out our latest insights...",
       "file": "app/analytics/AnalyticsClient.tsx",
+      "firstSeen": "base"
+    },
+    {
+      "text": "Check that the website link opens, then try again.",
+      "file": "components/opportunity-map/OpportunityMapExperience.tsx",
+      "firstSeen": "13974106"
+    },
+    {
+      "text": "Check the website and try again.",
+      "file": "components/opportunity-map/OpportunityMapExperience.tsx",
       "firstSeen": "base"
     },
     {
@@ -2375,6 +2435,11 @@
     {
       "text": "claude-sonnet-4-6 claude-haiku-4-5",
       "file": "lib/pipelines/track-cost.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "claude-sonnet-4-6 openai-api-key",
+      "file": "lib/services/client-branded-content.ts",
       "firstSeen": "base"
     },
     {
@@ -2440,6 +2505,11 @@
     {
       "text": "Comprehensive collection of reusable animation components",
       "file": "app/demo/DemoClient.tsx",
+      "firstSeen": "base"
+    },
+    {
+      "text": "Comprehensive guides and tutorials",
+      "file": "app/support/SupportClient.tsx",
       "firstSeen": "base"
     },
     {
@@ -2603,6 +2673,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "Credential details",
+      "file": "app/credential-intake/page.tsx",
+      "firstSeen": "base"
+    },
+    {
       "text": "credits over",
       "file": "app/(landing)/restoreassist/pricing/page.tsx",
       "firstSeen": "74908118"
@@ -2680,6 +2755,11 @@
     {
       "text": "demo-branch-7 The original request points to creative production, but the decision could sit at three different layers: buyer evidence, offer relevance, or the learning system around creative work.",
       "file": "components/intentscape/demo-data.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "Details",
+      "file": "app/credential-intake/page.tsx",
       "firstSeen": "base"
     },
     {
@@ -2780,6 +2860,11 @@
     {
       "text": "Email sequence · SYN-919 5 touches: D0 welcome → D2 quick-start → D5 NIR demo → D10 case study → D20 referral ask.",
       "file": "app/dashboard/admin/vision-board/ra-launch-2026-05/panels/CopyPanel.tsx",
+      "firstSeen": "base"
+    },
+    {
+      "text": "Email support@synthex.social directly.",
+      "file": "app/contact/ContactForm.tsx",
       "firstSeen": "base"
     },
     {
@@ -2958,6 +3043,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "follow",
+      "file": "lib/ai/onboarding-pipeline.ts",
+      "firstSeen": "base"
+    },
+    {
       "text": "follower_count",
       "file": "lib/social/instagram-service.ts",
       "firstSeen": "base"
@@ -3001,6 +3091,11 @@
       "text": "frames @ 30fps · f transition · expo curves",
       "file": "app/dashboard/admin/vision-board/ra-launch-2026-05/panels/MotionPanel.tsx",
       "firstSeen": "base"
+    },
+    {
+      "text": "free gpt-4o-mini",
+      "file": "app/api/demo/caption/route.ts",
+      "firstSeen": "9d979490"
     },
     {
       "text": "Free tier available, no credit card required",
@@ -3223,6 +3318,11 @@
       "firstSeen": "dba7235d"
     },
     {
+      "text": "Generated from the route source of 778 route files under app/api.",
+      "file": "public/llms.txt",
+      "firstSeen": "9a37b074"
+    },
+    {
       "text": "Generated from the route source of 779 route files under app/api.",
       "file": "public/llms.txt",
       "firstSeen": "771c20a3"
@@ -3263,6 +3363,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "Get instant answers, explore our documentation, or reach out to our support team",
+      "file": "app/support/SupportClient.tsx",
+      "firstSeen": "base"
+    },
+    {
       "text": "Get Started Free",
       "file": "app/integrations/page.tsx",
       "firstSeen": "base"
@@ -3298,6 +3403,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "google-api-key",
+      "file": "lib/services/client-branded-content.ts",
+      "firstSeen": "1da0263c"
+    },
+    {
       "text": "Google Gemma 4 E2B (local)",
       "file": "lib/ai/model-registry.ts",
       "firstSeen": "base"
@@ -3318,6 +3428,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "gpt-4-o gpt-4-o",
+      "file": "lib/ai/model-registry.ts",
+      "firstSeen": "e03eeb58"
+    },
+    {
       "text": "gpt-4-turbo-preview",
       "file": "lib/services/client-branded-content.ts",
       "firstSeen": "base"
@@ -3325,6 +3440,46 @@
     {
       "text": "gpt-4-turbo-preview client_vault",
       "file": "lib/services/client-branded-content.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "gpt-4o-mini",
+      "file": "lib/ai/providers/openai-provider.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "gpt-4o-mini demo",
+      "file": "app/api/demo/caption/route.ts",
+      "firstSeen": "9d979490"
+    },
+    {
+      "text": "gpt-4o-mini gpt-4o",
+      "file": "lib/ai/providers/openai-provider.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "gpt-4o-mini gpt-4o-mini",
+      "file": "lib/ai/providers/openai-provider.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "gpt-4o-mini OpenAI",
+      "file": "lib/ai/providers/openai-provider.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "gpt-4o-mini user",
+      "file": "app/api/demo/caption/route.ts",
+      "firstSeen": "9d979490"
+    },
+    {
+      "text": "gpt-4o gpt-4o",
+      "file": "lib/ai/providers/openai-provider.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "gpt-4o gpt-4o-mini",
+      "file": "lib/ai/providers/openai-provider.ts",
       "firstSeen": "base"
     },
     {
@@ -3353,6 +3508,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "Handoff failed.",
+      "file": "components/intentscape/MarketingExtenderHandoff.tsx",
+      "firstSeen": "base"
+    },
+    {
       "text": "Hard-strict sourcing · 6 verified-public primary sources · 4 inline figures rendered as native SVG · SEO/AEO/GEO/E-E-A-T compliant",
       "file": "app/dashboard/admin/vision-board/ra-launch-2026-05/panels/EvidencePanel.tsx",
       "firstSeen": "base"
@@ -3370,6 +3530,11 @@
     {
       "text": "Have Pi-CEO research lead pull pricing + installed-base data for the three competitors.",
       "file": "app/api/internal/vision-board/ai-commentary/route.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "HEAD follow",
+      "file": "lib/ai/onboarding-pipeline.ts",
       "firstSeen": "base"
     },
     {
@@ -3833,6 +3998,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "Live Chat",
+      "file": "app/support/SupportClient.tsx",
+      "firstSeen": "base"
+    },
+    {
       "text": "Live chat available 24/7",
       "file": "app/support/SupportClient.tsx",
       "firstSeen": "base"
@@ -3890,6 +4060,11 @@
     {
       "text": "Manual social media posting: three to five hours per week writing posts, choosing images,",
       "file": "lib/remotion/educational-content.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "marketing-extender-v1 Handoff failed.",
+      "file": "components/intentscape/MarketingExtenderHandoff.tsx",
       "firstSeen": "base"
     },
     {
@@ -4053,6 +4228,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "Must start with sk-ant-",
+      "file": "lib/env/index.ts",
+      "firstSeen": "base"
+    },
+    {
       "text": "Never mention COACH8.",
       "file": "lib/marketing-calendar/portfolio-brands.ts",
       "firstSeen": "b7bc0386"
@@ -4140,6 +4320,16 @@
     {
       "text": "No surprise production.",
       "file": "app/pricing/page.tsx",
+      "firstSeen": "base"
+    },
+    {
+      "text": "Notify me",
+      "file": "app/blog/BlogClient.tsx",
+      "firstSeen": "base"
+    },
+    {
+      "text": "Notify me 12",
+      "file": "app/blog/BlogClient.tsx",
       "firstSeen": "base"
     },
     {
@@ -4265,6 +4455,11 @@
     {
       "text": "Only value.",
       "file": "lib/remotion/educational-content.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "OPENAI_API_KEY is not configured.",
+      "file": "app/api/ai/generate-content/route.ts",
       "firstSeen": "base"
     },
     {
@@ -4478,6 +4673,11 @@
       "firstSeen": "0328e421"
     },
     {
+      "text": "Please check your email address and any files.",
+      "file": "app/testimonial/[token]/TestimonialForm.tsx",
+      "firstSeen": "13974106"
+    },
+    {
       "text": "policy read failed — proceeding log-only (fail-open)",
       "file": "lib/ai/budget-enforcer.ts",
       "firstSeen": "base"
@@ -4528,6 +4728,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "POST Please check your email address and any files.",
+      "file": "app/testimonial/[token]/TestimonialForm.tsx",
+      "firstSeen": "13974106"
+    },
+    {
       "text": "Posts at 9 AM get 45% more engagement",
       "file": "app/analytics/AnalyticsClient.tsx",
       "firstSeen": "base"
@@ -4535,6 +4740,11 @@
     {
       "text": "Posts were scheduled at peak engagement times.",
       "file": "lib/remotion/educational-content.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "POST This link may have expired or been removed.",
+      "file": "app/testimonial/[token]/TestimonialForm.tsx",
       "firstSeen": "base"
     },
     {
@@ -4681,6 +4891,11 @@
       "text": "ra T+1 → T+30",
       "file": "lib/quick-access/items.ts",
       "firstSeen": "base"
+    },
+    {
+      "text": "rate-limited",
+      "file": "components/demo/CaptionDemo.tsx",
+      "firstSeen": "9d979490"
     },
     {
       "text": "Rate limiting and brute-force protection GDPR",
@@ -4913,6 +5128,11 @@
       "firstSeen": "9d979490"
     },
     {
+      "text": "Send Message",
+      "file": "app/support/SupportClient.tsx",
+      "firstSeen": "base"
+    },
+    {
       "text": "Service Organization Control",
       "file": "app/security/page.tsx",
       "firstSeen": "base"
@@ -4920,6 +5140,11 @@
     {
       "text": "Session 4m 32s",
       "file": "app/design-system/DesignSystemClient.tsx",
+      "firstSeen": "base"
+    },
+    {
+      "text": "Set it in your environment variables or provide your own API key in Settings.",
+      "file": "app/api/ai/generate-content/route.ts",
       "firstSeen": "base"
     },
     {
@@ -5248,6 +5473,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "Step-by-step video walkthroughs",
+      "file": "app/support/SupportClient.tsx",
+      "firstSeen": "base"
+    },
+    {
       "text": "Stop when two independent sources agree or directly conflict.",
       "file": "components/intentscape/demo-data.ts",
       "firstSeen": "base"
@@ -5333,6 +5563,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "Subscribe to be notified when we publish.",
+      "file": "app/blog/BlogClient.tsx",
+      "firstSeen": "base"
+    },
+    {
       "text": "Sun",
       "file": "app/analytics/AnalyticsClient.tsx",
       "firstSeen": "base"
@@ -5365,6 +5600,16 @@
     {
       "text": "Synthex AI generates platform-native social media content in under 3 seconds.",
       "file": "app/features/ai-content/page.tsx",
+      "firstSeen": "base"
+    },
+    {
+      "text": "SYNTHEX Branded Content",
+      "file": "lib/services/client-branded-content.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "SYNTHEX Branded Content system",
+      "file": "lib/services/client-branded-content.ts",
       "firstSeen": "base"
     },
     {
@@ -5708,6 +5953,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "The feedback service could not be reached.",
+      "file": "components/opportunity-map/OpportunityMapExperience.tsx",
+      "firstSeen": "base"
+    },
+    {
       "text": "The founder posted five times per week — industry insights, process breakdowns,",
       "file": "lib/remotion/educational-content.ts",
       "firstSeen": "base"
@@ -5720,6 +5970,11 @@
     {
       "text": "The gap between AI-adopters and laggards is widening rapidly.",
       "file": "lib/remotion/educational-content.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "The handoff service could not be reached.",
+      "file": "components/opportunity-map/OpportunityMapExperience.tsx",
       "firstSeen": "base"
     },
     {
@@ -5740,6 +5995,11 @@
     {
       "text": "Their target buyers — operations directors at mid-sized companies — were active on LinkedIn,",
       "file": "lib/remotion/educational-content.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "The map service could not be reached.",
+      "file": "components/opportunity-map/OpportunityMapExperience.tsx",
       "firstSeen": "base"
     },
     {
@@ -5898,6 +6158,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "The vision could not be expanded.",
+      "file": "components/intentscape/IntentScapeProductTour.tsx",
+      "firstSeen": "base"
+    },
+    {
       "text": "The world's first fully autonomous AI marketing agency.",
       "file": "components/marketing/MarketingLayout.tsx",
       "firstSeen": "base"
@@ -5920,6 +6185,11 @@
     {
       "text": "thinking gemma4:e4b",
       "file": "lib/ai/model-registry.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "This link may have expired or been removed.",
+      "file": "app/testimonial/[token]/TestimonialForm.tsx",
       "firstSeen": "base"
     },
     {
@@ -5951,6 +6221,11 @@
       "text": "to generate new business — a costly, slow, and unreliable pipeline.",
       "file": "lib/remotion/educational-content.ts",
       "firstSeen": "base"
+    },
+    {
+      "text": "Too many requests from your connection.",
+      "file": "lib/forms/form-reply.ts",
+      "firstSeen": "13974106"
     },
     {
       "text": "To remove that data, disconnect the platform (fastest), delete your account, or email us — each method is described below.",
@@ -6040,6 +6315,11 @@
     {
       "text": "Ultra Modern Animations",
       "file": "app/demo/DemoClient.tsx",
+      "firstSeen": "base"
+    },
+    {
+      "text": "Unable to connect.",
+      "file": "app/(marketing)/waitlist/page.tsx",
       "firstSeen": "base"
     },
     {
@@ -6193,6 +6473,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "Video Tutorials",
+      "file": "app/support/SupportClient.tsx",
+      "firstSeen": "base"
+    },
+    {
       "text": "View Full Docs Get API Key",
       "file": "app/api-reference/page.tsx",
       "firstSeen": "base"
@@ -6323,6 +6608,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "X-Title SYNTHEX Branded Content",
+      "file": "lib/services/client-branded-content.ts",
+      "firstSeen": "base"
+    },
+    {
       "text": "Yes — no credit card required.",
       "file": "app/agencies/page.tsx",
       "firstSeen": "base"
@@ -6353,6 +6643,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "your@email.com",
+      "file": "app/blog/BlogClient.tsx",
+      "firstSeen": "base"
+    },
+    {
       "text": "Your content and analytics are stored securely and never shared with third parties.",
       "file": "app/support/SupportClient.tsx",
       "firstSeen": "base"
@@ -6370,6 +6665,11 @@
     {
       "text": "Your data, your rights.",
       "file": "app/security/page.tsx",
+      "firstSeen": "base"
+    },
+    {
+      "text": "Your email",
+      "file": "app/support/SupportClient.tsx",
       "firstSeen": "base"
     },
     {

@@ -10,6 +10,7 @@
  */
 
 import type { Metadata } from 'next';
+import { isText, sendForm } from '@/lib/forms/form-reply';
 import { TestimonialForm } from './TestimonialForm';
 
 interface Props {
@@ -20,15 +21,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { token } = await params;
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://synthex.social';
-  const res = await fetch(`${appUrl}/api/public/testimonials/${token}`, {
-    cache: 'no-store',
-  });
-
-  if (!res.ok) return { title: 'Share Your Experience' };
-
-  const data = (await res.json()) as { businessName?: string; title?: string };
+  const reply = await sendForm(
+    () =>
+      fetch(`${appUrl}/api/public/testimonials/${token}`, {
+        cache: 'no-store',
+      }),
+    { receipt: body => isText(body.title) && isText(body.businessName) }
+  );
   return {
-    title: `${data.businessName ?? 'Share'} — ${data.title ?? 'Your Experience'}`,
+    title: reply.received
+      ? `${reply.body.businessName} — ${reply.body.title}`
+      : 'Share Your Experience',
     robots: { index: false }, // Don't index testimonial pages
   };
 }

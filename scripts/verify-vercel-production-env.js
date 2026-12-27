@@ -24,18 +24,25 @@ const REQUIRED_ENV = [
   'JOURNEY_PIXEL_SIGNING_KEY_PRIMARY',
   'OWNER_EMAILS',
   'MARKETING_LEADS_ORG_ID',
-  'OPENROUTER_API_KEY',
   'STRIPE_SECRET_KEY',
   'STRIPE_WEBHOOK_SECRET',
   'NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY',
 ];
 
-const RECOMMENDED_GROUPS = [
+/** Required, but any one of the names will do. */
+const REQUIRED_ANY_OF = [
   {
-    name: 'AI provider fallbacks',
-    keys: ['OPENAI_API_KEY', 'ANTHROPIC_API_KEY'],
-    description: 'fallback/direct AI provider coverage beyond OpenRouter',
+    name: 'AI provider',
+    anyOf: [
+      'ANTHROPIC_API_KEY',
+      'OPENAI_API_KEY',
+      'OPENROUTER_API_KEY',
+      'GOOGLE_AI_API_KEY',
+    ],
   },
+];
+
+const RECOMMENDED_GROUPS = [
   {
     name: 'Email delivery',
     anyOf: ['RESEND_API_KEY', 'SENDGRID_API_KEY', 'SMTP_HOST'],
@@ -258,6 +265,12 @@ function buildReport(args, raw) {
   const missingRequired = REQUIRED_ENV.filter(key => !envByKey.has(key));
   const presentRequired = REQUIRED_ENV.filter(key => envByKey.has(key));
 
+  for (const { name, anyOf } of REQUIRED_ANY_OF) {
+    const found = anyOf.find(key => envByKey.has(key));
+    if (found) presentRequired.push(found);
+    else missingRequired.push(`${name} (one of ${anyOf.join(', ')})`);
+  }
+
   const recommendedResults = RECOMMENDED_GROUPS.map(group => {
     const keys = group.keys || group.anyOf || [];
     const present = keys.filter(key => envByKey.has(key));
@@ -294,7 +307,7 @@ function printReport(args, report) {
   console.log('');
 
   console.log(
-    `Required: ${report.presentRequired.length}/${REQUIRED_ENV.length} present`
+    `Required: ${report.presentRequired.length}/${REQUIRED_ENV.length + REQUIRED_ANY_OF.length} present`
   );
   for (const key of report.presentRequired) {
     const env = summarizeEnv(report.envByKey.get(key));
@@ -357,6 +370,7 @@ if (isDirectRun) {
 
 export {
   REQUIRED_ENV,
+  REQUIRED_ANY_OF,
   RECOMMENDED_GROUPS,
   classifyClientIdShape,
   buildReport,

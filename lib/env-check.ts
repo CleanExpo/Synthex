@@ -2,8 +2,8 @@
  * Environment Variable Check Utility
  *
  * Lightweight startup validator for environment variables. Complements the
- * full schema-based, typed Zod env module at `lib/env` with a simpler,
- * dependency-free interface suited for early-boot checks and admin status APIs.
+ * full schema-based, typed Zod env module at `lib/env` with a simpler
+ * interface suited for early-boot checks and admin status APIs.
  *
  * Three tiers:
  *   REQUIRED    — App cannot function; throw in production if missing.
@@ -12,6 +12,8 @@
  *
  * @module lib/env-check
  */
+
+import { hasPlatformAIKey } from '@/lib/ai/platform-keys';
 
 // ---------------------------------------------------------------------------
 // Variable lists
@@ -23,12 +25,14 @@
  */
 const REQUIRED_VARS = ['DATABASE_URL', 'JWT_SECRET'] as const;
 
+/** Any one of the platform AI keys will do. */
+const NO_AI_WARNING = 'Missing recommended: a platform AI provider key';
+
 /**
  * Variables that enable important functionality. Their absence degrades the
  * product but does not prevent the app from starting.
  */
 const RECOMMENDED_VARS = [
-  'OPENROUTER_API_KEY',
   'FIELD_ENCRYPTION_KEY',
   'NEXTAUTH_SECRET',
   'NEXTAUTH_URL',
@@ -140,6 +144,10 @@ export function validateEnvironment(): ValidationOutcome {
       console.warn(`[ENV] WARNING ${message}`);
     }
   }
+  if (!hasPlatformAIKey()) {
+    warnings.push(NO_AI_WARNING);
+    console.warn(`[ENV] WARNING ${NO_AI_WARNING}`);
+  }
 
   // -- Optional vars (info only) --------------------------------------------
   for (const key of OPTIONAL_VARS) {
@@ -185,6 +193,7 @@ export function getEnvStatus(): EnvStatus {
       warnings.push(`Missing recommended: ${key}`);
     }
   }
+  if (!hasPlatformAIKey()) warnings.push(NO_AI_WARNING);
 
   for (const key of OPTIONAL_VARS) {
     if (isDefined(key)) {

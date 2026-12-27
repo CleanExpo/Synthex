@@ -22,6 +22,7 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { logger } from '@/lib/logger';
+import { HOME_BUSINESS } from '@/lib/auth/session-business';
 import { withAuth } from '@/lib/auth/with-auth';
 import { logAuditEvent } from '@/lib/audit/audit-logger';
 
@@ -142,4 +143,4 @@ export const POST = withAuth(async (request, { userId, clientId, role }) => {
       { status: 500 }
     );
   }
-});
+}, HOME_BUSINESS);

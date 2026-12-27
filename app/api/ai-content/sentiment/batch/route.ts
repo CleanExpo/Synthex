@@ -7,7 +7,7 @@
  * ENVIRONMENT VARIABLES REQUIRED:
  * - DATABASE_URL: PostgreSQL connection (CRITICAL)
  * - JWT_SECRET: Token signing key (CRITICAL)
- * - OPENROUTER_API_KEY: AI service key (SECRET)
+ * - A platform AI key (see lib/ai/platform-keys.ts)
  *
  * FAILURE MODE: Returns partial results on individual failures
  */
@@ -22,6 +22,9 @@ import {
 import { z } from 'zod';
 import { requireApiKey } from '@/lib/middleware/require-api-key';
 import { logger } from '@/lib/logger';
+import { hasPlatformAIKey } from '@/lib/ai/platform-keys';
+import { completePlatformText } from '@/lib/ai/platform-text';
+import { parseModelJson } from '@/lib/ai/parse-model-json';
 
 // ============================================================================
 // VALIDATION SCHEMAS
@@ -87,80 +90,79 @@ interface PrismaWithSentiment {
 // SENTIMENT ANALYSIS (Simplified for batch)
 // ============================================================================
 
-async function analyzeBatch(texts: string[]): Promise<SentimentResult[]> {
-  const apiKey = process.env.OPENROUTER_API_KEY;
+/** The scores each label may carry, so a stored label and score agree. */
+const SCORE_FITS: Record<string, (score: number) => boolean> = {
+  positive: score => score > 0,
+  negative: score => score < 0,
+  neutral: score => Math.abs(score) <= 20,
+  mixed: score => Math.abs(score) <= 50,
+};
 
-  if (!apiKey || texts.length > 20) {
+const BATCH_SHAPE = z.array(
+  z
+    .object({
+      index: z.number().int().min(0),
+      sentiment: z.enum(['positive', 'neutral', 'negative', 'mixed']),
+      score: z.number().min(-100).max(100),
+      confidence: z.number().min(0).max(1),
+      emotions: z
+        .array(
+          z.object({
+            emotion: z.string().trim().min(1),
+            intensity: z.number().min(0).max(1),
+          })
+        )
+        .default([]),
+    })
+    .refine(r => SCORE_FITS[r.sentiment](r.score), 'label and score disagree')
+);
+
+/** `model` names what actually scored the texts, so a fallback is not stored as AI. */
+async function analyzeBatch(
+  texts: string[]
+): Promise<{ results: SentimentResult[]; model: string }> {
+  const byRules = () => ({
+    results: texts.map(text => analyzeWithRules(text)),
+    model: 'rule-based',
+  });
+  if (!hasPlatformAIKey() || texts.length > 20) {
     // Use rule-based for large batches or no API key
-    return texts.map(text => analyzeWithRules(text));
+    return byRules();
   }
 
   try {
     // Batch request to AI
-    const response = await fetch(
-      'https://openrouter.ai/api/v1/chat/completions',
-      {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          'Content-Type': 'application/json',
-          'HTTP-Referer':
-            process.env.NEXT_PUBLIC_APP_URL || 'https://synthex.social',
-        },
-        body: JSON.stringify({
-          model: 'anthropic/claude-haiku-4-5',
-          messages: [
-            {
-              role: 'system',
-              content: `Analyze sentiment for multiple texts. For each text, return:
+    const { content, model } = await completePlatformText({
+      system: `Analyze sentiment for multiple texts. For each text, return:
+- index: the index given with that text
 - sentiment: "positive", "neutral", "negative", or "mixed"
-- score: -100 to 100
+- score: -100 to 100. Above 0 for positive, below 0 for negative, -20 to 20 for neutral, -50 to 50 for mixed
 - confidence: 0 to 1
-- emotions: array of { emotion, intensity }
+- emotions: array of { emotion, intensity }, intensity 0 to 1
 
 Return a JSON array with one result per input text. Return ONLY valid JSON array.`,
-            },
-            {
-              role: 'user',
-              content: JSON.stringify(
-                texts.map((t, i) => ({ index: i, text: t.substring(0, 500) }))
-              ),
-            },
-          ],
-          temperature: 0.2,
-          max_tokens: 2000,
-        }),
-      }
-    );
+      prompt: JSON.stringify(
+        texts.map((t, i) => ({ index: i, text: t.substring(0, 500) }))
+      ),
+      temperature: 0.2,
+      maxTokens: 2000,
+    });
 
-    if (!response.ok) {
-      throw new Error('AI request failed');
+    const rows = parseModelJson(content, BATCH_SHAPE);
+    const byIndex = new Map(rows.map(row => [row.index, row]));
+    if (rows.length !== texts.length || byIndex.size !== texts.length) {
+      throw new Error('AI did not answer once for each text');
     }
-
-    const data = await response.json();
-    const content = data.choices?.[0]?.message?.content || '';
-
-    // Parse JSON array
-    const jsonMatch = content.match(/\[[\s\S]*\]/);
-    if (jsonMatch) {
-      const results = JSON.parse(jsonMatch[0]) as Array<{
-        sentiment?: string;
-        score?: number;
-        confidence?: number;
-        emotions?: EmotionResult[];
-      }>;
-      return results.map(r => ({
-        sentiment: r.sentiment || 'neutral',
-        score: Math.max(-100, Math.min(100, r.score || 0)),
-        confidence: Math.max(0, Math.min(1, r.confidence || 0.5)),
-        emotions: r.emotions || [],
-      }));
-    }
-
-    throw new Error('Failed to parse batch response');
+    const results = texts.map((_, i) => {
+      const row = byIndex.get(i);
+      if (!row) throw new Error(`AI gave no answer for text ${i}`);
+      const { index: _index, ...result } = row;
+      return result;
+    });
+    return { results, model };
   } catch (error) {
     logger.error('Batch AI analysis failed:', error);
-    return texts.map(text => analyzeWithRules(text));
+    return byRules();
   }
 }
 
@@ -279,7 +281,7 @@ async function _handlePost(request: NextRequest) {
 
         // Analyze all texts
         const texts = items.map(item => item.text);
-        const sentiments = await analyzeBatch(texts);
+        const { results: sentiments, model } = await analyzeBatch(texts);
 
         // Build results and store
         const results: BatchResult[] = [];
@@ -329,9 +331,7 @@ async function _handlePost(request: NextRequest) {
           confidence: sentiments[i].confidence,
           emotions: sentiments[i].emotions,
           platform: item.platform,
-          model: process.env.OPENROUTER_API_KEY
-            ? 'claude-haiku-4-5'
-            : 'rule-based',
+          model,
         }));
 
         await (prisma as unknown as PrismaWithSentiment).sentimentAnalysis

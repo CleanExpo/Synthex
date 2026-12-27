@@ -8994,7 +8994,7 @@
         ],
         "x-synthex-schema": "none",
         "x-synthex-success": "unresolved",
-        "x-synthex-success-reason": "returns Math.min(), execute(), generatorCallResult(), governedData(), governorRefusalResponse(), variable lo"
+        "x-synthex-success-reason": "returns Math.min(), execute(), generatorCallResult(), governedData(), governorRefusalResponse(), suspendedBusinessResponse()"
       },
       "post": {
         "operationId": "post_ai_generate_content",
@@ -35169,7 +35169,7 @@
         "x-synthex-auth-exempt-prefix": "app/api/credential-intake",
         "x-synthex-schema": "resolved",
         "x-synthex-success": "unresolved",
-        "x-synthex-success-reason": "returns ObjectLiteralExpression, PropertyAccessExpression, variable response"
+        "x-synthex-success-reason": "returns NullKeyword, ObjectLiteralExpression, PropertyAccessExpression, variable response"
       },
       "post": {
         "operationId": "post_credential_intake",
@@ -35200,12 +35200,10 @@
                           "type": "string"
                         },
                         "secretType": {
-                          "default": "custom",
                           "enum": [
                             "api_key",
                             "oauth_token",
-                            "oauth_refresh_token",
-                            "custom"
+                            "oauth_refresh_token"
                           ],
                           "type": "string"
                         },
@@ -35218,6 +35216,7 @@
                       "required": [
                         "provider",
                         "label",
+                        "secretType",
                         "value"
                       ],
                       "type": "object"
@@ -35276,7 +35275,7 @@
         "x-synthex-auth-exempt-prefix": "app/api/credential-intake",
         "x-synthex-schema": "resolved",
         "x-synthex-success": "unresolved",
-        "x-synthex-success-reason": "returns ObjectLiteralExpression, PropertyAccessExpression, provider.split('-').map(part=>part.slice(0,1).toUpperCase()+part.slice(1)).join(), variable response"
+        "x-synthex-success-reason": "returns NullKeyword, ObjectLiteralExpression, PropertyAccessExpression, provider.split('-').map(part=>part.slice(0,1).toUpperCase()+part.slice(1)).join(), variable limited, variable response"
       },
       "x-synthex-route-file": "app/api/credential-intake/route.ts"
     },
@@ -49326,6 +49325,16 @@
             },
             "description": "Conflict"
           },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Gone"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -49367,7 +49376,7 @@
         ],
         "x-synthex-schema": "resolved",
         "x-synthex-success": "unresolved",
-        "x-synthex-success-reason": "returns variable response"
+        "x-synthex-success-reason": "returns BinaryExpression, rankOfRole(), variable response"
       },
       "x-synthex-route-file": "app/api/invite/accept/route.ts"
     },
@@ -81002,6 +81011,134 @@
       },
       "x-synthex-route-file": "app/api/seo/search-console/indexing-status/route.ts"
     },
+    "/api/seo/search-console/page-changes": {
+      "get": {
+        "operationId": "get_seo_search_console_page_changes",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "siteUrl",
+            "required": true,
+            "schema": {
+              "maxLength": 2048,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "beforeStart",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "beforeEnd",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "afterStart",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "afterEnd",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal server error"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Upstream error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "seo"
+        ],
+        "x-synthex-auth": [
+          "@/lib/api/define-route"
+        ],
+        "x-synthex-schema": "resolved"
+      },
+      "x-synthex-route-file": "app/api/seo/search-console/page-changes/route.ts"
+    },
     "/api/seo/search-console/properties": {
       "get": {
         "operationId": "get_seo_search_console_properties",
@@ -97069,6 +97206,11 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "basedOn": {
+                    "maxLength": 64,
+                    "minLength": 1,
+                    "type": "string"
+                  },
                   "newPrompt": {
                     "maxLength": 5000,
                     "minLength": 1,
@@ -97088,7 +97230,8 @@
                 "required": [
                   "templateId",
                   "stepIndex",
-                  "newPrompt"
+                  "newPrompt",
+                  "basedOn"
                 ],
                 "type": "object"
               }
@@ -97139,6 +97282,16 @@
               }
             },
             "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Conflict"
           },
           "500": {
             "content": {

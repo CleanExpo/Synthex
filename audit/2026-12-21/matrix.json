@@ -1,0 +1,1791 @@
+{
+  "format": 2,
+  "product": "Synthex",
+  "environment": "local",
+  "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+  "deployment_source": "not a deployment: local `next start` of the production build of this commit on the MacBook (git log read in the audit worktree, 21/12/2026), with tests/e2e/journeys/stand-in-mail.mjs in place of the email provider and no database",
+  "verifiers": ["claude", "cursor"],
+  "cells": [
+    {
+      "id": "J1-visitor-desktop-happy",
+      "journey": "J1 contact form",
+      "role": "visitor",
+      "device": "desktop",
+      "case": "happy",
+      "linear": "UNI-4196",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J1-visitor-desktop-happy.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J1-visitor-desktop-happy.jpg"],
+          "note": "Double-pressed Send request on /contact; one mail arrived with the typed name, email, message and reply address, and the page showed Message received."
+        }
+      }
+    },
+    {
+      "id": "J1-visitor-tablet-happy",
+      "journey": "J1 contact form",
+      "role": "visitor",
+      "device": "tablet",
+      "case": "happy",
+      "linear": "UNI-4196",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J1-visitor-tablet-happy.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J1-visitor-tablet-happy.jpg"],
+          "note": "Double-pressed Send request on /contact; one mail arrived with the typed name, email, message and reply address, and the page showed Message received."
+        }
+      }
+    },
+    {
+      "id": "J1-visitor-phone-happy",
+      "journey": "J1 contact form",
+      "role": "visitor",
+      "device": "phone",
+      "case": "happy",
+      "linear": "UNI-4196",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J1-visitor-phone-happy.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J1-visitor-phone-happy.jpg"],
+          "note": "Double-pressed Send request on /contact; one mail arrived with the typed name, email, message and reply address, and the page showed Message received."
+        }
+      }
+    },
+    {
+      "id": "J1-visitor-desktop-invalid",
+      "journey": "J1 contact form",
+      "role": "visitor",
+      "device": "desktop",
+      "case": "invalid",
+      "linear": "UNI-4196",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J1-visitor-desktop-invalid.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J1-visitor-desktop-invalid.jpg"],
+          "note": "Blank name, malformed email, spaces-only name and spaces-only message were refused on /contact in plain words, and nothing was sent."
+        }
+      }
+    },
+    {
+      "id": "J1-visitor-tablet-invalid",
+      "journey": "J1 contact form",
+      "role": "visitor",
+      "device": "tablet",
+      "case": "invalid",
+      "linear": "UNI-4196",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J1-visitor-tablet-invalid.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J1-visitor-tablet-invalid.jpg"],
+          "note": "Blank name, malformed email, spaces-only name and spaces-only message were refused on /contact in plain words, and nothing was sent."
+        }
+      }
+    },
+    {
+      "id": "J1-visitor-phone-invalid",
+      "journey": "J1 contact form",
+      "role": "visitor",
+      "device": "phone",
+      "case": "invalid",
+      "linear": "UNI-4196",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J1-visitor-phone-invalid.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J1-visitor-phone-invalid.jpg"],
+          "note": "Blank name, malformed email, spaces-only name and spaces-only message were refused on /contact in plain words, and nothing was sent."
+        }
+      }
+    },
+    {
+      "id": "J1-visitor-desktop-unexpected",
+      "journey": "J1 contact form",
+      "role": "visitor",
+      "device": "desktop",
+      "case": "unexpected",
+      "linear": "UNI-4196",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J1-visitor-desktop-unexpected.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J1-visitor-desktop-unexpected.jpg"],
+          "note": "When mail failed on /contact the page said so in plain words and kept the typed message; after healing, retry sent once and confirmed."
+        }
+      }
+    },
+    {
+      "id": "J1-visitor-tablet-unexpected",
+      "journey": "J1 contact form",
+      "role": "visitor",
+      "device": "tablet",
+      "case": "unexpected",
+      "linear": "UNI-4196",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J1-visitor-tablet-unexpected.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J1-visitor-tablet-unexpected.jpg"],
+          "note": "When mail failed on /contact the page said so in plain words and kept the typed message; after healing, retry sent once and confirmed."
+        }
+      }
+    },
+    {
+      "id": "J1-visitor-phone-unexpected",
+      "journey": "J1 contact form",
+      "role": "visitor",
+      "device": "phone",
+      "case": "unexpected",
+      "linear": "UNI-4196",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J1-visitor-phone-unexpected.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J1-visitor-phone-unexpected.jpg"],
+          "note": "When mail failed on /contact the page said so in plain words and kept the typed message; after healing, retry sent once and confirmed."
+        }
+      }
+    },
+    {
+      "id": "J1-visitor-all-persistence",
+      "journey": "J1 contact form",
+      "role": "visitor",
+      "device": "*",
+      "case": "persistence",
+      "na": "the message goes to the team by email; nothing is stored to come back to"
+    },
+    {
+      "id": "J2-visitor-desktop-happy",
+      "journey": "J2 support form",
+      "role": "visitor",
+      "device": "desktop",
+      "case": "happy",
+      "linear": "UNI-4195",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J2-visitor-desktop-happy.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J2-visitor-desktop-happy.jpg"],
+          "note": "Double-pressed Send request on /support; one mail arrived with the typed name, email, message and reply address, and the page showed Message received. Each help card under the heading went somewhere (Common questions->#common-questions:ok, Send a message->#send-a-message:ok, Email support->mailto:support@synthex.social:ok)."
+        }
+      }
+    },
+    {
+      "id": "J2-visitor-tablet-happy",
+      "journey": "J2 support form",
+      "role": "visitor",
+      "device": "tablet",
+      "case": "happy",
+      "linear": "UNI-4195",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J2-visitor-tablet-happy.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J2-visitor-tablet-happy.jpg"],
+          "note": "Double-pressed Send request on /support; one mail arrived with the typed name, email, message and reply address, and the page showed Message received. Each help card under the heading went somewhere (Common questions->#common-questions:ok, Send a message->#send-a-message:ok, Email support->mailto:support@synthex.social:ok)."
+        }
+      }
+    },
+    {
+      "id": "J2-visitor-phone-happy",
+      "journey": "J2 support form",
+      "role": "visitor",
+      "device": "phone",
+      "case": "happy",
+      "linear": "UNI-4195",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J2-visitor-phone-happy.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J2-visitor-phone-happy.jpg"],
+          "note": "Double-pressed Send request on /support; one mail arrived with the typed name, email, message and reply address, and the page showed Message received. Each help card under the heading went somewhere (Common questions->#common-questions:ok, Send a message->#send-a-message:ok, Email support->mailto:support@synthex.social:ok)."
+        }
+      }
+    },
+    {
+      "id": "J2-visitor-desktop-invalid",
+      "journey": "J2 support form",
+      "role": "visitor",
+      "device": "desktop",
+      "case": "invalid",
+      "linear": "UNI-4195",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J2-visitor-desktop-invalid.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J2-visitor-desktop-invalid.jpg"],
+          "note": "Blank name, malformed email, spaces-only name and spaces-only message were refused on /support in plain words, and nothing was sent."
+        }
+      }
+    },
+    {
+      "id": "J2-visitor-tablet-invalid",
+      "journey": "J2 support form",
+      "role": "visitor",
+      "device": "tablet",
+      "case": "invalid",
+      "linear": "UNI-4195",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J2-visitor-tablet-invalid.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J2-visitor-tablet-invalid.jpg"],
+          "note": "Blank name, malformed email, spaces-only name and spaces-only message were refused on /support in plain words, and nothing was sent."
+        }
+      }
+    },
+    {
+      "id": "J2-visitor-phone-invalid",
+      "journey": "J2 support form",
+      "role": "visitor",
+      "device": "phone",
+      "case": "invalid",
+      "linear": "UNI-4195",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J2-visitor-phone-invalid.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J2-visitor-phone-invalid.jpg"],
+          "note": "Blank name, malformed email, spaces-only name and spaces-only message were refused on /support in plain words, and nothing was sent."
+        }
+      }
+    },
+    {
+      "id": "J2-visitor-desktop-unexpected",
+      "journey": "J2 support form",
+      "role": "visitor",
+      "device": "desktop",
+      "case": "unexpected",
+      "linear": "UNI-4195",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J2-visitor-desktop-unexpected.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J2-visitor-desktop-unexpected.jpg"],
+          "note": "When mail failed on /support the page said so in plain words and kept the typed message; after healing, retry sent once and confirmed."
+        }
+      }
+    },
+    {
+      "id": "J2-visitor-tablet-unexpected",
+      "journey": "J2 support form",
+      "role": "visitor",
+      "device": "tablet",
+      "case": "unexpected",
+      "linear": "UNI-4195",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J2-visitor-tablet-unexpected.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J2-visitor-tablet-unexpected.jpg"],
+          "note": "When mail failed on /support the page said so in plain words and kept the typed message; after healing, retry sent once and confirmed."
+        }
+      }
+    },
+    {
+      "id": "J2-visitor-phone-unexpected",
+      "journey": "J2 support form",
+      "role": "visitor",
+      "device": "phone",
+      "case": "unexpected",
+      "linear": "UNI-4195",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J2-visitor-phone-unexpected.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J2-visitor-phone-unexpected.jpg"],
+          "note": "When mail failed on /support the page said so in plain words and kept the typed message; after healing, retry sent once and confirmed."
+        }
+      }
+    },
+    {
+      "id": "J2-visitor-all-persistence",
+      "journey": "J2 support form",
+      "role": "visitor",
+      "device": "*",
+      "case": "persistence",
+      "na": "the message goes to the team by email; nothing is stored to come back to"
+    },
+    {
+      "id": "J3-visitor-desktop-happy",
+      "journey": "J3 waitlist",
+      "role": "visitor",
+      "device": "desktop",
+      "case": "happy",
+      "linear": "UNI-4196",
+      "blocker": "needs a migrated throwaway test database; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J3-visitor-tablet-happy",
+      "journey": "J3 waitlist",
+      "role": "visitor",
+      "device": "tablet",
+      "case": "happy",
+      "linear": "UNI-4196",
+      "blocker": "needs a migrated throwaway test database; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J3-visitor-phone-happy",
+      "journey": "J3 waitlist",
+      "role": "visitor",
+      "device": "phone",
+      "case": "happy",
+      "linear": "UNI-4196",
+      "blocker": "needs a migrated throwaway test database; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J3-visitor-desktop-invalid",
+      "journey": "J3 waitlist",
+      "role": "visitor",
+      "device": "desktop",
+      "case": "invalid",
+      "linear": "UNI-4196",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J3-visitor-desktop-invalid.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J3-visitor-desktop-invalid.jpg"],
+          "note": "A malformed address and a spaces-only address on /waitlist were refused, and nothing was posted."
+        }
+      }
+    },
+    {
+      "id": "J3-visitor-tablet-invalid",
+      "journey": "J3 waitlist",
+      "role": "visitor",
+      "device": "tablet",
+      "case": "invalid",
+      "linear": "UNI-4196",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J3-visitor-tablet-invalid.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J3-visitor-tablet-invalid.jpg"],
+          "note": "A malformed address and a spaces-only address on /waitlist were refused, and nothing was posted."
+        }
+      }
+    },
+    {
+      "id": "J3-visitor-phone-invalid",
+      "journey": "J3 waitlist",
+      "role": "visitor",
+      "device": "phone",
+      "case": "invalid",
+      "linear": "UNI-4196",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J3-visitor-phone-invalid.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J3-visitor-phone-invalid.jpg"],
+          "note": "A malformed address and a spaces-only address on /waitlist were refused, and nothing was posted."
+        }
+      }
+    },
+    {
+      "id": "J3-visitor-desktop-unexpected",
+      "journey": "J3 waitlist",
+      "role": "visitor",
+      "device": "desktop",
+      "case": "unexpected",
+      "linear": "UNI-4196",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J3-visitor-desktop-unexpected.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J3-visitor-desktop-unexpected.jpg"],
+          "note": "During the outage a valid waitlist address was not promised a place, the error was visible, and the address stayed typed."
+        }
+      }
+    },
+    {
+      "id": "J3-visitor-tablet-unexpected",
+      "journey": "J3 waitlist",
+      "role": "visitor",
+      "device": "tablet",
+      "case": "unexpected",
+      "linear": "UNI-4196",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J3-visitor-tablet-unexpected.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J3-visitor-tablet-unexpected.jpg"],
+          "note": "During the outage a valid waitlist address was not promised a place, the error was visible, and the address stayed typed."
+        }
+      }
+    },
+    {
+      "id": "J3-visitor-phone-unexpected",
+      "journey": "J3 waitlist",
+      "role": "visitor",
+      "device": "phone",
+      "case": "unexpected",
+      "linear": "UNI-4196",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J3-visitor-phone-unexpected.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J3-visitor-phone-unexpected.jpg"],
+          "note": "During the outage a valid waitlist address was not promised a place, the error was visible, and the address stayed typed."
+        }
+      }
+    },
+    {
+      "id": "J3-visitor-desktop-persistence",
+      "journey": "J3 waitlist",
+      "role": "visitor",
+      "device": "desktop",
+      "case": "persistence",
+      "linear": "UNI-4196",
+      "blocker": "needs a migrated throwaway test database; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J3-visitor-tablet-persistence",
+      "journey": "J3 waitlist",
+      "role": "visitor",
+      "device": "tablet",
+      "case": "persistence",
+      "linear": "UNI-4196",
+      "blocker": "needs a migrated throwaway test database; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J3-visitor-phone-persistence",
+      "journey": "J3 waitlist",
+      "role": "visitor",
+      "device": "phone",
+      "case": "persistence",
+      "linear": "UNI-4196",
+      "blocker": "needs a migrated throwaway test database; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J4-visitor-desktop-happy",
+      "journey": "J4 opportunity map",
+      "role": "visitor",
+      "device": "desktop",
+      "case": "happy",
+      "linear": "UNI-4194",
+      "blocker": "needs a migrated throwaway test database; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J4-visitor-tablet-happy",
+      "journey": "J4 opportunity map",
+      "role": "visitor",
+      "device": "tablet",
+      "case": "happy",
+      "linear": "UNI-4194",
+      "blocker": "needs a migrated throwaway test database; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J4-visitor-phone-happy",
+      "journey": "J4 opportunity map",
+      "role": "visitor",
+      "device": "phone",
+      "case": "happy",
+      "linear": "UNI-4194",
+      "blocker": "needs a migrated throwaway test database; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J4-visitor-desktop-invalid",
+      "journey": "J4 opportunity map",
+      "role": "visitor",
+      "device": "desktop",
+      "case": "invalid",
+      "linear": "UNI-4194",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J4-visitor-desktop-invalid.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J4-visitor-desktop-invalid.jpg"],
+          "note": "Submitted opportunity-map text with no website, then spaces only; both were refused in plain words, the first note was kept, and the refusal was on screen."
+        }
+      }
+    },
+    {
+      "id": "J4-visitor-tablet-invalid",
+      "journey": "J4 opportunity map",
+      "role": "visitor",
+      "device": "tablet",
+      "case": "invalid",
+      "linear": "UNI-4194",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J4-visitor-tablet-invalid.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J4-visitor-tablet-invalid.jpg"],
+          "note": "Submitted opportunity-map text with no website, then spaces only; both were refused in plain words, the first note was kept, and the refusal was on screen."
+        }
+      }
+    },
+    {
+      "id": "J4-visitor-phone-invalid",
+      "journey": "J4 opportunity map",
+      "role": "visitor",
+      "device": "phone",
+      "case": "invalid",
+      "linear": "UNI-4194",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J4-visitor-phone-invalid.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J4-visitor-phone-invalid.jpg"],
+          "note": "Submitted opportunity-map text with no website, then spaces only; both were refused in plain words, the first note was kept, and the refusal was on screen."
+        }
+      }
+    },
+    {
+      "id": "J4-visitor-desktop-persistence",
+      "journey": "J4 opportunity map",
+      "role": "visitor",
+      "device": "desktop",
+      "case": "persistence",
+      "linear": "UNI-4194",
+      "blocker": "needs a migrated throwaway test database; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J4-visitor-tablet-persistence",
+      "journey": "J4 opportunity map",
+      "role": "visitor",
+      "device": "tablet",
+      "case": "persistence",
+      "linear": "UNI-4194",
+      "blocker": "needs a migrated throwaway test database; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J4-visitor-phone-persistence",
+      "journey": "J4 opportunity map",
+      "role": "visitor",
+      "device": "phone",
+      "case": "persistence",
+      "linear": "UNI-4194",
+      "blocker": "needs a migrated throwaway test database; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J5-visitor-desktop-happy",
+      "journey": "J5 idea explorer",
+      "role": "visitor",
+      "device": "desktop",
+      "case": "happy",
+      "linear": "UNI-4196",
+      "blocker": "needs a migrated throwaway test database; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J5-visitor-tablet-happy",
+      "journey": "J5 idea explorer",
+      "role": "visitor",
+      "device": "tablet",
+      "case": "happy",
+      "linear": "UNI-4196",
+      "blocker": "needs a migrated throwaway test database; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J5-visitor-phone-happy",
+      "journey": "J5 idea explorer",
+      "role": "visitor",
+      "device": "phone",
+      "case": "happy",
+      "linear": "UNI-4196",
+      "blocker": "needs a migrated throwaway test database; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J5-visitor-desktop-invalid",
+      "journey": "J5 idea explorer",
+      "role": "visitor",
+      "device": "desktop",
+      "case": "invalid",
+      "linear": "UNI-4196",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J5-visitor-desktop-invalid.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J5-visitor-desktop-invalid.jpg"],
+          "note": "A very short fragment and twelve spaces on /intentscape were refused before anything was sent."
+        }
+      }
+    },
+    {
+      "id": "J5-visitor-tablet-invalid",
+      "journey": "J5 idea explorer",
+      "role": "visitor",
+      "device": "tablet",
+      "case": "invalid",
+      "linear": "UNI-4196",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J5-visitor-tablet-invalid.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J5-visitor-tablet-invalid.jpg"],
+          "note": "A very short fragment and twelve spaces on /intentscape were refused before anything was sent."
+        }
+      }
+    },
+    {
+      "id": "J5-visitor-phone-invalid",
+      "journey": "J5 idea explorer",
+      "role": "visitor",
+      "device": "phone",
+      "case": "invalid",
+      "linear": "UNI-4196",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J5-visitor-phone-invalid.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J5-visitor-phone-invalid.jpg"],
+          "note": "A very short fragment and twelve spaces on /intentscape were refused before anything was sent."
+        }
+      }
+    },
+    {
+      "id": "J5-visitor-desktop-unexpected",
+      "journey": "J5 idea explorer",
+      "role": "visitor",
+      "device": "desktop",
+      "case": "unexpected",
+      "linear": "UNI-4196",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J5-visitor-desktop-unexpected.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J5-visitor-desktop-unexpected.jpg"],
+          "note": "During the outage a real IntentScape idea got a plain apology on screen, and the typed idea stayed in the box."
+        }
+      }
+    },
+    {
+      "id": "J5-visitor-tablet-unexpected",
+      "journey": "J5 idea explorer",
+      "role": "visitor",
+      "device": "tablet",
+      "case": "unexpected",
+      "linear": "UNI-4196",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J5-visitor-tablet-unexpected.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J5-visitor-tablet-unexpected.jpg"],
+          "note": "During the outage a real IntentScape idea got a plain apology on screen, and the typed idea stayed in the box."
+        }
+      }
+    },
+    {
+      "id": "J5-visitor-phone-unexpected",
+      "journey": "J5 idea explorer",
+      "role": "visitor",
+      "device": "phone",
+      "case": "unexpected",
+      "linear": "UNI-4196",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J5-visitor-phone-unexpected.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J5-visitor-phone-unexpected.jpg"],
+          "note": "During the outage a real IntentScape idea got a plain apology on screen, and the typed idea stayed in the box."
+        }
+      }
+    },
+    {
+      "id": "J5-visitor-desktop-persistence",
+      "journey": "J5 idea explorer",
+      "role": "visitor",
+      "device": "desktop",
+      "case": "persistence",
+      "linear": "UNI-4196",
+      "blocker": "needs a migrated throwaway test database; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J5-visitor-tablet-persistence",
+      "journey": "J5 idea explorer",
+      "role": "visitor",
+      "device": "tablet",
+      "case": "persistence",
+      "linear": "UNI-4196",
+      "blocker": "needs a migrated throwaway test database; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J5-visitor-phone-persistence",
+      "journey": "J5 idea explorer",
+      "role": "visitor",
+      "device": "phone",
+      "case": "persistence",
+      "linear": "UNI-4196",
+      "blocker": "needs a migrated throwaway test database; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J6-visitor-desktop-happy",
+      "journey": "J6 caption demo",
+      "role": "visitor",
+      "device": "desktop",
+      "case": "happy",
+      "linear": "UNI-4194",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J6-visitor-desktop-happy.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J6-visitor-desktop-happy.jpg"],
+          "note": "The demo returned a caption for Harbour Lane Bakery, visible on screen. The caption was labelled as a sample."
+        }
+      }
+    },
+    {
+      "id": "J6-visitor-tablet-happy",
+      "journey": "J6 caption demo",
+      "role": "visitor",
+      "device": "tablet",
+      "case": "happy",
+      "linear": "UNI-4194",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J6-visitor-tablet-happy.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J6-visitor-tablet-happy.jpg"],
+          "note": "The demo returned a caption for Harbour Lane Bakery, visible on screen. The caption was labelled as a sample."
+        }
+      }
+    },
+    {
+      "id": "J6-visitor-phone-happy",
+      "journey": "J6 caption demo",
+      "role": "visitor",
+      "device": "phone",
+      "case": "happy",
+      "linear": "UNI-4194",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J6-visitor-phone-happy.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J6-visitor-phone-happy.jpg"],
+          "note": "The demo returned a caption for Harbour Lane Bakery, visible on screen. The caption was labelled as a sample."
+        }
+      }
+    },
+    {
+      "id": "J6-visitor-desktop-invalid",
+      "journey": "J6 caption demo",
+      "role": "visitor",
+      "device": "desktop",
+      "case": "invalid",
+      "linear": "UNI-4194",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J6-visitor-desktop-invalid.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J6-visitor-desktop-invalid.jpg"],
+          "note": "A blank business name and spaces-only name were refused, and the name field stopped at 80 characters."
+        }
+      }
+    },
+    {
+      "id": "J6-visitor-tablet-invalid",
+      "journey": "J6 caption demo",
+      "role": "visitor",
+      "device": "tablet",
+      "case": "invalid",
+      "linear": "UNI-4194",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J6-visitor-tablet-invalid.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J6-visitor-tablet-invalid.jpg"],
+          "note": "A blank business name and spaces-only name were refused, and the name field stopped at 80 characters."
+        }
+      }
+    },
+    {
+      "id": "J6-visitor-phone-invalid",
+      "journey": "J6 caption demo",
+      "role": "visitor",
+      "device": "phone",
+      "case": "invalid",
+      "linear": "UNI-4194",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J6-visitor-phone-invalid.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J6-visitor-phone-invalid.jpg"],
+          "note": "A blank business name and spaces-only name were refused, and the name field stopped at 80 characters."
+        }
+      }
+    },
+    {
+      "id": "J6-visitor-desktop-unexpected",
+      "journey": "J6 caption demo",
+      "role": "visitor",
+      "device": "desktop",
+      "case": "unexpected",
+      "linear": "UNI-4194",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J6-visitor-desktop-unexpected.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J6-visitor-desktop-unexpected.jpg"],
+          "note": "When the caption API returned HTML, the demo showed an error and did not show a caption."
+        }
+      }
+    },
+    {
+      "id": "J6-visitor-tablet-unexpected",
+      "journey": "J6 caption demo",
+      "role": "visitor",
+      "device": "tablet",
+      "case": "unexpected",
+      "linear": "UNI-4194",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J6-visitor-tablet-unexpected.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J6-visitor-tablet-unexpected.jpg"],
+          "note": "When the caption API returned HTML, the demo showed an error and did not show a caption."
+        }
+      }
+    },
+    {
+      "id": "J6-visitor-phone-unexpected",
+      "journey": "J6 caption demo",
+      "role": "visitor",
+      "device": "phone",
+      "case": "unexpected",
+      "linear": "UNI-4194",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J6-visitor-phone-unexpected.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J6-visitor-phone-unexpected.jpg"],
+          "note": "When the caption API returned HTML, the demo showed an error and did not show a caption."
+        }
+      }
+    },
+    {
+      "id": "J6-visitor-all-persistence",
+      "journey": "J6 caption demo",
+      "role": "visitor",
+      "device": "*",
+      "case": "persistence",
+      "na": "the demo stores nothing by design"
+    },
+    {
+      "id": "J7-operator-desktop-happy",
+      "journey": "J7 operator sign-in",
+      "role": "operator",
+      "device": "desktop",
+      "case": "happy",
+      "linear": "UNI-4197",
+      "blocker": "needs a throwaway test database and a test operator; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J7-operator-tablet-happy",
+      "journey": "J7 operator sign-in",
+      "role": "operator",
+      "device": "tablet",
+      "case": "happy",
+      "linear": "UNI-4197",
+      "blocker": "needs a throwaway test database and a test operator; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J7-operator-phone-happy",
+      "journey": "J7 operator sign-in",
+      "role": "operator",
+      "device": "phone",
+      "case": "happy",
+      "linear": "UNI-4197",
+      "blocker": "needs a throwaway test database and a test operator; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J7-operator-desktop-invalid",
+      "journey": "J7 operator sign-in",
+      "role": "operator",
+      "device": "desktop",
+      "case": "invalid",
+      "linear": "UNI-4197",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J7-operator-desktop-invalid.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J7-operator-desktop-invalid.jpg"],
+          "note": "Signed-out visit to the drafts page went to sign-in and remembered the page; a malformed email and a spaces-only email were refused."
+        }
+      }
+    },
+    {
+      "id": "J7-operator-tablet-invalid",
+      "journey": "J7 operator sign-in",
+      "role": "operator",
+      "device": "tablet",
+      "case": "invalid",
+      "linear": "UNI-4197",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J7-operator-tablet-invalid.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J7-operator-tablet-invalid.jpg"],
+          "note": "Signed-out visit to the drafts page went to sign-in and remembered the page; a malformed email and a spaces-only email were refused."
+        }
+      }
+    },
+    {
+      "id": "J7-operator-phone-invalid",
+      "journey": "J7 operator sign-in",
+      "role": "operator",
+      "device": "phone",
+      "case": "invalid",
+      "linear": "UNI-4197",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J7-operator-phone-invalid.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J7-operator-phone-invalid.jpg"],
+          "note": "Signed-out visit to the drafts page went to sign-in and remembered the page; a malformed email and a spaces-only email were refused."
+        }
+      }
+    },
+    {
+      "id": "J7-operator-desktop-unexpected",
+      "journey": "J7 operator sign-in",
+      "role": "operator",
+      "device": "desktop",
+      "case": "unexpected",
+      "linear": "UNI-4197",
+      "blocker": "FAILS today: in an outage the sign-in message is wrong (UNI-4197). The fix is written and tested in a separate change, waiting for Phill's GO"
+    },
+    {
+      "id": "J7-operator-tablet-unexpected",
+      "journey": "J7 operator sign-in",
+      "role": "operator",
+      "device": "tablet",
+      "case": "unexpected",
+      "linear": "UNI-4197",
+      "blocker": "FAILS today: in an outage the sign-in message is wrong (UNI-4197). The fix is written and tested in a separate change, waiting for Phill's GO"
+    },
+    {
+      "id": "J7-operator-phone-unexpected",
+      "journey": "J7 operator sign-in",
+      "role": "operator",
+      "device": "phone",
+      "case": "unexpected",
+      "linear": "UNI-4197",
+      "blocker": "FAILS today: in an outage the sign-in message is wrong (UNI-4197). The fix is written and tested in a separate change, waiting for Phill's GO"
+    },
+    {
+      "id": "J7-operator-desktop-persistence",
+      "journey": "J7 operator sign-in",
+      "role": "operator",
+      "device": "desktop",
+      "case": "persistence",
+      "linear": "UNI-4197",
+      "blocker": "needs a throwaway test database and a test operator; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J7-operator-tablet-persistence",
+      "journey": "J7 operator sign-in",
+      "role": "operator",
+      "device": "tablet",
+      "case": "persistence",
+      "linear": "UNI-4197",
+      "blocker": "needs a throwaway test database and a test operator; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J7-operator-phone-persistence",
+      "journey": "J7 operator sign-in",
+      "role": "operator",
+      "device": "phone",
+      "case": "persistence",
+      "linear": "UNI-4197",
+      "blocker": "needs a throwaway test database and a test operator; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J8-operator-desktop-happy",
+      "journey": "J8 password reset",
+      "role": "operator",
+      "device": "desktop",
+      "case": "happy",
+      "linear": "UNI-4194",
+      "blocker": "needs a throwaway test database and a test operator; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J8-operator-tablet-happy",
+      "journey": "J8 password reset",
+      "role": "operator",
+      "device": "tablet",
+      "case": "happy",
+      "linear": "UNI-4194",
+      "blocker": "needs a throwaway test database and a test operator; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J8-operator-phone-happy",
+      "journey": "J8 password reset",
+      "role": "operator",
+      "device": "phone",
+      "case": "happy",
+      "linear": "UNI-4194",
+      "blocker": "needs a throwaway test database and a test operator; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J8-operator-desktop-invalid",
+      "journey": "J8 password reset",
+      "role": "operator",
+      "device": "desktop",
+      "case": "invalid",
+      "linear": "UNI-4194",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J8-operator-desktop-invalid.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J8-operator-desktop-invalid.jpg"],
+          "note": "A malformed email and a spaces-only email on /forgot-password were refused and nothing was posted."
+        }
+      }
+    },
+    {
+      "id": "J8-operator-tablet-invalid",
+      "journey": "J8 password reset",
+      "role": "operator",
+      "device": "tablet",
+      "case": "invalid",
+      "linear": "UNI-4194",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J8-operator-tablet-invalid.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J8-operator-tablet-invalid.jpg"],
+          "note": "A malformed email and a spaces-only email on /forgot-password were refused and nothing was posted."
+        }
+      }
+    },
+    {
+      "id": "J8-operator-phone-invalid",
+      "journey": "J8 password reset",
+      "role": "operator",
+      "device": "phone",
+      "case": "invalid",
+      "linear": "UNI-4194",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J8-operator-phone-invalid.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J8-operator-phone-invalid.jpg"],
+          "note": "A malformed email and a spaces-only email on /forgot-password were refused and nothing was posted."
+        }
+      }
+    },
+    {
+      "id": "J8-operator-desktop-unexpected",
+      "journey": "J8 password reset",
+      "role": "operator",
+      "device": "desktop",
+      "case": "unexpected",
+      "linear": "UNI-4194",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J8-operator-desktop-unexpected.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J8-operator-desktop-unexpected.jpg"],
+          "note": "During the outage /forgot-password did not promise a reset email, showed a visible error, and kept the address typed."
+        }
+      }
+    },
+    {
+      "id": "J8-operator-tablet-unexpected",
+      "journey": "J8 password reset",
+      "role": "operator",
+      "device": "tablet",
+      "case": "unexpected",
+      "linear": "UNI-4194",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J8-operator-tablet-unexpected.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J8-operator-tablet-unexpected.jpg"],
+          "note": "During the outage /forgot-password did not promise a reset email, showed a visible error, and kept the address typed."
+        }
+      }
+    },
+    {
+      "id": "J8-operator-phone-unexpected",
+      "journey": "J8 password reset",
+      "role": "operator",
+      "device": "phone",
+      "case": "unexpected",
+      "linear": "UNI-4194",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J8-operator-phone-unexpected.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J8-operator-phone-unexpected.jpg"],
+          "note": "During the outage /forgot-password did not promise a reset email, showed a visible error, and kept the address typed."
+        }
+      }
+    },
+    {
+      "id": "J8-operator-desktop-persistence",
+      "journey": "J8 password reset",
+      "role": "operator",
+      "device": "desktop",
+      "case": "persistence",
+      "linear": "UNI-4194",
+      "blocker": "needs a throwaway test database and a test operator; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J8-operator-tablet-persistence",
+      "journey": "J8 password reset",
+      "role": "operator",
+      "device": "tablet",
+      "case": "persistence",
+      "linear": "UNI-4194",
+      "blocker": "needs a throwaway test database and a test operator; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J8-operator-phone-persistence",
+      "journey": "J8 password reset",
+      "role": "operator",
+      "device": "phone",
+      "case": "persistence",
+      "linear": "UNI-4194",
+      "blocker": "needs a throwaway test database and a test operator; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J9-reviewer-desktop-happy",
+      "journey": "J9 testimonial link",
+      "role": "reviewer",
+      "device": "desktop",
+      "case": "happy",
+      "linear": "UNI-4196",
+      "blocker": "needs a migrated throwaway test database; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J9-reviewer-tablet-happy",
+      "journey": "J9 testimonial link",
+      "role": "reviewer",
+      "device": "tablet",
+      "case": "happy",
+      "linear": "UNI-4196",
+      "blocker": "needs a migrated throwaway test database; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J9-reviewer-phone-happy",
+      "journey": "J9 testimonial link",
+      "role": "reviewer",
+      "device": "phone",
+      "case": "happy",
+      "linear": "UNI-4196",
+      "blocker": "needs a migrated throwaway test database; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J9-reviewer-desktop-invalid",
+      "journey": "J9 testimonial link",
+      "role": "reviewer",
+      "device": "desktop",
+      "case": "invalid",
+      "linear": "UNI-4196",
+      "blocker": "needs a migrated throwaway test database; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J9-reviewer-tablet-invalid",
+      "journey": "J9 testimonial link",
+      "role": "reviewer",
+      "device": "tablet",
+      "case": "invalid",
+      "linear": "UNI-4196",
+      "blocker": "needs a migrated throwaway test database; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J9-reviewer-phone-invalid",
+      "journey": "J9 testimonial link",
+      "role": "reviewer",
+      "device": "phone",
+      "case": "invalid",
+      "linear": "UNI-4196",
+      "blocker": "needs a migrated throwaway test database; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J9-reviewer-desktop-unexpected",
+      "journey": "J9 testimonial link",
+      "role": "reviewer",
+      "device": "desktop",
+      "case": "unexpected",
+      "linear": "UNI-4196",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J9-reviewer-desktop-unexpected.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J9-reviewer-desktop-unexpected.jpg"],
+          "note": "During the outage the testimonial page did not call the link expired or invalid, and it offered Try again."
+        }
+      }
+    },
+    {
+      "id": "J9-reviewer-tablet-unexpected",
+      "journey": "J9 testimonial link",
+      "role": "reviewer",
+      "device": "tablet",
+      "case": "unexpected",
+      "linear": "UNI-4196",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J9-reviewer-tablet-unexpected.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J9-reviewer-tablet-unexpected.jpg"],
+          "note": "During the outage the testimonial page did not call the link expired or invalid, and it offered Try again."
+        }
+      }
+    },
+    {
+      "id": "J9-reviewer-phone-unexpected",
+      "journey": "J9 testimonial link",
+      "role": "reviewer",
+      "device": "phone",
+      "case": "unexpected",
+      "linear": "UNI-4196",
+      "runs": {
+        "claude": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/claude/J9-reviewer-phone-unexpected.jpg"]
+        },
+        "cursor": {
+          "result": "PASS",
+          "commit": "3ec60e75a9826e9b786b66c9a7cfc5971838ff4d",
+          "evidence": ["evidence/cursor/J9-reviewer-phone-unexpected.jpg"],
+          "note": "During the outage the testimonial page did not call the link expired or invalid, and it offered Try again."
+        }
+      }
+    },
+    {
+      "id": "J9-reviewer-desktop-persistence",
+      "journey": "J9 testimonial link",
+      "role": "reviewer",
+      "device": "desktop",
+      "case": "persistence",
+      "linear": "UNI-4196",
+      "blocker": "needs a migrated throwaway test database; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J9-reviewer-tablet-persistence",
+      "journey": "J9 testimonial link",
+      "role": "reviewer",
+      "device": "tablet",
+      "case": "persistence",
+      "linear": "UNI-4196",
+      "blocker": "needs a migrated throwaway test database; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J9-reviewer-phone-persistence",
+      "journey": "J9 testimonial link",
+      "role": "reviewer",
+      "device": "phone",
+      "case": "persistence",
+      "linear": "UNI-4196",
+      "blocker": "needs a migrated throwaway test database; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J10-operator-desktop-happy",
+      "journey": "J10 create, schedule and publish content",
+      "role": "operator",
+      "device": "desktop",
+      "case": "happy",
+      "linear": "UNI-4194",
+      "blocker": "needs a throwaway test database and a test operator; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J10-operator-tablet-happy",
+      "journey": "J10 create, schedule and publish content",
+      "role": "operator",
+      "device": "tablet",
+      "case": "happy",
+      "linear": "UNI-4194",
+      "blocker": "needs a throwaway test database and a test operator; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J10-operator-phone-happy",
+      "journey": "J10 create, schedule and publish content",
+      "role": "operator",
+      "device": "phone",
+      "case": "happy",
+      "linear": "UNI-4194",
+      "blocker": "needs a throwaway test database and a test operator; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J10-operator-desktop-invalid",
+      "journey": "J10 create, schedule and publish content",
+      "role": "operator",
+      "device": "desktop",
+      "case": "invalid",
+      "linear": "UNI-4194",
+      "blocker": "needs a throwaway test database and a test operator; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J10-operator-tablet-invalid",
+      "journey": "J10 create, schedule and publish content",
+      "role": "operator",
+      "device": "tablet",
+      "case": "invalid",
+      "linear": "UNI-4194",
+      "blocker": "needs a throwaway test database and a test operator; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J10-operator-phone-invalid",
+      "journey": "J10 create, schedule and publish content",
+      "role": "operator",
+      "device": "phone",
+      "case": "invalid",
+      "linear": "UNI-4194",
+      "blocker": "needs a throwaway test database and a test operator; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J10-operator-desktop-persistence",
+      "journey": "J10 create, schedule and publish content",
+      "role": "operator",
+      "device": "desktop",
+      "case": "persistence",
+      "linear": "UNI-4194",
+      "blocker": "needs a throwaway test database and a test operator; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J10-operator-tablet-persistence",
+      "journey": "J10 create, schedule and publish content",
+      "role": "operator",
+      "device": "tablet",
+      "case": "persistence",
+      "linear": "UNI-4194",
+      "blocker": "needs a throwaway test database and a test operator; the headless permission layer refused that step (Phill to allow it)"
+    },
+    {
+      "id": "J10-operator-phone-persistence",
+      "journey": "J10 create, schedule and publish content",
+      "role": "operator",
+      "device": "phone",
+      "case": "persistence",
+      "linear": "UNI-4194",
+      "blocker": "needs a throwaway test database and a test operator; the headless permission layer refused that step (Phill to allow it)"
+    }
+  ],
+  "defects": [
+    {
+      "id": "UNI-4195",
+      "severity": "P1",
+      "title": "The support form sent nothing",
+      "status": "fixed",
+      "fixed_by": "claude",
+      "verified_by": "cursor",
+      "regression_test": "tests/e2e/journeys/public.spec.ts"
+    },
+    {
+      "id": "UNI-4196",
+      "severity": "P2",
+      "title": "Public forms took any success status as a receipt",
+      "status": "fixed",
+      "fixed_by": "claude",
+      "verified_by": "cursor",
+      "regression_test": "tests/unit/forms/form-reply.test.ts"
+    },
+    {
+      "id": "UNI-4202",
+      "severity": "P2",
+      "title": "Caption answer off screen; support cards led nowhere",
+      "status": "fixed",
+      "fixed_by": "claude",
+      "verified_by": "cursor",
+      "regression_test": "tests/e2e/journeys/public.spec.ts"
+    },
+    {
+      "id": "UNI-4203",
+      "severity": "P2",
+      "title": "Text made only of spaces was accepted",
+      "status": "fixed",
+      "fixed_by": "claude",
+      "verified_by": "cursor",
+      "regression_test": "tests/e2e/journeys/public.spec.ts"
+    },
+    {
+      "id": "UNI-4204",
+      "severity": "P1",
+      "title": "Edits lost while sending; replies trusted without proof",
+      "status": "fixed",
+      "fixed_by": "claude",
+      "verified_by": "cursor",
+      "regression_test": "tests/unit/forms/public-forms-behaviour.test.tsx"
+    }
+  ],
+  "disagreements": [
+    {
+      "cell": "J6-visitor-phone-happy",
+      "resolved_by": "Playwright re-run at the final commit, recorded in the cell",
+      "outcome": "Cursor was right: the caption was off screen. Fixed (UNI-4202)"
+    },
+    {
+      "cell": "J1-visitor-desktop-invalid",
+      "resolved_by": "Playwright re-run at the final commit, recorded in the cell",
+      "outcome": "Cursor was right: text made only of spaces was accepted. Fixed (UNI-4203)"
+    },
+    {
+      "cell": "J1-visitor-tablet-invalid",
+      "resolved_by": "Playwright re-run at the final commit, recorded in the cell",
+      "outcome": "Cursor was right: text made only of spaces was accepted. Fixed (UNI-4203)"
+    },
+    {
+      "cell": "J1-visitor-phone-invalid",
+      "resolved_by": "Playwright re-run at the final commit, recorded in the cell",
+      "outcome": "Cursor was right: text made only of spaces was accepted. Fixed (UNI-4203)"
+    },
+    {
+      "cell": "J2-visitor-desktop-invalid",
+      "resolved_by": "Playwright re-run at the final commit, recorded in the cell",
+      "outcome": "Cursor was right: text made only of spaces was accepted. Fixed (UNI-4203)"
+    },
+    {
+      "cell": "J2-visitor-tablet-invalid",
+      "resolved_by": "Playwright re-run at the final commit, recorded in the cell",
+      "outcome": "Cursor was right: text made only of spaces was accepted. Fixed (UNI-4203)"
+    },
+    {
+      "cell": "J2-visitor-phone-invalid",
+      "resolved_by": "Playwright re-run at the final commit, recorded in the cell",
+      "outcome": "Cursor was right: text made only of spaces was accepted. Fixed (UNI-4203)"
+    },
+    {
+      "cell": "J6-visitor-desktop-invalid",
+      "resolved_by": "Playwright re-run at the final commit, recorded in the cell",
+      "outcome": "Cursor was right: a blank name got no answer. Fixed, and the new picture shows the refusal (UNI-4203)"
+    },
+    {
+      "cell": "J6-visitor-tablet-invalid",
+      "resolved_by": "Playwright re-run at the final commit, recorded in the cell",
+      "outcome": "Cursor was right: a blank name got no answer. Fixed, and the new picture shows the refusal (UNI-4203)"
+    },
+    {
+      "cell": "J6-visitor-phone-invalid",
+      "resolved_by": "Playwright re-run at the final commit, recorded in the cell",
+      "outcome": "Cursor was right: a blank name got no answer. Fixed, and the new picture shows the refusal (UNI-4203)"
+    },
+    {
+      "cell": "J7-operator-desktop-invalid",
+      "resolved_by": "Playwright re-run at the final commit, recorded in the cell",
+      "outcome": "PASS stands: the test reads the remembered page from the address, which a picture cannot show"
+    },
+    {
+      "cell": "J7-operator-tablet-invalid",
+      "resolved_by": "Playwright re-run at the final commit, recorded in the cell",
+      "outcome": "PASS stands: the test reads the remembered page from the address, which a picture cannot show"
+    },
+    {
+      "cell": "J7-operator-phone-invalid",
+      "resolved_by": "Playwright re-run at the final commit, recorded in the cell",
+      "outcome": "PASS stands: the test reads the remembered page from the address, which a picture cannot show"
+    },
+    {
+      "cell": "J4-visitor-phone-invalid",
+      "resolved_by": "Playwright re-run at the final commit, recorded in the cell",
+      "outcome": "PASS stands: the test reads the whole kept text; the picture shows only its last words"
+    },
+    {
+      "cell": "J5-visitor-desktop-invalid",
+      "resolved_by": "Cursor's own re-walk of all 54 cells at the final commit (evidence/cursor/challenge-round4.md)",
+      "outcome": "Cursor was right: twelve spaces were posted before they were refused. Fixed, and Cursor's re-walk passes (UNI-4203)"
+    },
+    {
+      "cell": "J3-visitor-desktop-invalid",
+      "resolved_by": "Cursor's own re-walk of all 54 cells at the final commit (evidence/cursor/challenge-round4.md)",
+      "outcome": "The product passes on both walks; the picture alone does not show the browser's own refusal"
+    },
+    {
+      "cell": "J8-operator-desktop-invalid",
+      "resolved_by": "Cursor's own re-walk of all 54 cells at the final commit (evidence/cursor/challenge-round4.md)",
+      "outcome": "The product passes on both walks; the picture alone does not show the browser's own refusal"
+    },
+    {
+      "cell": "J5-visitor-tablet-invalid",
+      "resolved_by": "Cursor's own re-walk of all 54 cells at the final commit (evidence/cursor/challenge-round4.md)",
+      "outcome": "Cursor was right: twelve spaces were posted before they were refused. Fixed, and Cursor's re-walk passes (UNI-4203)"
+    },
+    {
+      "cell": "J3-visitor-tablet-invalid",
+      "resolved_by": "Cursor's own re-walk of all 54 cells at the final commit (evidence/cursor/challenge-round4.md)",
+      "outcome": "The product passes on both walks; the picture alone does not show the browser's own refusal"
+    },
+    {
+      "cell": "J8-operator-tablet-invalid",
+      "resolved_by": "Cursor's own re-walk of all 54 cells at the final commit (evidence/cursor/challenge-round4.md)",
+      "outcome": "The product passes on both walks; the picture alone does not show the browser's own refusal"
+    },
+    {
+      "cell": "J5-visitor-phone-invalid",
+      "resolved_by": "Cursor's own re-walk of all 54 cells at the final commit (evidence/cursor/challenge-round4.md)",
+      "outcome": "Cursor was right: twelve spaces were posted before they were refused. Fixed, and Cursor's re-walk passes (UNI-4203)"
+    },
+    {
+      "cell": "J3-visitor-phone-invalid",
+      "resolved_by": "Cursor's own re-walk of all 54 cells at the final commit (evidence/cursor/challenge-round4.md)",
+      "outcome": "The product passes on both walks; the picture alone does not show the browser's own refusal"
+    },
+    {
+      "cell": "J8-operator-phone-invalid",
+      "resolved_by": "Cursor's own re-walk of all 54 cells at the final commit (evidence/cursor/challenge-round4.md)",
+      "outcome": "The product passes on both walks; the picture alone does not show the browser's own refusal"
+    }
+  ]
+}

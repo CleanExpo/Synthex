@@ -14,6 +14,7 @@
 
 const mockLedgerCreate = jest.fn();
 const mockProviderComplete = jest.fn();
+const mockCalledWithKey = jest.fn();
 const mockProviderStream = jest.fn();
 const mockTrackPipelineCost = jest.fn();
 const mockPrisma = {
@@ -51,23 +52,20 @@ jest.mock('@/lib/pipelines/track-cost', () => ({
   trackPipelineCost: (...a: unknown[]) => mockTrackPipelineCost(...a),
 }));
 jest.mock('@/lib/ai/providers', () => ({
-  getAIProvider: () => ({
+  resolvePlatformProviderName: () => 'openrouter',
+  getAIProvider: (options?: { apiKey: string }) => ({
     name: 'OpenRouter',
     models: {
       fast: 'google/gemini-2.5-flash',
       balanced: 'google/gemini-2.5-flash',
+      creative: 'google/gemini-2.5-flash',
     },
-    complete: (...a: unknown[]) => mockProviderComplete(...a),
+    complete: (...a: unknown[]) => {
+      mockCalledWithKey(options?.apiKey);
+      return mockProviderComplete(...a);
+    },
     stream: (...a: unknown[]) => mockProviderStream(...a),
   }),
-}));
-jest.mock('@/lib/ai/openrouter-client', () => ({
-  OpenRouterClient: class {
-    models = { creative: 'google/gemini-2.5-flash' };
-    complete(...a: unknown[]) {
-      return mockProviderComplete(...a);
-    }
-  },
 }));
 jest.mock('@/lib/ai/api-credential-injector', () => ({
   hasAIAccess: async () => true,
@@ -505,6 +503,15 @@ describe('admin/blog/generate', () => {
       }) as never
     );
   };
+
+  it("calls with the brand's own key once the Governor has resolved it", async () => {
+    allowGovernor();
+    mockProviderComplete.mockResolvedValue(completion(post));
+    expect((await call()).status).toBe(201);
+    expect(mockCalledWithKey.mock.calls).toEqual([
+      ['BRAND-OWN-KEY-PLACEHOLDER'],
+    ]);
+  });
 
   it('creates the draft as before and writes exactly one receipt', async () => {
     mockProviderComplete.mockResolvedValue(completion(post));

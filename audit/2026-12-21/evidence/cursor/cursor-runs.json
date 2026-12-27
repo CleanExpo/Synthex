@@ -1,0 +1,218 @@
+{
+  "J1-visitor-desktop-happy": {
+    "result": "PASS",
+    "note": "Double-pressed Send request on /contact; one mail arrived with the typed name, email, message and reply address, and the page showed Message received."
+  },
+  "J1-visitor-phone-happy": {
+    "result": "PASS",
+    "note": "Double-pressed Send request on /contact; one mail arrived with the typed name, email, message and reply address, and the page showed Message received."
+  },
+  "J1-visitor-tablet-happy": {
+    "result": "PASS",
+    "note": "Double-pressed Send request on /contact; one mail arrived with the typed name, email, message and reply address, and the page showed Message received."
+  },
+  "J1-visitor-phone-invalid": {
+    "result": "PASS",
+    "note": "Blank name, malformed email, spaces-only name and spaces-only message were refused on /contact in plain words, and nothing was sent."
+  },
+  "J1-visitor-desktop-invalid": {
+    "result": "PASS",
+    "note": "Blank name, malformed email, spaces-only name and spaces-only message were refused on /contact in plain words, and nothing was sent."
+  },
+  "J1-visitor-tablet-invalid": {
+    "result": "PASS",
+    "note": "Blank name, malformed email, spaces-only name and spaces-only message were refused on /contact in plain words, and nothing was sent."
+  },
+  "J1-visitor-phone-unexpected": {
+    "result": "PASS",
+    "note": "When mail failed on /contact the page said so in plain words and kept the typed message; after healing, retry sent once and confirmed."
+  },
+  "J1-visitor-desktop-unexpected": {
+    "result": "PASS",
+    "note": "When mail failed on /contact the page said so in plain words and kept the typed message; after healing, retry sent once and confirmed."
+  },
+  "J1-visitor-tablet-unexpected": {
+    "result": "PASS",
+    "note": "When mail failed on /contact the page said so in plain words and kept the typed message; after healing, retry sent once and confirmed."
+  },
+  "J2-visitor-phone-happy": {
+    "result": "PASS",
+    "note": "Double-pressed Send request on /support; one mail arrived with the typed name, email, message and reply address, and the page showed Message received. Each help card under the heading went somewhere (Common questions->#common-questions:ok, Send a message->#send-a-message:ok, Email support->mailto:support@synthex.social:ok)."
+  },
+  "J2-visitor-desktop-happy": {
+    "result": "PASS",
+    "note": "Double-pressed Send request on /support; one mail arrived with the typed name, email, message and reply address, and the page showed Message received. Each help card under the heading went somewhere (Common questions->#common-questions:ok, Send a message->#send-a-message:ok, Email support->mailto:support@synthex.social:ok)."
+  },
+  "J2-visitor-tablet-happy": {
+    "result": "PASS",
+    "note": "Double-pressed Send request on /support; one mail arrived with the typed name, email, message and reply address, and the page showed Message received. Each help card under the heading went somewhere (Common questions->#common-questions:ok, Send a message->#send-a-message:ok, Email support->mailto:support@synthex.social:ok)."
+  },
+  "J2-visitor-phone-invalid": {
+    "result": "PASS",
+    "note": "Blank name, malformed email, spaces-only name and spaces-only message were refused on /support in plain words, and nothing was sent."
+  },
+  "J2-visitor-phone-unexpected": {
+    "result": "PASS",
+    "note": "When mail failed on /support the page said so in plain words and kept the typed message; after healing, retry sent once and confirmed."
+  },
+  "J2-visitor-desktop-invalid": {
+    "result": "PASS",
+    "note": "Blank name, malformed email, spaces-only name and spaces-only message were refused on /support in plain words, and nothing was sent."
+  },
+  "J2-visitor-tablet-invalid": {
+    "result": "PASS",
+    "note": "Blank name, malformed email, spaces-only name and spaces-only message were refused on /support in plain words, and nothing was sent."
+  },
+  "J2-visitor-desktop-unexpected": {
+    "result": "PASS",
+    "note": "When mail failed on /support the page said so in plain words and kept the typed message; after healing, retry sent once and confirmed."
+  },
+  "J2-visitor-tablet-unexpected": {
+    "result": "PASS",
+    "note": "When mail failed on /support the page said so in plain words and kept the typed message; after healing, retry sent once and confirmed."
+  },
+  "J3-visitor-phone-invalid": {
+    "result": "PASS",
+    "note": "A malformed address and a spaces-only address on /waitlist were refused, and nothing was posted."
+  },
+  "J3-visitor-phone-unexpected": {
+    "result": "PASS",
+    "note": "During the outage a valid waitlist address was not promised a place, the error was visible, and the address stayed typed."
+  },
+  "J3-visitor-desktop-invalid": {
+    "result": "PASS",
+    "note": "A malformed address and a spaces-only address on /waitlist were refused, and nothing was posted."
+  },
+  "J3-visitor-desktop-unexpected": {
+    "result": "PASS",
+    "note": "During the outage a valid waitlist address was not promised a place, the error was visible, and the address stayed typed."
+  },
+  "J3-visitor-tablet-invalid": {
+    "result": "PASS",
+    "note": "A malformed address and a spaces-only address on /waitlist were refused, and nothing was posted."
+  },
+  "J4-visitor-phone-invalid": {
+    "result": "PASS",
+    "note": "Submitted opportunity-map text with no website, then spaces only; both were refused in plain words, the first note was kept, and the refusal was on screen."
+  },
+  "J3-visitor-tablet-unexpected": {
+    "result": "PASS",
+    "note": "During the outage a valid waitlist address was not promised a place, the error was visible, and the address stayed typed."
+  },
+  "J4-visitor-desktop-invalid": {
+    "result": "PASS",
+    "note": "Submitted opportunity-map text with no website, then spaces only; both were refused in plain words, the first note was kept, and the refusal was on screen."
+  },
+  "J4-visitor-tablet-invalid": {
+    "result": "PASS",
+    "note": "Submitted opportunity-map text with no website, then spaces only; both were refused in plain words, the first note was kept, and the refusal was on screen."
+  },
+  "J5-visitor-phone-invalid": {
+    "result": "PASS",
+    "note": "A very short fragment and twelve spaces on /intentscape were refused before anything was sent."
+  },
+  "J5-visitor-desktop-invalid": {
+    "result": "PASS",
+    "note": "A very short fragment and twelve spaces on /intentscape were refused before anything was sent."
+  },
+  "J5-visitor-phone-unexpected": {
+    "result": "PASS",
+    "note": "During the outage a real IntentScape idea got a plain apology on screen, and the typed idea stayed in the box."
+  },
+  "J5-visitor-desktop-unexpected": {
+    "result": "PASS",
+    "note": "During the outage a real IntentScape idea got a plain apology on screen, and the typed idea stayed in the box."
+  },
+  "J5-visitor-tablet-invalid": {
+    "result": "PASS",
+    "note": "A very short fragment and twelve spaces on /intentscape were refused before anything was sent."
+  },
+  "J6-visitor-phone-happy": {
+    "result": "PASS",
+    "note": "The demo returned a caption for Harbour Lane Bakery, visible on screen. The caption was labelled as a sample."
+  },
+  "J5-visitor-tablet-unexpected": {
+    "result": "PASS",
+    "note": "During the outage a real IntentScape idea got a plain apology on screen, and the typed idea stayed in the box."
+  },
+  "J6-visitor-desktop-happy": {
+    "result": "PASS",
+    "note": "The demo returned a caption for Harbour Lane Bakery, visible on screen. The caption was labelled as a sample."
+  },
+  "J6-visitor-tablet-happy": {
+    "result": "PASS",
+    "note": "The demo returned a caption for Harbour Lane Bakery, visible on screen. The caption was labelled as a sample."
+  },
+  "J6-visitor-phone-invalid": {
+    "result": "PASS",
+    "note": "A blank business name and spaces-only name were refused, and the name field stopped at 80 characters."
+  },
+  "J6-visitor-phone-unexpected": {
+    "result": "PASS",
+    "note": "When the caption API returned HTML, the demo showed an error and did not show a caption."
+  },
+  "J6-visitor-desktop-invalid": {
+    "result": "PASS",
+    "note": "A blank business name and spaces-only name were refused, and the name field stopped at 80 characters."
+  },
+  "J6-visitor-tablet-invalid": {
+    "result": "PASS",
+    "note": "A blank business name and spaces-only name were refused, and the name field stopped at 80 characters."
+  },
+  "J6-visitor-desktop-unexpected": {
+    "result": "PASS",
+    "note": "When the caption API returned HTML, the demo showed an error and did not show a caption."
+  },
+  "J6-visitor-tablet-unexpected": {
+    "result": "PASS",
+    "note": "When the caption API returned HTML, the demo showed an error and did not show a caption."
+  },
+  "J7-operator-phone-invalid": {
+    "result": "PASS",
+    "note": "Signed-out visit to the drafts page went to sign-in and remembered the page; a malformed email and a spaces-only email were refused."
+  },
+  "J7-operator-desktop-invalid": {
+    "result": "PASS",
+    "note": "Signed-out visit to the drafts page went to sign-in and remembered the page; a malformed email and a spaces-only email were refused."
+  },
+  "J7-operator-tablet-invalid": {
+    "result": "PASS",
+    "note": "Signed-out visit to the drafts page went to sign-in and remembered the page; a malformed email and a spaces-only email were refused."
+  },
+  "J8-operator-phone-invalid": {
+    "result": "PASS",
+    "note": "A malformed email and a spaces-only email on /forgot-password were refused and nothing was posted."
+  },
+  "J8-operator-desktop-invalid": {
+    "result": "PASS",
+    "note": "A malformed email and a spaces-only email on /forgot-password were refused and nothing was posted."
+  },
+  "J8-operator-tablet-invalid": {
+    "result": "PASS",
+    "note": "A malformed email and a spaces-only email on /forgot-password were refused and nothing was posted."
+  },
+  "J8-operator-phone-unexpected": {
+    "result": "PASS",
+    "note": "During the outage /forgot-password did not promise a reset email, showed a visible error, and kept the address typed."
+  },
+  "J9-reviewer-phone-unexpected": {
+    "result": "PASS",
+    "note": "During the outage the testimonial page did not call the link expired or invalid, and it offered Try again."
+  },
+  "J8-operator-desktop-unexpected": {
+    "result": "PASS",
+    "note": "During the outage /forgot-password did not promise a reset email, showed a visible error, and kept the address typed."
+  },
+  "J9-reviewer-desktop-unexpected": {
+    "result": "PASS",
+    "note": "During the outage the testimonial page did not call the link expired or invalid, and it offered Try again."
+  },
+  "J8-operator-tablet-unexpected": {
+    "result": "PASS",
+    "note": "During the outage /forgot-password did not promise a reset email, showed a visible error, and kept the address typed."
+  },
+  "J9-reviewer-tablet-unexpected": {
+    "result": "PASS",
+    "note": "During the outage the testimonial page did not call the link expired or invalid, and it offered Try again."
+  }
+}

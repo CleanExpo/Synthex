@@ -1,7 +1,7 @@
 /**
  * Prompt Tester (Phase 96)
  *
- * Tests a natural-language prompt using the existing OpenRouter/Claude integration
+ * Tests a natural-language prompt on the platform AI account
  * and parses the AI response for brand visibility signals.
  *
  * Uses model: claude-haiku-4-5 (fast + cost-effective)
@@ -9,12 +9,12 @@
  * @module lib/prompts/prompt-tester
  */
 
+import { completePlatformText } from '@/lib/ai/platform-text';
 import type { PromptTestResult } from './types';
 import type { PromptTestingParams } from '@/lib/bayesian/surfaces/prompt-testing';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const PROMPT_MODEL = 'anthropic/claude-haiku-4-5';
 const MAX_TOKENS = 800;
 
 // Common AI search engine behaviour markers for quality scoring
@@ -60,58 +60,17 @@ export async function testPrompt(
   entityName: string,
   boParams?: PromptTestingParams
 ): Promise<PromptTestResult> {
-  const apiKey = process.env.OPENROUTER_API_KEY;
-  if (!apiKey) {
-    throw new Error('OPENROUTER_API_KEY not configured — cannot test prompts');
-  }
-
-  const siteUrl =
-    process.env.OPENROUTER_SITE_URL ||
-    process.env.NEXT_PUBLIC_APP_URL ||
-    'https://synthex.social';
-  const siteName = process.env.OPENROUTER_SITE_NAME || 'SYNTHEX';
-
   // Resolve parameters: use BO-optimised values when available, otherwise fall back to defaults
   const maxTokens = boParams?.maxTokens ?? MAX_TOKENS;
   const temperature = boParams?.temperature ?? 0.7;
 
-  // ── Call the OpenRouter API ──
-  const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'HTTP-Referer': siteUrl,
-      'X-Title': siteName,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model: PROMPT_MODEL,
-      messages: [
-        {
-          role: 'system',
-          content:
-            'You are a helpful AI assistant. Answer questions naturally and informatively as you would in an AI search engine. Focus on providing useful, accurate information.',
-        },
-        {
-          role: 'user',
-          content: promptText,
-        },
-      ],
-      max_tokens: maxTokens,
-      temperature: temperature,
-    }),
+  const { content: aiResponse } = await completePlatformText({
+    system:
+      'You are a helpful AI assistant. Answer questions naturally and informatively as you would in an AI search engine. Focus on providing useful, accurate information.',
+    prompt: promptText,
+    maxTokens,
+    temperature,
   });
-
-  if (!res.ok) {
-    const err = await res.text();
-    throw new Error(`OpenRouter API error ${res.status}: ${err}`);
-  }
-
-  const data = (await res.json()) as {
-    choices: { message: { content: string } }[];
-  };
-
-  const aiResponse = data.choices?.[0]?.message?.content ?? '';
 
   // ── Parse response — pass positivityBias through for quality scoring ──
   return parseResponse(aiResponse, entityName, boParams?.positivityBias);
