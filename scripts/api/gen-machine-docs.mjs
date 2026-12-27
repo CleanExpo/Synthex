@@ -442,7 +442,7 @@ function collectErrorCodes(root) {
       entry.occurrences.find(o => o.message)?.message;
     entry.meaning = libConstDoc.get(code) ?? firstMsg;
   }
-  return { codes, routeCount: routes.length };
+  return { codes };
 }
 
 function renderErrorCodes({ codes }) {
@@ -870,7 +870,7 @@ function renderLlms(root, errors, limits) {
     '',
     '## Machine contract',
     '',
-    `Generated from the route source of ${errors.routeCount} route files under app/api. These files live in the Synthex repository and are not published on the site (internal agency, FD-8), so they are given as repository paths, not links.`,
+    'Generated from the source of every route file under app/api. These files live in the Synthex repository and are not published on the site (internal agency, FD-8), so they are given as repository paths, not links.',
     '',
     `- OpenAPI document, \`${OPENAPI_PATH}\`: the generated OpenAPI contract for the routes under /api/.`,
     `- Error codes, \`${OUT_ERRORS}\`: ${codeNames.length} structured error codes, with HTTP status and meaning.`,
