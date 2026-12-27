@@ -75,7 +75,7 @@ agentic-capability status at /docs/agent-capabilities.
 
 ## Machine contract
 
-Generated from the route source of 778 route files under app/api. These files live in the Synthex repository and are not published on the site (internal agency, FD-8), so they are given as repository paths, not links.
+Generated from the source of every route file under app/api. These files live in the Synthex repository and are not published on the site (internal agency, FD-8), so they are given as repository paths, not links.
 
 - OpenAPI document, `docs/api/openapi.generated.json`: the generated OpenAPI contract for the routes under /api/.
 - Error codes, `docs/api/error-codes.md`: 22 structured error codes, with HTTP status and meaning.
