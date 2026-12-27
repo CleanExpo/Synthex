@@ -4,15 +4,66 @@
  * is scheduled once.
  */
 
-import { Queue } from 'bullmq';
+import { Queue, Worker } from 'bullmq';
 import IORedis from 'ioredis';
 import { assertSandboxRedisUrl } from './setup/sandbox-guard';
 import {
   getResearchQueue,
+  processResearchJob,
   registerScheduledJobs,
 } from '@/lib/auto-research/scheduler';
+import { runDailyTrends } from '@/lib/auto-research/orchestrator';
 
-const redisUrl = assertSandboxRedisUrl(process.env.REDIS_URL);
+// A run scrapes and calls AI: never for real here.
+jest.mock('@/lib/auto-research/orchestrator', () => ({
+  runDailyTrends: jest.fn(),
+  runWeeklyDeep: jest.fn(),
+}));
+
+// The scheduler reads only these two from the address, so the fixtures do too.
+const { hostname: host, port } = new URL(
+  assertSandboxRedisUrl(process.env.REDIS_URL)
+);
+const connection = { host, port: Number(port) };
+
+/**
+ * What bullmq 5.76.8 stored for `add(name, data, { repeat })`. Written by hand
+ * because bullmq 6 no longer has that option.
+ */
+async function addOldSchedule(
+  name: string,
+  pattern: string,
+  hash: string,
+  next = Date.now() + 3_600_000
+) {
+  const redis = new IORedis(connection);
+  const key = (rest: string) => `bull:auto-research:${rest}`;
+  const jobId = `repeat:${hash}:${next}`;
+  await redis.zadd(key('repeat'), next, hash);
+  await redis.hset(key(`repeat:${hash}`), { name, pattern });
+  await redis.hset(key(jobId), {
+    name,
+    data: JSON.stringify({ type: name }),
+    opts: JSON.stringify({ jobId, repeat: { pattern, count: 1 } }),
+    timestamp: Date.now(),
+    delay: 0,
+    priority: 0,
+    rjk: hash,
+  });
+  await redis.zadd(key('delayed'), next * 0x1000, jobId);
+  await redis.quit();
+}
+
+const OLD_DAILY = [
+  'daily_trends',
+  '0 3 * * *',
+  '0096175758f6f4f11024194bf046c424',
+] as const;
+const OLD_WEEKLY = [
+  'weekly_deep',
+  '0 2 * * 0',
+  '1196175758f6f4f11024194bf046c424',
+] as const;
 
 describe('auto-research schedule', () => {
   let queue: Queue;
@@ -57,34 +108,58 @@ describe('auto-research schedule', () => {
   });
 
   it('replaces the repeating jobs an earlier version saved', async () => {
-    // What bullmq 5.76.8 stored for `add(name, data, { repeat })`. Written by
-    // hand because bullmq 6 no longer has that option.
-    const redis = new IORedis(redisUrl);
-    const next = Date.now() + 3_600_000;
-    for (const [name, pattern, hash] of [
-      ['daily_trends', '0 3 * * *', '0096175758f6f4f11024194bf046c424'],
-      ['weekly_deep', '0 2 * * 0', '1196175758f6f4f11024194bf046c424'],
-    ]) {
-      const schedule = `bull:${queue.name}:repeat`;
-      const jobId = `repeat:${hash}:${next}`;
-      await redis.zadd(schedule, next, hash);
-      await redis.hset(`${schedule}:${hash}`, { name, pattern });
-      await redis.hset(`bull:${queue.name}:${jobId}`, {
-        name,
-        data: JSON.stringify({ type: name }),
-        opts: JSON.stringify({ jobId, repeat: { pattern, count: 1 } }),
-        timestamp: Date.now(),
-        delay: 3_600_000,
-        priority: 0,
-        rjk: hash,
-      });
-      await redis.zadd(`bull:${queue.name}:delayed`, next * 0x1000, jobId);
-    }
-    await redis.quit();
+    await addOldSchedule(...OLD_DAILY);
+    await addOldSchedule(...OLD_WEEKLY);
     expect(await queue.getDelayedCount()).toBe(2);
-
     await registerScheduledJobs();
     await expectOneOfEach();
+  });
+
+  it('carries on when another worker removes a schedule first', async () => {
+    // bullmq lists a schedule removed between its two reads as undefined.
+    jest
+      .spyOn(queue, 'getJobSchedulers')
+      .mockResolvedValueOnce([undefined as never]);
+    await registerScheduledJobs();
+    await expectOneOfEach();
+  });
+
+  describe('with a worker running', () => {
+    const work = async (jobs: number) => {
+      let left = jobs;
+      const worker = new Worker(queue.name, processResearchJob, { connection });
+      try {
+        await new Promise<void>((resolve, reject) => {
+          worker.on('completed', () => --left === 0 && resolve());
+          worker.on('failed', (_job, error) => reject(error));
+        });
+      } finally {
+        await worker.close();
+      }
+    };
+
+    it('never runs a schedule an old worker adds after the clean-up', async () => {
+      await registerScheduledJobs();
+      await addOldSchedule(...OLD_DAILY, Date.now());
+      await work(1);
+      expect(runDailyTrends).not.toHaveBeenCalled();
+      await expectOneOfEach();
+    });
+
+    it('runs its own schedule and a manual run', async () => {
+      await registerScheduledJobs();
+      const own = (await queue.getDelayed()).find(
+        job => job.name === 'daily_trends'
+      );
+      await own?.promote();
+      await queue.add('daily_trends', { type: 'daily_trends', orgId: 'o1' });
+      await work(2);
+      expect(jest.mocked(runDailyTrends).mock.calls.flat().sort()).toEqual([
+        'o1',
+        undefined,
+      ]);
+      await expectOneOfEach();
+    });
   });
 
   it('leaves a manual run that is waiting alone', async () => {

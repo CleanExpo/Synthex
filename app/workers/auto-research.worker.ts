@@ -22,11 +22,7 @@ dotenv.config({
 });
 dotenv.config({ path: path.join(__dirname, '..', '..', '.env') });
 
-import {
-  runDailyTrends,
-  runWeeklyDeep,
-  registerScheduledJobs,
-} from '@/lib/auto-research';
+import { processResearchJob, registerScheduledJobs } from '@/lib/auto-research';
 import { logger } from '@/lib/logger';
 
 const QUEUE_NAME = 'auto-research';
@@ -46,33 +42,10 @@ function getRedisConnection() {
   return { host: 'localhost', port: 6379 };
 }
 
-const worker = new Worker(
-  QUEUE_NAME,
-  async job => {
-    const { type, orgId } = job.data as {
-      type: 'daily_trends' | 'weekly_deep';
-      orgId?: string;
-    };
-
-    logger.info('AutoResearch worker: processing job', {
-      jobId: job.id,
-      type,
-      orgId,
-    });
-
-    if (type === 'daily_trends') {
-      return runDailyTrends(orgId);
-    } else if (type === 'weekly_deep') {
-      return runWeeklyDeep(orgId);
-    } else {
-      throw new Error(`Unknown job type: ${type}`);
-    }
-  },
-  {
-    connection: getRedisConnection(),
-    concurrency: 1, // one research run at a time
-  }
-);
+const worker = new Worker(QUEUE_NAME, processResearchJob, {
+  connection: getRedisConnection(),
+  concurrency: 1, // one research run at a time
+});
 
 worker.on('completed', job => {
   logger.info('AutoResearch worker: job completed', { jobId: job.id });

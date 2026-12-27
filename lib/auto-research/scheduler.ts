@@ -9,8 +9,9 @@
  * FAILURE MODE: enqueue fails closed when Redis/BullMQ is unreachable —
  * never fabricates a research run or returns a fake job id.
  */
-import { Queue } from 'bullmq';
+import { Queue, type Job } from 'bullmq';
 import { logger } from '@/lib/logger';
+import { runDailyTrends, runWeeklyDeep } from './orchestrator';
 
 const QUEUE_NAME = 'auto-research';
 const REDIS_PING_TIMEOUT_MS = 2_000;
@@ -77,6 +78,20 @@ const SCHEDULES = {
 } as const;
 
 /**
+ * Drop schedules SCHEDULES does not name. That includes those saved by earlier
+ * versions, which bullmq keyed by a hash instead of an id.
+ */
+async function dropOtherSchedules(): Promise<void> {
+  const queue = getResearchQueue();
+  for (const schedule of await queue.getJobSchedulers()) {
+    // Undefined when another worker removed it between bullmq's two reads.
+    if (schedule && !(schedule.key in SCHEDULES)) {
+      await queue.removeJobScheduler(schedule.key);
+    }
+  }
+}
+
+/**
  * Register the recurring scheduled jobs.
  * Call this once at application startup (from the worker process).
  *
@@ -84,15 +99,9 @@ const SCHEDULES = {
  * or two workers starting together, cannot double a job.
  */
 export async function registerScheduledJobs(): Promise<void> {
+  await dropOtherSchedules();
+
   const queue = getResearchQueue();
-
-  // Drop schedules this list no longer names. That includes those saved by
-  // earlier versions, which bullmq keyed by a hash instead of an id.
-  const wanted = Object.keys(SCHEDULES);
-  for (const { key } of await queue.getJobSchedulers()) {
-    if (!wanted.includes(key)) await queue.removeJobScheduler(key);
-  }
-
   for (const [type, pattern] of Object.entries(SCHEDULES)) {
     await queue.upsertJobScheduler(
       type,
@@ -102,6 +111,43 @@ export async function registerScheduledJobs(): Promise<void> {
   }
 
   logger.info('AutoResearch: scheduled jobs registered', SCHEDULES);
+}
+
+/**
+ * Run one job from the queue.
+ *
+ * A repeating job whose schedule is not in SCHEDULES is not run, and its
+ * schedule is dropped: a worker of an earlier version can add one after
+ * registerScheduledJobs has cleaned up, and each run costs money.
+ */
+export async function processResearchJob(job: Job) {
+  const { type, orgId } = job.data as {
+    type: 'daily_trends' | 'weekly_deep';
+    orgId?: string;
+  };
+
+  if (job.repeatJobKey && !(job.repeatJobKey in SCHEDULES)) {
+    logger.warn('AutoResearch: skipped a run from a schedule we do not own', {
+      jobId: job.id,
+      type,
+    });
+    await dropOtherSchedules();
+    return null;
+  }
+
+  logger.info('AutoResearch worker: processing job', {
+    jobId: job.id,
+    type,
+    orgId,
+  });
+
+  if (type === 'daily_trends') {
+    return runDailyTrends(orgId);
+  } else if (type === 'weekly_deep') {
+    return runWeeklyDeep(orgId);
+  } else {
+    throw new Error(`Unknown job type: ${type}`);
+  }
 }
 
 /**
