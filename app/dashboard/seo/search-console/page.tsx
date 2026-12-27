@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SEOFeatureGate } from '@/components/seo';
+import { PageChangesSection } from '@/components/seo/PageChangesSection';
 import {
   useSearchConsole,
   type SearchAnalyticsRow,
@@ -704,6 +705,22 @@ export default function SearchConsolePage() {
               error={analyticsError}
               onFetch={fetchAnalytics}
             />
+          </CardContent>
+        </Card>
+
+        {/* Pages that lost traffic */}
+        <Card className="bg-surface-base/80 backdrop-blur-xl border border-orange-500/10">
+          <CardContent className="p-6">
+            <div className="mb-6">
+              <h2 className="text-xl font-semibold text-white flex items-center gap-2">
+                <BarChart3 className="w-5 h-5 text-orange-400" />
+                Pages That Lost Traffic
+              </h2>
+              <p className="text-sm text-gray-300 mt-1">
+                Compare two periods to see which pages dropped in Google
+              </p>
+            </div>
+            <PageChangesSection />
           </CardContent>
         </Card>
 
