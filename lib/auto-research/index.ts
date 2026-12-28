@@ -4,6 +4,7 @@
 export { runDailyTrends, runWeeklyDeep } from './orchestrator';
 export {
   enqueueManualRun,
+  processResearchJob,
   registerScheduledJobs,
   getResearchQueue,
   ResearchQueueUnavailableError,
