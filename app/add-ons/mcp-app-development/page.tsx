@@ -9,17 +9,20 @@ import {
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { SafetyStrip, SiteShell } from '@/components/landing/public-v2';
+import { generateMetadata } from '@/lib/seo/metadata';
 
-export const metadata: Metadata = {
-  title: { absolute: 'MCP App Development — Add-On | Synthex' },
+export const metadata: Metadata = generateMetadata({
+  title: 'MCP App Development Australia',
   description:
-    'Synthex builds and operates your business as an interactive MCP App inside Claude and ChatGPT. Powered by Alpic Skybridge, deployed to the Claude + ChatGPT app stores. Add-on service.',
-  openGraph: {
-    title: 'MCP App Development — Add-On | Synthex',
-    description:
-      'Build your business as an MCP App inside Claude + ChatGPT. Powered by Alpic Skybridge. Synthex Add-On.',
-  },
-};
+    'Australian MCP app development for Claude and ChatGPT. See indicative prices in AUD, what each stage includes and who owns the code. Start with discovery.',
+  path: '/add-ons/mcp-app-development',
+  keywords: [
+    'MCP app development',
+    'MCP app development Australia',
+    'ChatGPT app development',
+    'MCP server development',
+  ],
+});
 
 // ────────────────────────────────────────────────────────────────────────────
 // Tier copy — see /contact for actual scoping; numbers below are indicative
@@ -44,14 +47,14 @@ const deliveryTiers = [
     name: 'Build + Launch',
     indicative: 'Scoped from discovery — typical AUD 12,000–35,000',
     timeframe: 'Agreed from the locked spec',
-    copy: 'Full Skybridge MCP App built against the spec. Production-grade tool handlers, type-safe React views, OAuth where needed, deployed on Alpic (or self-hosted) and submitted to the Claude + ChatGPT app stores.',
+    copy: 'Full Skybridge MCP App built against the spec. Production-grade tool handlers, type-safe React views, OAuth where needed, deployed on Alpic (or self-hosted) and submitted to the Claude and ChatGPT app directories.',
     inclusions: [
       'Skybridge project scaffold + repo handover (you own the code)',
       'Tool handlers wired to your existing APIs',
       'Type-safe React views per the Skybridge UI guidelines',
       'Auth integration (OAuth via your chosen provider)',
       'Alpic deployment OR self-host on your existing Node.js platform',
-      'Submission package for the Claude and ChatGPT app stores',
+      'Submission package for the Claude and ChatGPT app directories',
       'Source-of-truth SPEC.md kept current through delivery',
     ],
   },
@@ -158,16 +161,30 @@ const faqs = [
   },
 ];
 
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ question, answer }) => ({
+    '@type': 'Question',
+    name: question,
+    acceptedAnswer: { '@type': 'Answer', text: answer },
+  })),
+};
+
 export default function Page() {
   return (
     <SiteShell>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+      />
       {/* ──────────────────────────────────────────────────────────────────
           Hero
           ────────────────────────────────────────────────────────────────── */}
       <section className="px-5 pb-14 pt-32 md:pb-20 md:pt-40">
         <div className="mx-auto max-w-5xl text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.28em] text-orange-300">
-            Synthex Add-On
+            MCP app development · Australia
           </p>
           <h1 className="mt-4 text-5xl font-semibold leading-tight tracking-tight text-white md:text-7xl">
             Your business as an{' '}
@@ -187,7 +204,8 @@ export default function Page() {
             >
               Alpic Skybridge
             </a>
-            . Submitted to the Claude + ChatGPT app stores. You own the code.
+            . Submitted to the Claude and ChatGPT app directories. You own the
+            code.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Button asChild>
@@ -206,6 +224,42 @@ export default function Page() {
               </a>
             </Button>
           </div>
+        </div>
+      </section>
+
+      {/* ──────────────────────────────────────────────────────────────────
+          Plain-English definition
+          ────────────────────────────────────────────────────────────────── */}
+      <section className="border-t border-white/[0.06] px-5 py-16 md:py-24">
+        <div className="mx-auto max-w-3xl">
+          <h2 className="text-3xl font-semibold tracking-tight text-white md:text-4xl">
+            What is an MCP app?
+          </h2>
+          <p className="mt-6 text-base leading-8 text-white/65">
+            An MCP app lets people use your business from inside an AI assistant
+            such as Claude or ChatGPT. It connects to your systems through the
+            Model Context Protocol (MCP), an open standard, and shows your own
+            screens in the chat. A customer could check a booking, get a quote
+            or look up an order without leaving the conversation.
+          </p>
+          <h3 className="mt-10 text-xl font-semibold text-white">
+            When it is worth building
+          </h3>
+          <ul className="mt-4 list-disc space-y-3 pl-5 text-base leading-7 text-white/65">
+            <li>
+              Customers ask for something your systems can answer, such as
+              availability, status or price.
+            </li>
+            <li>
+              Those systems have an API, or you are prepared to build one.
+            </li>
+            <li>Your customers or staff already use an AI assistant.</li>
+          </ul>
+          <p className="mt-6 text-base leading-8 text-white/65">
+            If none of these is true, a clear website will usually do more for
+            you. Discovery ends with a go or no-go recommendation for that
+            reason.
+          </p>
         </div>
       </section>
 

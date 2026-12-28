@@ -7,6 +7,9 @@ const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://synthex.social';
  * XML Sitemap — generated at request time via Next.js MetadataRoute.
  * app/sitemap.xml/route.ts is neutralised to prevent route conflict.
  *
+ * Static pages carry no lastModified: the request time is not when a page
+ * changed, and Google stops trusting lastmod on a site that reports it wrongly.
+ *
  * Priority guide:
  *   1.0 — Homepage
  *   0.9 — Primary pillar pages (high conversion, high keyword value)
@@ -17,8 +20,6 @@ const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://synthex.social';
  *   0.3 — Legal
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date().toISOString();
-
   // Fetch published blog posts for dynamic entries
   let blogEntries: MetadataRoute.Sitemap = [];
   try {
@@ -47,27 +48,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // ── Core ───────────────────────────────────────────────────
     {
       url: BASE_URL,
-      lastModified: now,
       changeFrequency: 'daily',
       priority: 1.0,
     },
 
     // ── Primary Pillar Pages ───────────────────────────────────
     {
+      url: `${BASE_URL}/opportunity-map`,
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    },
+    {
       url: `${BASE_URL}/agencies`,
-      lastModified: now,
       changeFrequency: 'weekly',
       priority: 0.9,
     },
     {
       url: `${BASE_URL}/features/ai-content`,
-      lastModified: now,
       changeFrequency: 'weekly',
       priority: 0.9,
     },
     {
       url: `${BASE_URL}/features/platforms`,
-      lastModified: now,
       changeFrequency: 'monthly',
       priority: 0.9,
     },
@@ -75,45 +77,45 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // ── Compare / Competitor Pages ─────────────────────────────
     {
       url: `${BASE_URL}/compare`,
-      lastModified: now,
       changeFrequency: 'monthly',
       priority: 0.8,
     },
     {
       url: `${BASE_URL}/compare/hootsuite`,
-      lastModified: now,
       changeFrequency: 'monthly',
       priority: 0.8,
+    },
+
+    // ── Services ───────────────────────────────────────────────
+    {
+      url: `${BASE_URL}/add-ons/mcp-app-development`,
+      changeFrequency: 'monthly',
+      priority: 0.9,
     },
 
     // ── Standard Marketing Pages ───────────────────────────────
     {
       url: `${BASE_URL}/features`,
-      lastModified: now,
       changeFrequency: 'weekly',
       priority: 0.8,
     },
     {
       url: `${BASE_URL}/pricing`,
-      lastModified: now,
       changeFrequency: 'weekly',
       priority: 0.8,
     },
     {
       url: `${BASE_URL}/demo`,
-      lastModified: now,
       changeFrequency: 'weekly',
       priority: 0.8,
     },
     {
       url: `${BASE_URL}/add-ons`,
-      lastModified: now,
       changeFrequency: 'monthly',
       priority: 0.7,
     },
     {
       url: `${BASE_URL}/about`,
-      lastModified: now,
       changeFrequency: 'monthly',
       priority: 0.7,
     },
@@ -127,32 +129,40 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // concern, separate from which URLs this host advertises.
     {
       url: `${BASE_URL}/restoreassist/pricing`,
-      lastModified: now,
       // Mirrors published RestoreAssist pricing, so it changes when that does.
       changeFrequency: 'monthly',
       priority: 0.8, // conversion page — same tier as /pricing
     },
     {
       url: `${BASE_URL}/restoreassist/insurers`,
-      lastModified: now,
       changeFrequency: 'monthly',
       priority: 0.7, // secondary-audience landing page
     },
 
     // ── Blog ───────────────────────────────────────────────────
+    // The index is an empty page until a post is published, so it is listed
+    // only alongside its posts.
+    ...(blogEntries.length > 0
+      ? [
+          {
+            url: `${BASE_URL}/blog`,
+            changeFrequency: 'weekly' as const,
+            priority: 0.8,
+          },
+          ...blogEntries,
+        ]
+      : []),
+
+    // ── Trust ──────────────────────────────────────────────────
     {
-      url: `${BASE_URL}/blog`,
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.8,
+      url: `${BASE_URL}/security`,
+      changeFrequency: 'monthly',
+      priority: 0.6,
     },
-    // Per-post entries (dynamic from DB)
-    ...blogEntries,
 
     // ── Utility ────────────────────────────────────────────────
     {
       url: `${BASE_URL}/contact`,
-      lastModified: now,
       changeFrequency: 'monthly',
       priority: 0.6,
     },
@@ -160,13 +170,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // ── Legal ──────────────────────────────────────────────────
     {
       url: `${BASE_URL}/privacy`,
-      lastModified: now,
       changeFrequency: 'yearly',
       priority: 0.3,
     },
     {
       url: `${BASE_URL}/terms`,
-      lastModified: now,
       changeFrequency: 'yearly',
       priority: 0.3,
     },

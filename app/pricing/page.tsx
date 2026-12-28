@@ -13,6 +13,7 @@ import {
 import { PublicPageCard } from '@/components/landing/premium/public-page-card';
 import { SiteShell } from '@/components/landing/public-v2';
 import { RouteIdentity } from '@/components/system/RouteIdentity';
+import { generateMetadata } from '@/lib/seo/metadata';
 
 /**
  * Kept at its old address so existing links still land somewhere useful.
@@ -20,11 +21,12 @@ import { RouteIdentity } from '@/components/system/RouteIdentity';
  * list and no self-serve sign-up. Enquiries go to the Unite-Group CRM through
  * the Opportunity Map handoff (app/api/opportunity-map/handoff/route.ts).
  */
-export const metadata: Metadata = {
+export const metadata: Metadata = generateMetadata({
   title: 'Work with Synthex | Synthex',
   description:
     "Synthex is Unite-Group's in-house marketing agency. Start with a free Opportunity Map and the Unite-Group team will pick it up from there.",
-};
+  path: '/pricing',
+});
 
 const faqs = [
   {

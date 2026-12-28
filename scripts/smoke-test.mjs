@@ -54,7 +54,7 @@ const tests = [
     path: '/',
     acceptStatus: [200],
     isHome: true,
-    expectTitle: exactTitle('Free Marketing Opportunity Map'),
+    expectTitle: exactTitle('Marketing Planning With Human Approval'),
   },
   {
     method: 'GET',
@@ -68,7 +68,7 @@ const tests = [
     path: '/pricing',
     acceptStatus: [200],
     distinctFromHome: true,
-    expectTitle: exactTitle('Pilot Access'),
+    expectTitle: exactTitle('Work with Synthex'),
   },
   { method: 'HEAD', path: '/api/health', acceptStatus: [200] },
 ];
@@ -148,10 +148,10 @@ const ALLOWED_FINAL_PATHS = {};
  * anchored. Judging the head of a string while leaving the tail unconstrained
  * moves the unjudged region rather than removing it.
  *
- * Measured on production 2026-09-06:
- *     /        "Free Marketing Opportunity Map | Synthex"  exactTitle('Free Marketing Opportunity Map')
+ * Titles as set in the source, 2026-12-29 (/ and /pricing were retitled):
+ *     /        "Marketing Planning With Human Approval | Synthex"  exactTitle('Marketing Planning With Human Approval')
  *     /login   "Login | Synthex | SYNTHEX"                 exactTitle('Login')
- *     /pricing "Pilot Access | Synthex | SYNTHEX"          exactTitle('Pilot Access')
+ *     /pricing "Work with Synthex | Synthex"             exactTitle('Work with Synthex')
  *     404      "Synthex | Marketing Command Center"        matches NONE
  * The shapes that used to pass and now do not:
  *     "Login unavailable | Synthex"           wrong subject

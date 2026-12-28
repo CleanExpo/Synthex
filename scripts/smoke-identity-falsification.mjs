@@ -43,11 +43,11 @@ const SMOKE = join(HERE, 'smoke-test.mjs');
 const VERIFY = join(HERE, 'verify-deployment.js');
 const ORIGIN = 'https://synthex.social';
 
-// Titles measured against live production 2026-09-02. If a page is legitimately
+// Titles as set in the page source, 2026-12-29. If a page is legitimately
 // retitled, update smoke-test.mjs's expectTitle AND these in the same commit.
-const HOME_OK = 'Free Marketing Opportunity Map | Synthex';
+const HOME_OK = 'Marketing Planning With Human Approval | Synthex';
 const LOGIN_OK = 'Login | Synthex | SYNTHEX';
-const PRICING_OK = 'Pilot Access | Synthex | SYNTHEX';
+const PRICING_OK = 'Work with Synthex | Synthex';
 const NOT_FOUND = 'Not Found | Synthex';
 
 const doc = (title, body = '<h1>ok</h1>') =>
@@ -158,7 +158,7 @@ const SHAPES = {
     why: 'the same prefix-preserving attack aimed at the homepage, whose real title has only two segments. Without this, the home pattern could be left unanchored while the two route patterns were fixed, and the suite would still look green',
     pages: {
       '/': doc(
-        'Free Marketing Opportunity Map | Synthex | SERVICE DEGRADED',
+        'Marketing Planning With Human Approval | Synthex | SERVICE DEGRADED',
         '<h1>Service degraded</h1>'
       ),
       '/login': doc(LOGIN_OK),

@@ -20,12 +20,12 @@ import { RouteIdentity } from '@/components/system/RouteIdentity';
 import { generateMetadata as buildPageMetadata } from '@/lib/seo/metadata';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Free Marketing Opportunity Map',
+  title: 'Marketing Planning With Human Approval',
   description:
-    'Turn your website and public evidence into three ranked growth directions. No login. No auto-publish. Start with a free Synthex Opportunity Map.',
+    'Synthex plans marketing from evidence and holds every post, claim and dollar of spend for a named reviewer. Start with a free map of your next three moves.',
   path: '/',
   keywords: [
-    'marketing opportunity map',
+    'marketing approval workflow',
     'evidence-backed campaign planning',
     'marketing approval software',
     'AI marketing operating system',

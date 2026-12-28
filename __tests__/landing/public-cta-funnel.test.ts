@@ -86,8 +86,8 @@ describe('/pricing', () => {
   it('carries no plan, pilot, retainer or price framing', () => {
     const banned =
       /\$\s?\d|\bA?UD\s?\d|per month|\/mo\b|free trial|pilot|retainer|metered|subscription|\bplans?\b|\btiers?\b|pricing/i;
-    // The route identity marker names the path itself; it is not copy.
-    const copy = source.replace(/route="\/pricing"/g, '');
+    // The route identity marker and canonical path name the route; not copy.
+    const copy = source.replace(/route="\/pricing"|path: '\/pricing'/g, '');
     expect(copy).not.toMatch(banned);
   });
 

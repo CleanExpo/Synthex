@@ -32,6 +32,11 @@ describe('generateMetadata()', () => {
     expect(metadata.alternates?.canonical).toBe(`${BASE_URL}/features`);
   });
 
+  it('declares no alternate-language URL, as each page has one version', () => {
+    const metadata = generateMetadata({ title: 'Platform', path: '/features' });
+    expect(metadata.alternates?.languages).toBeUndefined();
+  });
+
   it('brands a title once and keeps the layout template off it', () => {
     expect(absoluteTitle(generateMetadata({ title: 'Platform' }))).toBe(
       'Platform | Synthex'
@@ -46,6 +51,20 @@ describe('generateMetadata()', () => {
         })
       )
     ).toBe('Synthex vs Hootsuite — Why SMBs Switch | Synthex');
+  });
+});
+
+describe('home and Opportunity Map', () => {
+  it('do not compete under the same title', () => {
+    const titleOf = (file: string) =>
+      readFileSync(path.join(ROOT, file), 'utf8').match(
+        /title: '([^']+)'/
+      )?.[1];
+    const home = titleOf('app/page.tsx');
+    const map = titleOf('app/opportunity-map/page.tsx');
+    expect(home).toBeTruthy();
+    expect(map).toBeTruthy();
+    expect(home).not.toBe(map);
   });
 });
 

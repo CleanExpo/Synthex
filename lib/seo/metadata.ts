@@ -93,7 +93,7 @@ export function generateMetadata(config: PageSEOConfig): Metadata {
           alt: title,
         },
       ],
-      locale: 'en_US',
+      locale: 'en_AU',
       type,
       ...(publishedTime && { publishedTime }),
       ...(modifiedTime && { modifiedTime }),
@@ -133,11 +133,9 @@ export function generateMetadata(config: PageSEOConfig): Metadata {
 
     // Alternates
     alternates: {
+      // No hreflang: every page has one English version. A `?locale=` alternate
+      // is a duplicate whose canonical points back here, which Google ignores.
       canonical: url,
-      languages: {
-        'en-US': url,
-        'en-AU': `${url}?locale=en-AU`,
-      },
     },
 
     // App-specific

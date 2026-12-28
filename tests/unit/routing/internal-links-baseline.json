@@ -9,22 +9,6 @@
     "/dashboard/seo/content": {
       "reason": "known-safe: same comingSoon branch as above. No 404 is reachable.",
       "sites": ["app/dashboard/seo/page.tsx:394"]
-    },
-    "/docs/getting-started": {
-      "reason": "REAL defect. app/docs/ contains only page.tsx, no subdirectories. Needs a founder decision on whether docs pages get written or the cards point elsewhere.",
-      "sites": ["app/docs/page.tsx:38"]
-    },
-    "/docs/user-guide": {
-      "reason": "REAL defect. Same as above.",
-      "sites": ["app/docs/page.tsx:68"]
-    },
-    "/docs/advanced-features": {
-      "reason": "REAL defect. Nearest existing route is /features.",
-      "sites": ["app/docs/page.tsx:128"]
-    },
-    "/docs/team-collaboration": {
-      "reason": "REAL defect. No existing route covers this.",
-      "sites": ["app/docs/page.tsx:158"]
     }
   }
 }

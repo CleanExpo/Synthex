@@ -7,7 +7,7 @@ export function FooterSection() {
   return (
     <footer className="border-t border-white/[0.04] bg-charcoal-950">
       <div className="mx-auto max-w-7xl px-6 py-12">
-        <div className="mb-10 grid grid-cols-1 gap-10 md:grid-cols-4">
+        <div className="mb-10 grid grid-cols-1 gap-10 sm:grid-cols-2 md:grid-cols-5">
           <div>
             <Link href="/" className="mb-3 flex items-center gap-2">
               <SynthexLogo className="h-6 w-6" />

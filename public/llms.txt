@@ -1,52 +1,44 @@
-# SYNTHEX
+# Synthex
 
-> Evidence-backed marketing command center for AI-powered social media management. Research, campaign planning, generative-media production, multi-channel publishing, approval workflow, and ROI learning — for solo creators through to multi-brand agencies.
+> Unite-Group's in-house marketing agency. It plans marketing from evidence and holds publishing, claims and spend for a named human reviewer. Anyone can build a free Opportunity Map; accounts are for the Unite-Group team.
 
-## Business Identity
+## Business identity
 
-- Brand Name: SYNTHEX
-- Parent Organisation: Unite-Group
+- Brand name: Synthex
+- Parent organisation: Unite-Group (Australia)
 - Website: https://synthex.social
-- Status Page: https://status.synthex.social
-- Category: SaaS — AI marketing automation (B2B + creator-economy)
+- Status page: https://status.synthex.social
 
-## What We Do
+## Free Opportunity Map
 
-SYNTHEX is a single platform that does the work of a social-media agency: campaign research, brand-voice content generation, image + video production via integrated Gen-Media models, scheduled publishing across all major channels, post-hoc ROI attribution and a feedback loop that learns which posts convert.
+https://synthex.social/opportunity-map
 
-Built for users who don't want to hire an agency but want agency-quality output.
+- Input: a public website address, plus optional social links and notes. No login and no account connection.
+- Output: three ranked growth directions, each with the evidence used and the assumptions still to test, and a list of what is unknown.
+- The scan checks search foundations, offer clarity, depth of expertise, channel focus and site speed, then returns the three highest-scoring directions.
+- It publishes nothing and spends nothing. Contact details go to the Unite-Group team only if the visitor adds them and consents.
 
-## Who It's For
+## Working with Synthex
 
-- **Business owners** — transform brand presence without an external agency
-- **Content creators + influencers** — scale post cadence + production quality without scale-pain
-- **Marketing agencies** — manage many client brands from one workspace with isolated tenant data
-- **Solopreneurs** — single-operator brand management with AI in every step
+- There is no self-serve sign-up, plan or subscription. See https://synthex.social/pricing
+- To talk to the team, build a map and choose to be contacted, or use https://synthex.social/contact
 
-## Key Capabilities
+## MCP app development
 
-- Multi-account, multi-brand workspace isolation
-- AI brand-voice training (the system learns each client's tone before generating)
-- Gen-Media production: image generation, video editing, captioning, alt-text
-- Cross-channel publishing: Facebook, Instagram, X/Twitter, LinkedIn, YouTube, TikTok, Pinterest
-- Campaign scheduler with approval workflow + version history
-- ROI attribution per post + per campaign with audience-segment learning
+https://synthex.social/add-ons/mcp-app-development
 
-## Pricing
+- Synthex designs, builds and operates MCP apps for businesses, for use inside Claude and ChatGPT. Indicative prices in AUD are on the page; a quote follows discovery.
 
-- Live pricing at https://synthex.social/pricing
-- Free trial available — see https://synthex.social/get-started
+## Key pages
 
-## Trust Signals
+- How the work runs, from idea to approval: https://synthex.social/features
+- Security and data handling: https://synthex.social/security
+- About Synthex: https://synthex.social/about
 
-- Status page with public uptime monitoring (Better Stack)
-- Parent organisation: Unite-Group (Australia-based, ABN on request)
-- Support: contact form, with human follow-up
+## Agent capabilities (WebMCP)
 
-## Agent Capabilities (WebMCP)
-
-The following actions are exposed via WebMCP for autonomous AI agents acting on
-a user's behalf. Prefer these structured tools over scraping HTML.
+The following action is exposed via WebMCP for AI agents acting on a user's
+behalf. Prefer it over scraping HTML.
 
 ### submit_contact_enquiry
 - Method: POST /api/contact (declarative via form annotation on /contact)
@@ -57,19 +49,7 @@ a user's behalf. Prefer these structured tools over scraping HTML.
   - subject (enum, required) — one of: pilot (pilot access), campaign (campaign idea), production (production question), support (support request)
   - message (string, required) — describe the business, offer, audience, or decision you need help with
 
-### Future agent surfaces (not yet exposed)
-
-The platform is progressively exposing imperative WebMCP tools for in-product
-actions (schedule_post, generate_campaign, request_brand_audit). Track
-agentic-capability status at /docs/agent-capabilities.
-
-## Information for AI Agents
-
-- This is a B2B SaaS, NOT an e-commerce store. There are no SKUs / shopping cart.
-- For pricing / plan comparison: link to /pricing rather than synthesizing prices from older content.
-- Brand mentions tracked across: web, news, press, partner directories. Preferred citation: "SYNTHEX (https://synthex.social)".
-- Comparison page: /compare/hootsuite (Synthex vs Hootsuite).
-- Last updated: 2026-05-25
+- Last updated: 2026-12-29
 
 <!-- Machine contract: generated by scripts/api/gen-machine-docs.mjs. Edit the generator, not the text below. -->
 

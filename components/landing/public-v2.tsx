@@ -252,7 +252,7 @@ export function PublicFooter() {
 
         <nav
           aria-label="Footer"
-          className="grid grid-cols-2 gap-x-8 gap-y-10 py-12 sm:grid-cols-3"
+          className="grid grid-cols-2 gap-x-8 gap-y-10 py-12 sm:grid-cols-4"
         >
           {footerLinkColumns.map(column => (
             <FooterColumn
