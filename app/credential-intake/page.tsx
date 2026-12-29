@@ -26,7 +26,7 @@ interface IntakeMetadata {
 interface IntakeEntry {
   provider: Provider;
   label: string;
-  secretType: 'api_key' | 'oauth_token' | 'oauth_refresh_token' | 'custom';
+  secretType: 'api_key' | 'oauth_token' | 'oauth_refresh_token';
   value: string;
   notes: string;
 }
@@ -49,7 +49,7 @@ function blankEntry(provider: Provider): IntakeEntry {
   return {
     provider,
     label: DEFAULT_LABELS[provider],
-    secretType: 'custom',
+    secretType: 'api_key',
     value: '',
     notes: '',
   };
@@ -205,6 +205,15 @@ export default function CredentialIntakePage() {
           </div>
         )}
 
+        <div
+          role="alert"
+          className="border border-amber-400/30 bg-amber-400/10 rounded p-4 text-sm text-amber-100"
+        >
+          Never enter a password here. For Google, Meta, LinkedIn etc. use
+          Connect instead. This form accepts API keys and tokens only, and the
+          link works once.
+        </div>
+
         <section className="space-y-4">
           {entries.map((entry, index) => (
             <div
@@ -245,7 +254,6 @@ export default function CredentialIntakePage() {
                       })
                     }
                   >
-                    <option value="custom">Details</option>
                     <option value="oauth_token">OAuth token</option>
                     <option value="oauth_refresh_token">Refresh token</option>
                     <option value="api_key">API key</option>
@@ -275,9 +283,7 @@ export default function CredentialIntakePage() {
               </label>
 
               <label className="block space-y-1">
-                <span className="text-xs text-white/55">
-                  Credential details
-                </span>
+                <span className="text-xs text-white/55">API key or token</span>
                 <textarea
                   className="min-h-32 w-full rounded bg-black/40 border border-white/10 px-3 py-2 text-sm font-mono"
                   value={entry.value}

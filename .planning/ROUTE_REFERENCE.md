@@ -764,6 +764,7 @@ Both routes use the existing `APISecurityChecker` authenticated read/write polic
 - `GET /api/seo/pagespeed/trends` — user
 - `GET /api/seo/schema-markup/templates` — user
 - `GET /api/seo/search-console/coverage` — user — _gSCSnapshot_
+- `GET /api/seo/search-console/page-changes` — user — _gSCProperty_
 - `GET /api/seo/search-console/sitemaps` — user
 - `GET /api/seo/technical/cwv-history` — user
 - `POST /api/seo/competitor` — user
