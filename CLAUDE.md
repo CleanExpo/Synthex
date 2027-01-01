@@ -40,3 +40,5 @@ npm only. Dev: `npm run dev` (port 3008). New worktree: `bash scripts/worktree-b
 
 `npm run type-check && npm run lint && npm test`; Vercel builds with `npm run build:vercel`. Tag claims per
 `.claude/rules/fabel-evidence-standard.md`. CI fails if this file goes missing or becomes a symlink.
+
+Before signing off a release, run /full-journey-audit from the skills library; standard LIVE AND PROVEN.
