@@ -24,15 +24,15 @@ export class OpenRouterProvider implements AIProvider {
   readonly name = 'OpenRouter';
 
   readonly models: ModelPresets = {
-    // High-volume tiers: Gemini 2.5 Flash — ~40× cheaper than Sonnet for
+    // High-volume tiers: Gemini 3.8 Flash — ~40× cheaper than Sonnet for
     // routine content generation, analysis, chat, and tutorials.
-    fast: 'google/gemini-2.5-flash',
-    balanced: 'google/gemini-2.5-flash',
+    fast: 'google/gemini-3.8-flash',
+    balanced: 'google/gemini-3.8-flash',
     // Brand-sensitive and creative work stays on Claude for quality.
     creative: 'anthropic/claude-sonnet-4-6',
     premium: 'anthropic/claude-opus-4-6',
-    code: 'google/gemini-2.5-flash',
-    free: 'google/gemini-2.5-flash',
+    code: 'google/gemini-3.8-flash',
+    free: 'google/gemini-3.8-flash',
   };
 
   private apiKey: string;

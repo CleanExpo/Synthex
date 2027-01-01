@@ -17,9 +17,9 @@ export type AssistTask =
   | 'canvas-compose';
 
 const DEFAULTS: Record<AssistTask, string> = {
-  'prompt-enhance': 'google/gemini-2.5-flash',
-  'caption-draft': 'google/gemini-2.5-flash',
-  'fix-retry': 'google/gemini-2.5-flash',
+  'prompt-enhance': 'google/gemini-3.8-flash',
+  'caption-draft': 'google/gemini-3.8-flash',
+  'fix-retry': 'google/gemini-3.8-flash',
   'canvas-compose': 'moonshotai/kimi-k2',
 };
 

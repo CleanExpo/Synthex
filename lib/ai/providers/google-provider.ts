@@ -49,14 +49,14 @@ export class GoogleProvider implements AIProvider {
   readonly name = 'Google';
 
   // SYN-786 — Gemini 3.1 Flash/Pro (GCN2026, Apr 22 2026). 70% TTFT reduction,
-  // Native Function Calling Combination. 2.5 Flash retained as `production` tier fallback.
+  // Native Function Calling Combination. Flash preset moved to gemini-3.8-flash and Pro to gemini-3.1-pro-preview (19/12/2026: the Gemini API lists no 3.1 Flash, and 3.1 Pro only as a preview).
   readonly models: ModelPresets = {
-    fast: 'gemini-3.1-flash',
-    balanced: 'gemini-3.1-pro',
-    creative: 'gemini-3.1-pro',
-    premium: 'gemini-3.1-pro',
-    code: 'gemini-3.1-pro',
-    free: 'gemini-3.1-flash',
+    fast: 'gemini-3.8-flash',
+    balanced: 'gemini-3.1-pro-preview',
+    creative: 'gemini-3.1-pro-preview',
+    premium: 'gemini-3.1-pro-preview',
+    code: 'gemini-3.1-pro-preview',
+    free: 'gemini-3.8-flash',
   };
 
   private apiKey: string;

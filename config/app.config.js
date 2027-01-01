@@ -128,7 +128,7 @@ module.exports = {
     },
     google: {
       apiKey: process.env.GOOGLE_AI_KEY || '',
-      model: process.env.GOOGLE_AI_MODEL || 'gemini-pro',
+      model: process.env.GOOGLE_AI_MODEL || 'gemini-3.8-flash',
     },
     custom: {
       endpoint: process.env.CUSTOM_AI_ENDPOINT || '',

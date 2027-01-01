@@ -120,7 +120,10 @@ describe('estimateCostUsd', () => {
       const expected =
         (1000 / 1000) * model.costPer1kTokens.input +
         (500 / 1000) * model.costPer1kTokens.output;
-      expect(estimateCostUsd(model, 1000, 500)).toBeCloseTo(expected, 9);
+      // estimateCostUsd reports whole micro-dollars (6 decimals).
+      expect(estimateCostUsd(model, 1000, 500)).toBe(
+        Number(expected.toFixed(6))
+      );
     }
   );
 });

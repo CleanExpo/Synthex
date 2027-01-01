@@ -56,9 +56,9 @@ jest.mock('@/lib/ai/providers', () => ({
   getAIProvider: (options?: { apiKey: string }) => ({
     name: 'OpenRouter',
     models: {
-      fast: 'google/gemini-2.5-flash',
-      balanced: 'google/gemini-2.5-flash',
-      creative: 'google/gemini-2.5-flash',
+      fast: 'google/gemini-3.8-flash',
+      balanced: 'google/gemini-3.8-flash',
+      creative: 'google/gemini-3.8-flash',
     },
     complete: (...a: unknown[]) => {
       mockCalledWithKey(options?.apiKey);
@@ -71,7 +71,7 @@ jest.mock('@/lib/ai/api-credential-injector', () => ({
   hasAIAccess: async () => true,
   resolveAIProvider: async () => ({
     name: 'OpenRouter',
-    models: { balanced: 'google/gemini-2.5-flash' },
+    models: { balanced: 'google/gemini-3.8-flash' },
     complete: (...a: unknown[]) => mockProviderComplete(...a),
   }),
 }));
@@ -154,7 +154,7 @@ const USAGE = { prompt_tokens: 123, completion_tokens: 45, total_tokens: 168 };
 function completion(content: string) {
   return {
     id: 'c1',
-    model: 'google/gemini-2.5-flash',
+    model: 'google/gemini-3.8-flash',
     choices: [
       { message: { role: 'assistant', content }, finish_reason: 'stop' },
     ],
@@ -192,7 +192,7 @@ function expectOneReceipt(row: Record<string, unknown> = ledgerRows()[0]) {
     clientId: ORG,
     brandSlug: SLUG,
     provider: 'openrouter',
-    model: 'google/gemini-2.5-flash',
+    model: 'google/gemini-3.8-flash',
     outcome: 'completed',
   });
 }

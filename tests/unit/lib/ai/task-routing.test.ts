@@ -19,7 +19,7 @@ describe('task-routing — default decisions', () => {
     expect(choice.estimatedCostPer1k).toBeCloseTo(0.00028, 6);
     expect(choice.triangulate).toBe(false);
     // First fallback is a second cheap vendor (Gemini 3.1 Flash)
-    expect(choice.fallback[0]?.modelId).toBe('google/gemini-3.1-flash');
+    expect(choice.fallback[0]?.modelId).toBe('google/gemini-3.8-flash');
   });
 
   it('format-conversion has no fallback (fail loud on cheap-tier failure)', () => {
@@ -53,7 +53,7 @@ describe('task-routing — default decisions', () => {
     expect(choice.triangulate).toBe(true);
     expect(choice.panel).toHaveLength(3);
     const ids = choice.panel?.map(p => p.modelId) ?? [];
-    expect(ids).toContain('google/gemini-3.1-flash');
+    expect(ids).toContain('google/gemini-3.8-flash');
     expect(ids).toContain('deepseek/deepseek-v4-flash');
     expect(ids).toContain('anthropic/claude-sonnet-5');
   });
@@ -71,7 +71,7 @@ describe('task-routing — quality overrides', () => {
   it('quality:"low" leaves classify-text unchanged (already cheapest)', () => {
     const choice = routeIntent('classify-text', { quality: 'low' });
     expect(choice.modelId).toBe('deepseek/deepseek-v4-flash');
-    expect(choice.fallback[0]?.modelId).toBe('google/gemini-3.1-flash');
+    expect(choice.fallback[0]?.modelId).toBe('google/gemini-3.8-flash');
   });
 
   it('quality:"low" downgrades code-review from Sonnet to DeepSeek V4 Flash', () => {
@@ -181,7 +181,7 @@ describe('task-routing — invariants', () => {
 
 describe('task-routing — budget ceiling covers the fallback chain', () => {
   const PRICES: Record<string, number> = {
-    'google/gemini-3.1-flash': 0.0003,
+    'google/gemini-3.8-flash': 0.004125,
     'deepseek/deepseek-v4-flash': 0.00028,
     'anthropic/claude-sonnet-5': 0.015,
     'anthropic/claude-opus-4-8': 0.075,

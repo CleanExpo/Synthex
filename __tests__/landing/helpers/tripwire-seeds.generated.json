@@ -893,6 +893,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "2026-06-01 google/gemini-3.1-flash",
+      "file": "lib/ai/model-registry.ts",
+      "firstSeen": "e03eeb58"
+    },
+    {
       "text": "2026-10-23 gpt-4-o",
       "file": "lib/ai/model-registry.ts",
       "firstSeen": "e03eeb58"
@@ -1900,6 +1905,11 @@
     {
       "text": "An MCP App stack has four cost layers.",
       "file": "app/add-ons/mcp-app-development/page.tsx",
+      "firstSeen": "base"
+    },
+    {
+      "text": "anthropic/claude-opus-4-6 google/gemini-2.5-flash",
+      "file": "lib/ai/providers/openrouter-provider.ts",
       "firstSeen": "base"
     },
     {
@@ -3093,6 +3103,11 @@
       "firstSeen": "base"
     },
     {
+      "text": "free gemini-2.5-flash",
+      "file": "app/api/demo/caption/route.ts",
+      "firstSeen": "9d979490"
+    },
+    {
       "text": "free gpt-4o-mini",
       "file": "app/api/demo/caption/route.ts",
       "firstSeen": "9d979490"
@@ -3245,6 +3260,41 @@
     {
       "text": "GDPR General Data Protection Regulation",
       "file": "app/security/page.tsx",
+      "firstSeen": "base"
+    },
+    {
+      "text": "gemini-2.5-flash",
+      "file": "app/api/demo/caption/route.ts",
+      "firstSeen": "9d979490"
+    },
+    {
+      "text": "gemini-2.5-flash free",
+      "file": "app/api/demo/caption/route.ts",
+      "firstSeen": "9d979490"
+    },
+    {
+      "text": "gemini-3.1-flash",
+      "file": "lib/ai/providers/google-provider.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "gemini-3.1-flash gemini-3.1-pro",
+      "file": "lib/ai/providers/google-provider.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "gemini-3.1-pro",
+      "file": "lib/ai/providers/google-provider.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "gemini-3.1-pro gemini-3.1-flash",
+      "file": "lib/ai/providers/google-provider.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "gemini-3.1-pro gemini-3.1-pro",
+      "file": "lib/ai/providers/google-provider.ts",
       "firstSeen": "base"
     },
     {
@@ -3406,6 +3456,61 @@
       "text": "google-api-key",
       "file": "lib/services/client-branded-content.ts",
       "firstSeen": "1da0263c"
+    },
+    {
+      "text": "google/gemini-2.5-flash anthropic/claude-sonnet-4-6",
+      "file": "lib/ai/providers/openrouter-provider.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "google/gemini-2.5-flash google/gemini-2.5-flash",
+      "file": "lib/ai/providers/openrouter-provider.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "google/gemini-3.1-flash",
+      "file": "lib/ai/model-registry.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "google/gemini-3.1-flash deepseek/deepseek-v4-flash",
+      "file": "lib/ai/model-registry.ts",
+      "firstSeen": "e03eeb58"
+    },
+    {
+      "text": "google/gemini-3.1-flash openrouter",
+      "file": "lib/ai/model-registry.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "google/gemini-3.1-pro openrouter",
+      "file": "lib/ai/model-registry.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "Google gemini-3.1-flash",
+      "file": "lib/ai/providers/google-provider.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "Google Gemini 3.1 Flash (via OpenRouter)",
+      "file": "lib/ai/model-registry.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "Google Gemini 3.1 Flash (via OpenRouter) 2026-04-22",
+      "file": "lib/ai/model-registry.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "Google Gemini 3.1 Pro (via OpenRouter)",
+      "file": "lib/ai/model-registry.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "Google Gemini 3.1 Pro (via OpenRouter) 2026-04-22",
+      "file": "lib/ai/model-registry.ts",
+      "firstSeen": "base"
     },
     {
       "text": "Google Gemma 4 E2B (local)",
@@ -4470,6 +4575,11 @@
     {
       "text": "OpenRouter API Encrypted API calls, no data retention",
       "file": "app/security/page.tsx",
+      "firstSeen": "base"
+    },
+    {
+      "text": "OpenRouter google/gemini-2.5-flash",
+      "file": "lib/ai/providers/openrouter-provider.ts",
       "firstSeen": "base"
     },
     {
@@ -6184,6 +6294,21 @@
     },
     {
       "text": "thinking gemma4:e4b",
+      "file": "lib/ai/model-registry.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "thinking google/gemini-2.0-flash",
+      "file": "lib/ai/model-registry.ts",
+      "firstSeen": "base"
+    },
+    {
+      "text": "thinking google/gemini-3.1-flash",
+      "file": "lib/ai/model-registry.ts",
+      "firstSeen": "537a1991"
+    },
+    {
+      "text": "thinking google/gemini-3.1-pro",
       "file": "lib/ai/model-registry.ts",
       "firstSeen": "base"
     },

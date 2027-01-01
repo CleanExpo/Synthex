@@ -125,17 +125,17 @@ const ROUTING_MATRIX: Record<TaskIntent, MatrixEntry> = {
   'classify-text': {
     primary: CHEAP_CLOUD,
     fallback: [
-      { provider: 'openrouter', modelId: 'google/gemini-3.1-flash' },
+      { provider: 'openrouter', modelId: 'google/gemini-3.8-flash' },
       { provider: 'openrouter', modelId: 'anthropic/claude-sonnet-5' },
     ],
   },
   'extract-entities': {
     primary: CHEAP_CLOUD,
-    fallback: [{ provider: 'openrouter', modelId: 'google/gemini-3.1-flash' }],
+    fallback: [{ provider: 'openrouter', modelId: 'google/gemini-3.8-flash' }],
   },
   'summarise-batch': {
     primary: CHEAP_CLOUD,
-    fallback: [{ provider: 'openrouter', modelId: 'google/gemini-3.1-flash' }],
+    fallback: [{ provider: 'openrouter', modelId: 'google/gemini-3.8-flash' }],
   },
   'format-conversion': {
     primary: CHEAP_CLOUD,
@@ -145,7 +145,7 @@ const ROUTING_MATRIX: Record<TaskIntent, MatrixEntry> = {
   },
   'linting-suggest': {
     primary: CHEAP_CLOUD,
-    fallback: [{ provider: 'openrouter', modelId: 'google/gemini-3.1-flash' }],
+    fallback: [{ provider: 'openrouter', modelId: 'google/gemini-3.8-flash' }],
   },
 
   // ── Group B — mid-quality cloud (DeepSeek V4 Flash baseline) ──────
@@ -244,7 +244,7 @@ const ROUTING_MATRIX: Record<TaskIntent, MatrixEntry> = {
     ],
     triangulate: true,
     panel: [
-      { provider: 'openrouter', modelId: 'google/gemini-3.1-flash' },
+      { provider: 'openrouter', modelId: 'google/gemini-3.8-flash' },
       { provider: 'openrouter', modelId: 'deepseek/deepseek-v4-flash' },
       { provider: 'openrouter', modelId: 'anthropic/claude-sonnet-5' },
     ],
@@ -283,7 +283,7 @@ const ROUTING_MATRIX: Record<TaskIntent, MatrixEntry> = {
 const KNOWN_COST_PER_1K: Record<string, number> = {
   'deepseek/deepseek-v4-flash': 0.00028,
   'deepseek/deepseek-v4-pro': 0.00087, // output price, lib/ai/model-registry.ts (long-context fallback)
-  'google/gemini-3.1-flash': 0.0003, // output price, lib/ai/model-registry.ts
+  'google/gemini-3.8-flash': 0.004125, // output price, lib/ai/model-registry.ts (OpenRouter, read 19/12/2026)
   'anthropic/claude-sonnet-5': 0.015,
   'anthropic/claude-opus-4-8': 0.075,
 };
