@@ -15,6 +15,10 @@ on:
   pull_request:
     branches: [main]
 
+env:
+  # No CI job launches Puppeteer's Chrome (PDF route is runtime only; e2e uses Playwright). Skip the ~170 MB download on every npm ci (SYN-1491).
+  PUPPETEER_SKIP_DOWNLOAD: 'true'
+
 jobs:
   integration:
     name: Integration Tests (sandbox)

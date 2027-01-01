@@ -5,6 +5,8 @@ on:
     branches: [main, develop]
 
 env:
+  # No CI job launches Puppeteer's Chrome (PDF route is runtime only; e2e uses Playwright). Skip the ~170 MB download on every npm ci (SYN-1491).
+  PUPPETEER_SKIP_DOWNLOAD: 'true'
   NODE_VERSION: '22'
   VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
   VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
@@ -19,6 +21,11 @@ jobs:
   test:
     name: Test
     runs-on: ubuntu-latest
+    # SYN-1491: both deploy jobs below are switched off (FD-6, `if: false`), so this gate guards
+    # nothing, and CI's Lint, Type Check and Unit Tests already run on this same push (ci.yml,
+    # push: '**'). It cost ~12.5 min per push to main. It runs again the moment deploys are
+    # switched back on: set repo variable DEPLOY_ENABLED=true together with the deploy jobs' `if:`.
+    if: vars.DEPLOY_ENABLED == 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
