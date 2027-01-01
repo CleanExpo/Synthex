@@ -21,6 +21,8 @@ import {
 } from '@/lib/security/api-security-checker';
 import { randomBytes } from 'crypto';
 import { z } from 'zod';
+import { getEffectiveOrganizationId } from '@/lib/multi-business';
+import { ownsContent } from '@/lib/content/content-access';
 import { logger } from '@/lib/logger';
 
 // ============================================================================
@@ -210,6 +212,18 @@ export async function POST(request: NextRequest) {
         },
         { status: 400 }
       );
+    }
+
+    // Only the owner of the content may share it.
+    if (
+      !(await ownsContent(
+        data.contentType,
+        data.contentId,
+        userId,
+        await getEffectiveOrganizationId(userId)
+      ))
+    ) {
+      return NextResponse.json({ error: 'Content not found' }, { status: 404 });
     }
 
     // Get user's organization
