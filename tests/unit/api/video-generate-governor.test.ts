@@ -84,11 +84,16 @@ type Completion = {
     completion_tokens: number;
     total_tokens: number;
   };
-  choices: Array<{ message: { content: string } }>;
+  choices?: Array<{ message: { content: string } }>;
 };
 const provider = {
   calls: [] as Array<{ model: string; apiKey?: string }>,
   fail: null as Error | null,
+  answer: '' as string | undefined,
+};
+const SCRIPT = {
+  title: 'T',
+  scenes: [{ voiceover: 'Open the windows.', visualDescription: 'A window' }],
 };
 function fakeProvider(apiKey?: string) {
   return {
@@ -108,7 +113,10 @@ function fakeProvider(apiKey?: string) {
           completion_tokens: 654,
           total_tokens: 975,
         },
-        choices: [{ message: { content: '{"title":"T","scenes":[]}' } }],
+        // A reply can also come back with no `choices` at all.
+        ...(provider.answer !== undefined && {
+          choices: [{ message: { content: provider.answer } }],
+        }),
       };
     },
   };
@@ -169,8 +177,85 @@ beforeEach(() => {
   resetState();
   provider.calls = [];
   provider.fail = null;
+  provider.answer = JSON.stringify(SCRIPT);
   (globalThis as { __org?: string | null }).__org = ORG;
   (globalThis as { __hermesBrand?: string }).__hermesBrand = BRAND;
+});
+
+describe('POST /api/video/generate (script mode): what is saved', () => {
+  it('saves and returns the script the AI wrote', async () => {
+    seedGovernor();
+    const res = await post(loadRoute());
+    expect(res.status).toBe(200);
+    const scriptContent = {
+      title: 'T',
+      totalDuration: '15-60s',
+      style: 'Social Reel',
+      scenes: [{ ...SCRIPT.scenes[0], sceneNumber: 1, duration: '' }],
+    };
+    const video = {
+      id: 'video-1',
+      title: 'Social Reel: water damage drying',
+      topic: 'water damage drying',
+      style: 'social-reel',
+      duration: '15-60s',
+      status: 'rendered',
+      scriptContent,
+    };
+    expect(await res.json()).toEqual({
+      success: true,
+      data: { ...video, createdAt: new Date(0).toISOString() },
+    });
+    expect(state().videos).toEqual([
+      {
+        ...video,
+        userId: 'user-1',
+        organizationId: ORG,
+        metadata: {
+          model: 'claude-sonnet-5',
+          tokens: 975,
+          generatedAt: expect.any(String),
+        },
+      },
+    ]);
+  });
+
+  it.each([
+    ['nothing', ''],
+    ['no choices', undefined],
+    ['an apology', 'Sorry, I cannot help with that.'],
+    ['JSON with no scenes', '{"error":"try again"}'],
+  ])(
+    'marks the video failed and saves no script when the AI returns %s',
+    async (_name, answer) => {
+      seedGovernor();
+      provider.answer = answer;
+      const res = await post(loadRoute());
+      expect(res.status).toBe(502);
+      const message =
+        'The AI did not return a usable script. Please try again.';
+      expect(await res.json()).toEqual({
+        success: false,
+        error: message,
+        videoId: 'video-1',
+      });
+      expect(state().videos).toEqual([
+        {
+          id: 'video-1',
+          userId: 'user-1',
+          organizationId: ORG,
+          title: 'Social Reel: water damage drying',
+          topic: 'water damage drying',
+          style: 'social-reel',
+          duration: '15-60s',
+          status: 'failed',
+          errorMessage: message,
+        },
+      ]);
+      // The call was made and paid for, so its receipt still stands.
+      expect(state().ledger.map(r => r.outcome)).toEqual(['completed']);
+    }
+  );
 });
 
 describe('POST /api/video/generate (script mode) through the Governor', () => {

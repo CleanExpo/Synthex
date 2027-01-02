@@ -1,12 +1,13 @@
 /**
  * Unit tests — Onboarding Generate Plan route /api/onboarding/generate-plan (SYN-23)
  *
- * Covers the validation ladder and the AI-failure fallback path:
+ * Covers the validation ladder and what happens when the AI gives no usable plan:
  *  - 401 when unauthenticated
  *  - 400 when the body fails the Zod enum schema
  *  - 200 with a full MarketingPlan on valid input, persisted org-scoped to
  *    OnboardingProgress.goalsData via upsert
- *  - AI provider failure → FALLBACK_PLAN (provider is mocked; no real LLM call)
+ *  - AI failure or an unusable answer → 503, nothing saved, no stock plan
+ *    (SYN-1458; provider is mocked, no real LLM call)
  */
 
 jest.mock('@/lib/logger', () => ({
@@ -44,7 +45,7 @@ jest.mock('@/lib/prisma', () => ({
 }));
 
 import { POST } from '@/app/api/onboarding/generate-plan/route';
-import { FALLBACK_PLAN } from '@/lib/onboarding/generate-plan';
+import { logger } from '@/lib/logger';
 
 // ── Fixtures ────────────────────────────────────────────────────────────────
 
@@ -123,8 +124,11 @@ describe('POST /api/onboarding/generate-plan', () => {
   beforeEach(() => {
     getAuthUserMock.mockResolvedValue({ id: 'user-1' });
     orgFindFirst.mockResolvedValue(null);
-    progressUpsert.mockResolvedValue({});
-    mockComplete.mockResolvedValue(completionWith(JSON.stringify(AI_PLAN)));
+    progressUpsert.mockReset().mockResolvedValue({});
+    mockComplete
+      .mockReset()
+      .mockResolvedValue(completionWith(JSON.stringify(AI_PLAN)));
+    jest.mocked(logger.error).mockClear();
   });
 
   it('returns 401 when unauthenticated', async () => {
@@ -156,32 +160,151 @@ describe('POST /api/onboarding/generate-plan', () => {
     const res = await POST(makeRequest(VALID_ANSWERS));
 
     expect(res.status).toBe(200);
-    const plan = await res.json();
-    expect(plan.headline).toBe(AI_PLAN.headline);
-    expect(plan.summary).toBe(AI_PLAN.summary);
-    expect(Array.isArray(plan.platforms)).toBe(true);
-    expect(plan.platforms).toHaveLength(2);
-    expect(plan.contentPillars).toHaveLength(3);
-    expect(plan.thirtyDayActions).toHaveLength(5);
-    expect(plan.metrics).toHaveLength(3);
-    expect(plan.estimatedTimePerWeek).toBe(AI_PLAN.estimatedTimePerWeek);
+    expect(await res.json()).toEqual(AI_PLAN);
 
     // Org-scoped persistence: upsert keyed by this user's org, never a bare id.
-    expect(progressUpsert).toHaveBeenCalledTimes(1);
-    expect(progressUpsert.mock.calls[0][0].where).toEqual({
-      userId_organizationId: { userId: 'user-1', organizationId: 'org-1' },
+    const goalsData = { answers: VALID_ANSWERS, plan: AI_PLAN };
+    expect(progressUpsert.mock.calls).toEqual([
+      [
+        {
+          where: {
+            userId_organizationId: {
+              userId: 'user-1',
+              organizationId: 'org-1',
+            },
+          },
+          create: {
+            userId: 'user-1',
+            organizationId: 'org-1',
+            goalsData,
+            completedStages: [],
+            requiredProviders: [],
+            selectedPlatforms: [],
+          },
+          update: { goalsData },
+        },
+      ],
+    ]);
+  });
+
+  /** `logged` is the whole reason written to the log, so an answer never is. */
+  async function expectRefusedAndNothingSaved(logged: unknown) {
+    orgFindFirst.mockResolvedValue({ id: 'org-1' });
+    const res = await POST(makeRequest(VALID_ANSWERS));
+    expect(await res.json()).toEqual({
+      error: 'Could not generate your plan right now. Please try again.',
+    });
+    expect(res.status).toBe(503);
+    expect(progressUpsert).not.toHaveBeenCalled();
+    expect(jest.mocked(logger.error).mock.calls).toEqual([
+      ['AI marketing plan generation failed', { error: logged }],
+    ]);
+  }
+
+  it('says so and saves nothing when the AI provider fails', async () => {
+    mockComplete.mockRejectedValueOnce(new Error('provider timeout'));
+    await expectRefusedAndNothingSaved('Error: provider timeout');
+  });
+
+  const NOT_JSON = 'the answer was not JSON';
+  it.each([
+    ['', NOT_JSON],
+    ['Sorry, I cannot help with that.', NOT_JSON],
+    ['{"headline":"Cut o', NOT_JSON],
+    ['[]', 'unusable fields: '],
+    ['null', 'unusable fields: '],
+  ])(
+    'says so and saves nothing when the AI answers %p',
+    async (answer, logged) => {
+      mockComplete.mockResolvedValueOnce(completionWith(answer));
+      await expectRefusedAndNothingSaved(logged);
+    }
+  );
+
+  // The plan page shows every part of a plan, so each one is spoilt in turn,
+  // wherever it sits in its list.
+  const partsOf = (value: unknown, path: string[] = []): string[][] => [
+    ...(path.length ? [path] : []),
+    ...(value && typeof value === 'object'
+      ? Object.entries(value).flatMap(([k, v]) => partsOf(v, [...path, k]))
+      : []),
+  ];
+  const spoil = (path: string[], value: unknown) => {
+    const plan = JSON.parse(JSON.stringify(AI_PLAN));
+    const last = path[path.length - 1];
+    const parent = path.slice(0, -1).reduce((at, k) => at[k], plan);
+    parent[last] = value;
+    return plan;
+  };
+  it.each(partsOf(AI_PLAN).map(path => [path.join('.'), path] as const))(
+    'refuses a plan when %s is missing, blank or the wrong shape',
+    async (name, path) => {
+      // A number is a fair target ("20"), and nowhere else.
+      const number = name.endsWith('.target') ? [] : [7];
+      for (const bad of [undefined, null, '', ' ', [], {}, true, ...number]) {
+        jest.mocked(logger.error).mockClear();
+        mockComplete.mockResolvedValueOnce(
+          completionWith(JSON.stringify(spoil(path, bad)))
+        );
+        await expectRefusedAndNothingSaved(
+          expect.stringMatching(
+            new RegExp(`^unusable fields: (${path[0]}[\\w.]*(, |$))+$`)
+          )
+        );
+      }
+    }
+  );
+
+  it('refuses a priority the page does not know', async () => {
+    mockComplete.mockResolvedValueOnce(
+      completionWith(
+        JSON.stringify(spoil(['platforms', '1', 'priority'], 'maybe'))
+      )
+    );
+    await expectRefusedAndNothingSaved('unusable fields: platforms.1.priority');
+  });
+
+  const [platform] = AI_PLAN.platforms;
+  const [pillar] = AI_PLAN.contentPillars;
+  it('accepts harmless differences and trims long lists', async () => {
+    const many = <T>(x: T) => Array.from({ length: 7 }, () => x);
+    mockComplete.mockResolvedValueOnce(
+      completionWith(
+        '```json\n' +
+          JSON.stringify({
+            ...AI_PLAN,
+            platforms: many({ ...platform, priority: 'Primary' }),
+            contentPillars: many(pillar),
+            thirtyDayActions: many('Ask for a review'),
+            metrics: many({ name: 'New leads', target: 20 }),
+          }) +
+          '\n```'
+      )
+    );
+    const res = await POST(makeRequest(VALID_ANSWERS));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      ...AI_PLAN,
+      platforms: Array(3).fill(platform),
+      contentPillars: Array(3).fill(pillar),
+      thirtyDayActions: Array(5).fill('Ask for a review'),
+      metrics: Array(3).fill({ name: 'New leads', target: '20' }),
     });
   });
 
-  it('falls back to FALLBACK_PLAN when the AI provider fails', async () => {
-    mockComplete.mockRejectedValueOnce(new Error('provider timeout'));
+  it.each(['```', '```JSON', '``` json'])(
+    'reads a plan wrapped in a %s fence',
+    async fence => {
+      mockComplete.mockResolvedValueOnce(
+        completionWith([fence, JSON.stringify(AI_PLAN), '```'].join('\n'))
+      );
+      const res = await POST(makeRequest(VALID_ANSWERS));
+      expect(await res.json()).toEqual(AI_PLAN);
+    }
+  );
 
-    const res = await POST(makeRequest(VALID_ANSWERS));
-
-    expect(res.status).toBe(200);
-    const plan = await res.json();
-    expect(plan.headline).toBe(FALLBACK_PLAN.headline);
-    expect(plan.platforms).toHaveLength(FALLBACK_PLAN.platforms.length);
-    expect(plan.estimatedTimePerWeek).toBe(FALLBACK_PLAN.estimatedTimePerWeek);
+  it('leaves room for a full plan, so a good answer is not cut off', async () => {
+    await POST(makeRequest(VALID_ANSWERS));
+    expect(mockComplete.mock.calls[0][0].max_tokens).toBe(2500);
   });
 });
