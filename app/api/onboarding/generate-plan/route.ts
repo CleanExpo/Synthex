@@ -10,7 +10,7 @@
  *
  * POST /api/onboarding/generate-plan
  * Body: GoalsAnswers
- * Returns: MarketingPlan
+ * Returns: MarketingPlan, or 503 when the AI gave no usable plan (nothing is saved)
  */
 
 import { type NextRequest, NextResponse } from 'next/server';
@@ -21,6 +21,7 @@ import { logger } from '@/lib/logger';
 import {
   goalsSchema,
   generatePlanWithAI,
+  PlanGenerationError,
 } from '@/lib/onboarding/generate-plan';
 
 export async function POST(request: NextRequest) {
@@ -86,6 +87,9 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(plan);
   } catch (error) {
+    if (error instanceof PlanGenerationError) {
+      return NextResponse.json({ error: error.message }, { status: 503 });
+    }
     logger.error('Generate plan error', { error: String(error) });
     return NextResponse.json(
       { error: 'Internal server error' },

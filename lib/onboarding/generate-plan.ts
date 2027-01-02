@@ -7,7 +7,7 @@
  * into lib/ so the API route stays thin (app/api → lib → Prisma).
  *
  * Pure service: no auth, no DB. Given validated answers, returns a MarketingPlan
- * (or FALLBACK_PLAN if the AI call fails or returns malformed JSON).
+ * or throws PlanGenerationError. It never returns a stock plan (SYN-1458).
  */
 
 import { z } from 'zod';
@@ -112,61 +112,63 @@ const CHALLENGE_LABELS: Record<GoalsAnswers['biggestChallenge'], string> = {
 };
 
 // ============================================================================
-// FALLBACK PLAN (if AI call fails)
+// WHAT A USABLE ANSWER LOOKS LIKE — everything the plan page shows
 // ============================================================================
 
-export const FALLBACK_PLAN: MarketingPlan = {
-  headline: 'Your Personalised 90-Day Marketing Plan',
-  summary:
-    'Focus on building a consistent content presence across two to three key platforms. ' +
-    'Start with your strongest channel, establish a posting rhythm, and expand from there.',
-  platforms: [
-    {
-      name: 'LinkedIn',
-      priority: 'primary',
-      reason: 'Strong organic reach for professional audiences',
-      contentTypes: ['Behind-the-scenes', 'Industry insights', 'Case studies'],
-      frequency: '3x/week',
-    },
-    {
-      name: 'Instagram',
-      priority: 'secondary',
-      reason: 'Visual storytelling to build brand awareness',
-      contentTypes: ['Product showcases', 'Stories', 'Reels'],
-      frequency: '2x/week',
-    },
-  ],
-  contentPillars: [
-    {
-      name: 'Education',
-      description: 'Teach your audience something valuable',
-      examples: ['How-to guides', 'Tips and tricks', 'Industry explainers'],
-    },
-    {
-      name: 'Social Proof',
-      description: 'Show real results and customer stories',
-      examples: ['Testimonials', 'Case studies', 'Before/after'],
-    },
-    {
-      name: 'Behind the Brand',
-      description: 'Humanise your business with authentic content',
-      examples: ['Team spotlights', 'Process reveals', 'Day-in-the-life'],
-    },
-  ],
-  thirtyDayActions: [
-    'Optimise your top social media profile bio and link',
-    'Create a content calendar for the next 4 weeks',
-    'Batch-produce 2 weeks of posts in a single session',
-    'Engage daily with 5-10 accounts in your target audience',
-    'Publish one long-form piece to establish thought leadership',
-  ],
-  metrics: [
-    { name: 'Follower growth rate', target: '5-10% per month' },
-    { name: 'Post engagement rate', target: '3-5% average' },
-    { name: 'Profile reach', target: '2× current in 30 days' },
-  ],
-  estimatedTimePerWeek: '3-5 hours',
-};
+const text = z.string().trim().min(1);
+
+const planSchema = z.object({
+  headline: text,
+  summary: text,
+  platforms: z
+    .array(
+      z.object({
+        name: text,
+        priority: z
+          .string()
+          .trim()
+          .toLowerCase()
+          .pipe(z.enum(['primary', 'secondary'])),
+        reason: text,
+        contentTypes: z.array(text).min(1),
+        frequency: text,
+      })
+    )
+    .min(1)
+    .transform(list => list.slice(0, 3)),
+  contentPillars: z
+    .array(
+      z.object({
+        name: text,
+        description: text,
+        examples: z.array(text).min(1),
+      })
+    )
+    .min(1)
+    .transform(list => list.slice(0, 3)),
+  thirtyDayActions: z
+    .array(text)
+    .min(1)
+    .transform(list => list.slice(0, 5)),
+  metrics: z
+    .array(
+      z.object({
+        name: text,
+        target: z.union([text, z.number().transform(String)]),
+      })
+    )
+    .min(1)
+    .transform(list => list.slice(0, 3)),
+  estimatedTimePerWeek: text,
+});
+
+/** The AI did not produce a usable plan. Callers must not save or show one. */
+export class PlanGenerationError extends Error {
+  constructor() {
+    super('Could not generate your plan right now. Please try again.');
+    this.name = 'PlanGenerationError';
+  }
+}
 
 // ============================================================================
 // AI PLAN GENERATION
@@ -236,33 +238,22 @@ Rules:
         { role: 'user', content: prompt },
       ],
       temperature: 0.6,
-      max_tokens: 1500,
+      max_tokens: 2500,
     });
 
     const content = response.choices[0]?.message?.content ?? '';
     const jsonStr = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-    const parsed = JSON.parse(jsonStr) as MarketingPlan;
-
-    // Validate required fields are present
-    if (!parsed.headline || !parsed.summary || !Array.isArray(parsed.platforms)) {
-      throw new Error('AI response missing required plan fields');
-    }
-
-    return {
-      headline: String(parsed.headline),
-      summary: String(parsed.summary),
-      platforms: Array.isArray(parsed.platforms) ? parsed.platforms.slice(0, 3) : FALLBACK_PLAN.platforms,
-      contentPillars: Array.isArray(parsed.contentPillars)
-        ? parsed.contentPillars.slice(0, 3)
-        : FALLBACK_PLAN.contentPillars,
-      thirtyDayActions: Array.isArray(parsed.thirtyDayActions)
-        ? parsed.thirtyDayActions.slice(0, 5)
-        : FALLBACK_PLAN.thirtyDayActions,
-      metrics: Array.isArray(parsed.metrics) ? parsed.metrics.slice(0, 3) : FALLBACK_PLAN.metrics,
-      estimatedTimePerWeek: String(parsed.estimatedTimePerWeek || FALLBACK_PLAN.estimatedTimePerWeek),
-    };
+    return planSchema.parse(JSON.parse(jsonStr));
   } catch (error) {
-    logger.warn('AI marketing plan generation failed — using fallback', { error: String(error) });
-    return FALLBACK_PLAN;
+    // Field names only for a bad answer: the answer itself is not logged.
+    logger.error('AI marketing plan generation failed', {
+      error:
+        error instanceof z.ZodError
+          ? `unusable fields: ${error.issues.map(i => i.path.join('.')).join(', ')}`
+          : error instanceof SyntaxError
+            ? 'the answer was not JSON'
+            : String(error),
+    });
+    throw new PlanGenerationError();
   }
 }

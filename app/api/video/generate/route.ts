@@ -14,6 +14,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import type { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import {
   APISecurityChecker,
@@ -30,6 +31,10 @@ import {
 import { resolveOrgBrandSlug } from '@/lib/ai/governor-route-support';
 import { getEffectiveOrganizationId } from '@/lib/multi-business/business-scope';
 import { logger } from '@/lib/logger';
+import {
+  parseVideoScript,
+  UnusableScriptError,
+} from '@/lib/video/parse-script';
 import { submitGenerativeVideo } from '@/lib/services/ai/video/generation-service';
 import { QuotaExceededError } from '@/lib/services/ai/video/types';
 import { withRateLimit } from '@/lib/rate-limit/rate-limiter';
@@ -308,38 +313,17 @@ async function _postHandler(request: NextRequest): Promise<NextResponse> {
 
       const scriptText = response.choices[0]?.message?.content || '';
 
-      // Parse the AI response as JSON
-      let scriptContent;
-      try {
-        // Strip potential markdown code fences
-        const cleaned = scriptText
-          .replace(/```json\n?/g, '')
-          .replace(/```\n?/g, '')
-          .trim();
-        scriptContent = JSON.parse(cleaned);
-      } catch {
-        // Fallback: structure the raw text as a basic script
-        scriptContent = {
-          title: videoTitle,
-          scenes: [
-            {
-              sceneNumber: 1,
-              duration: duration,
-              voiceover: scriptText.slice(0, 500),
-              visualDescription: 'Title card with topic text overlay',
-              textOverlay: topic,
-            },
-          ],
-          totalDuration: duration,
-          style: styleConfig.label,
-        };
-      }
+      const scriptContent = parseVideoScript(scriptText, {
+        title: videoTitle,
+        duration,
+        style: styleConfig.label,
+      });
 
       // Update the record with the generated script
       const updatedVideo = await prisma.videoGeneration.update({
         where: { id: videoGen.id },
         data: {
-          scriptContent,
+          scriptContent: scriptContent as unknown as Prisma.InputJsonValue,
           status: 'rendered',
           metadata: {
             model: response.model,
@@ -384,6 +368,13 @@ async function _postHandler(request: NextRequest): Promise<NextResponse> {
             videoId: videoGen.id,
           },
           403
+        );
+      }
+
+      if (aiError instanceof UnusableScriptError) {
+        return APISecurityChecker.createSecureResponse(
+          { success: false, error: aiError.message, videoId: videoGen.id },
+          502
         );
       }
 
