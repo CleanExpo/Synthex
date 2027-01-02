@@ -292,6 +292,17 @@ describe('POST /api/onboarding/generate-plan', () => {
     });
   });
 
+  it.each(['```', '```JSON', '``` json'])(
+    'reads a plan wrapped in a %s fence',
+    async fence => {
+      mockComplete.mockResolvedValueOnce(
+        completionWith([fence, JSON.stringify(AI_PLAN), '```'].join('\n'))
+      );
+      const res = await POST(makeRequest(VALID_ANSWERS));
+      expect(await res.json()).toEqual(AI_PLAN);
+    }
+  );
+
   it('leaves room for a full plan, so a good answer is not cut off', async () => {
     await POST(makeRequest(VALID_ANSWERS));
     expect(mockComplete.mock.calls[0][0].max_tokens).toBe(2500);

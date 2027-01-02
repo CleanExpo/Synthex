@@ -64,7 +64,7 @@ export function parseVideoScript(
 ): VideoScript {
   let json: unknown;
   try {
-    json = JSON.parse(answer.replace(/```(?:json)?\n?/g, '').trim());
+    json = JSON.parse(answer.replace(/```(?: *json)?\n?/gi, '').trim());
   } catch {
     throw new UnusableScriptError();
   }

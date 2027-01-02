@@ -84,12 +84,12 @@ type Completion = {
     completion_tokens: number;
     total_tokens: number;
   };
-  choices: Array<{ message: { content: string } }>;
+  choices?: Array<{ message: { content: string } }>;
 };
 const provider = {
   calls: [] as Array<{ model: string; apiKey?: string }>,
   fail: null as Error | null,
-  answer: '',
+  answer: '' as string | undefined,
 };
 const SCRIPT = {
   title: 'T',
@@ -113,7 +113,10 @@ function fakeProvider(apiKey?: string) {
           completion_tokens: 654,
           total_tokens: 975,
         },
-        choices: [{ message: { content: provider.answer } }],
+        // A reply can also come back with no `choices` at all.
+        ...(provider.answer !== undefined && {
+          choices: [{ message: { content: provider.answer } }],
+        }),
       };
     },
   };
@@ -219,6 +222,7 @@ describe('POST /api/video/generate (script mode): what is saved', () => {
 
   it.each([
     ['nothing', ''],
+    ['no choices', undefined],
     ['an apology', 'Sorry, I cannot help with that.'],
     ['JSON with no scenes', '{"error":"try again"}'],
   ])(

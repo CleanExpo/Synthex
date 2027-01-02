@@ -37,10 +37,13 @@ describe('parseVideoScript', () => {
     expect(parse(script)).toEqual(script);
   });
 
-  it('reads an answer wrapped in a code fence', () => {
-    const fenced = '```json\n' + JSON.stringify({ scenes: [SCENE] }) + '\n```';
-    expect(parse(fenced).scenes[0].voiceover).toBe(SCENE.voiceover);
-  });
+  it.each(['```', '```json', '```JSON', '``` json'])(
+    'reads an answer wrapped in a %s fence',
+    fence => {
+      const script = JSON.stringify({ scenes: [SCENE] });
+      expect(parse([fence, script, '```'].join('\n')).scenes).toEqual([SCENE]);
+    }
+  );
 
   it.each([
     ['nothing', ''],

@@ -311,7 +311,7 @@ async function _postHandler(request: NextRequest): Promise<NextResponse> {
         organizationId
       );
 
-      const scriptText = response.choices[0]?.message?.content || '';
+      const scriptText = response.choices?.[0]?.message?.content || '';
 
       const scriptContent = parseVideoScript(scriptText, {
         title: videoTitle,

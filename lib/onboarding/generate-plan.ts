@@ -242,7 +242,7 @@ Rules:
     });
 
     const content = response.choices[0]?.message?.content ?? '';
-    const jsonStr = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+    const jsonStr = content.replace(/```(?: *json)?\n?/gi, '').trim();
     return planSchema.parse(JSON.parse(jsonStr));
   } catch (error) {
     // Field names only for a bad answer: the answer itself is not logged.

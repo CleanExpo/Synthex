@@ -703,11 +703,6 @@ export default function OnboardingGoalsPage() {
             <ArrowRight className="w-4 h-4 ml-2" />
           </Button>
         </div>
-
-        <p className="text-center text-xs text-white/35 pb-2">
-          Your plan is saved and can be updated anytime in Settings → Marketing
-          Plan
-        </p>
       </div>
     </OnboardingSplit>
   );
